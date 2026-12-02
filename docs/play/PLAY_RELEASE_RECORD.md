@@ -31,7 +31,7 @@ observations.
 | Internal-testing join link | `https://play.google.com/apps/internaltest/4701021673790733948` | First publication of phone and Wear OS on 2026-11-15 (S0014); testers: License testers list. |
 | Production countries | All 177 countries and regions + "rest of world" | Set 2026-11-15 (S0014); free offline tool with no data collected; Wear OS production inherits phone countries. (`GOOGLE-PLAY` 0.8 sec 12 item C dated reading of 2026-12-02: 178 + "rest of world", not a new duty.) |
 | Closed-test requirement | Not required on this account | Personal account predates 2023-11-13; production opened directly. |
-| Managed publishing | Off | Approved changes publish automatically (rule 20). Under `GOOGLE-PLAY` 0.8 sec 12 item D, Console Save + one "Send changes for review" reaches Shape 1 (One salvo). |
+| Managed publishing | On (observed 2026-12-02) | Approved changes wait under "Changes ready to publish" until "Publish changes" is pressed (rule 20). It read Off at the first release. Under `GOOGLE-PLAY` 0.8 sec 12 item D, Console Save + one "Send changes for review" reaches Shape 1 (One salvo). |
 
 ## 4. Target-API floors (rule 8)
 
@@ -53,12 +53,15 @@ watch together, and each new release bundle is checked against the previous base
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `2.61.1151.340` | phone | `261115134` | `internal`, `production` | `578B3318..20BFD` | 26 | 36 | `android.hardware.faketouch` | (none) | (none) |
 | `2.61.1151.340` | wear | `261115138` | `wear:internal`, `wear:production` | `3A9C68B7..17DE3` | 28 | 36 | `android.hardware.type.watch`, `android.hardware.faketouch`, `android.hardware.wifi` | `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` | (none) |
+| `2.61.2022.246` | phone | `261202224` | `production` | `250D1CE1..09B57` | 26 | 36 | `android.hardware.faketouch` | (none) | (none) |
+| `2.61.2022.246` | wear | `261202229` | `wear:production` | `7E4E2561..36B7B` | 28 | 36 | `android.hardware.type.watch`, `android.hardware.faketouch`, `android.hardware.wifi` | `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` | (none) |
 
 ## 6. Review batches (rule 16)
 
 | Batch | Date sent | Changes | Artifacts included | Managed publishing | State |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 2026-11-15 | 15 | phone `261115134`, watch `261115138`, countries, en-US/ru-RU/uk listings, App content, Wear OS opt-in, category | Off | Approved and live (observed 2026-11-30, confirmed 2026-12-01, `DEVINF-0014`) |
+| 2 | 2026-12-02 | 17 | phone `261202224` (`production`, 100%), watch `261202229` (`wear:production`, 100%), en-US/ru-RU/uk full description, icon, feature graphic, phone and Wear OS screenshots; AI asset declaration "Don't label" (owner, 2026-12-02) | On (observed 2026-12-02; was Off at batch 1) | Sent for review through Play Console 2026-12-02 (`DEVINF-0054`) |
 
 ## 7. Review verdicts (rule 21)
 

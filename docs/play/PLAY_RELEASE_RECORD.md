@@ -40,8 +40,8 @@ the reading date is older than 30 days or if a bundle's `targetSdkVersion` is be
 
 | Form factor | Minimum target API | Date read | Source |
 | --- | --- | --- | --- |
-| Phone and tablet | 36 | 2026-11-15 | `GOOGLE-PLAY` 0.1 rule 8 (enforced 2026-08-31); `gradle/libs.versions.toml` `target-sdk = "36"` |
-| Wear OS | 35 | 2026-11-15 | `GOOGLE-PLAY` 0.1 rule 8 (enforced 2026-08-31); `wear` targets 36 (above floor 35; 64-bit ABIs `arm64-v8a` and `x86_64` present) |
+| Phone and tablet | 36 | 2026-12-02 | developer.android.com/google/play/requirements/target-sdk (starting 2026-08-31); `gradle/libs.versions.toml` `target-sdk = "36"` |
+| Wear OS | 35 | 2026-12-02 | developer.android.com/google/play/requirements/target-sdk (starting 2026-08-31); `wear` targets 36 (above floor 35; 64-bit ABIs `arm64-v8a` and `x86_64` present) |
 
 ## 5. Released bundles and reach baselines (rules 5, 6, 9 and 22)
 

@@ -105,9 +105,9 @@ try {
     [System.IO.File]::WriteAllText((Join-Path $tmpRoot 'gradle.properties'), "deviceinfo.sentinel.versionName=2.61.1100.000`ndeviceinfo.sentinel.versionCode.phone=261110000`n")
 
     $phoneStrings = @{
-        en = @{ sysinfo_section_battery = 'Battery'; sysinfo_section_display = 'Display'; sysinfo_section_memory = 'Memory'; sysinfo_field_battery_level = 'Level' }
-        ru = @{ sysinfo_section_battery = 'Батарея'; sysinfo_section_display = 'Экран'; sysinfo_section_memory = 'Память'; sysinfo_field_battery_level = 'Уровень' }
-        uk = @{ sysinfo_section_battery = 'Батарея'; sysinfo_section_display = 'Екран'; sysinfo_section_memory = "Пам'ять"; sysinfo_field_battery_level = 'Рівень' }
+        en = @{ sysinfo_section_battery = 'Battery'; sysinfo_section_display = 'Display'; sysinfo_section_memory = 'Memory'; sysinfo_section_hardware = 'Hardware'; sysinfo_section_sensors = 'Sensors'; sysinfo_field_battery_level = 'Level' }
+        ru = @{ sysinfo_section_battery = 'Батарея'; sysinfo_section_display = 'Экран'; sysinfo_section_memory = 'Память'; sysinfo_section_hardware = 'Оборудование'; sysinfo_section_sensors = 'Датчики'; sysinfo_field_battery_level = 'Уровень' }
+        uk = @{ sysinfo_section_battery = 'Батарея'; sysinfo_section_display = 'Екран'; sysinfo_section_memory = "Пам'ять"; sysinfo_section_hardware = 'Обладнання'; sysinfo_section_sensors = 'Датчики'; sysinfo_field_battery_level = 'Рівень' }
     }
     $wearStrings = @{
         en = @{ system_info_section_device = 'Device'; system_info_section_app = 'App'; system_info_section_health = 'Health'; system_info_section_memory = 'Memory' }

@@ -92,7 +92,7 @@
         "debug": "phone/build/outputs/apk/store/debug/phone-store-debug.apk",
         "release": "phone/build/outputs/apk/store/release/phone-store-release-universal.apk"
       },
-      "launchComponent": "com.sza.deviceinfo/.ui.systeminfo.SystemInfoActivity",
+      "launchComponent": "com.sza.deviceinfo/.MainActivity",
       "theme": "light",
       "recommendedAvd": "Pixel_9",
       "displaySize": "1080x1920",
@@ -130,9 +130,9 @@
           "settleMs": 900,
           "steps": [],
           "languageProof": [
-            { "module": "phone", "ref": "sysinfo_section_battery" },
-            { "module": "phone", "ref": "sysinfo_section_display" },
-            { "module": "phone", "ref": "sysinfo_section_memory" }
+            { "module": "phone", "ref": "sysinfo_section_hardware" },
+            { "module": "phone", "ref": "sysinfo_section_sensors" },
+            { "module": "phone", "ref": "sysinfo_section_battery" }
           ]
         },
         {
@@ -232,7 +232,7 @@
         "debug": "wear/build/outputs/apk/debug/wear-debug.apk",
         "release": "wear/build/outputs/apk/release/wear-release.apk"
       },
-      "launchComponent": "com.sza.deviceinfo/.MainActivity",
+      "launchComponent": "com.sza.deviceinfo/com.sza.deviceinfo.wear.MainActivity",
       "theme": "dark",
       "recommendedAvd": "Wear_OS_Large_Round",
       "displaySize": null,

@@ -33,8 +33,8 @@ if (Test-Path -LiteralPath $tree) { Remove-Item -LiteralPath $tree -Recurse -For
 
 $copies = @(
     'phone/src/main/assets/help/help-map.json', 'tools/help/source', 'tools/help/vendor/help.css', 'tools/help/capture-recipes.json',
-    'site/assets/sza-kit.css', 'gradle.properties',
-    'phone/src/main/res/layout', 'phone/src/main/res/menu', 'phone/src/main/res/values', 'phone/src/main/res/values-night',
+    'site/assets/sza-kit.css', 'site/assets/favicon.svg', 'gradle.properties', 'assets/identity/glyphs',
+    'phone/src/main/res/layout', 'phone/src/main/res/drawable', 'phone/src/main/res/menu', 'phone/src/main/res/values', 'phone/src/main/res/values-night',
     'phone/src/main/res/values-ru', 'phone/src/main/res/values-uk',
     'wear/src/main/res/values', 'wear/src/main/res/values-ru', 'wear/src/main/res/values-uk',
     'wear/src/main/kotlin/com/sza/deviceinfo/wear/ui/apps/systeminfo/SystemInfoScreen.kt'

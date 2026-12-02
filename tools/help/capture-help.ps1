@@ -173,14 +173,33 @@ if (Test-Path -LiteralPath $scratch) { Remove-Item -LiteralPath $scratch -Recurs
 
 function Get-DeviceDump {
     param([string] $Serial, [string] $Name)
-    # uiautomator refuses a dump while the screen animates ("could not get idle state"): try again a few times.
-    for ($try = 1; $true; $try++) {
-        try { [void](Invoke-Adb $Serial @('shell', 'uiautomator', 'dump', '/sdcard/deviceinfo-help-dump.xml')); break }
-        catch { if ($try -ge 4) { throw }; Start-Sleep -Seconds 1 }
-    }
+    # uiautomator refuses a dump while the screen animates ("could not get idle state"), on some images with exit 0 and
+    # no file: try the whole step again, and never read the dump of an earlier screen.
     $local = Join-Path $scratch "$Name.xml"
-    [void](Invoke-Adb $Serial @('pull', '/sdcard/deviceinfo-help-dump.xml', $local))
+    for ($try = 1; $true; $try++) {
+        try {
+            [void](Invoke-Adb $Serial @('shell', 'rm', '-f', '/sdcard/deviceinfo-help-dump.xml'))
+            [void](Invoke-Adb $Serial @('shell', 'uiautomator', 'dump', '/sdcard/deviceinfo-help-dump.xml'))
+            [void](Invoke-Adb $Serial @('pull', '/sdcard/deviceinfo-help-dump.xml', $local))
+            break
+        } catch { if ($try -ge 6) { throw }; Start-Sleep -Seconds 1 }
+    }
     , (ConvertFrom-UiDump -Xml ([System.IO.File]::ReadAllText($local)))
+}
+
+function Get-SettledDump {
+    param([string] $Serial, [string] $Name)
+    # Report rows fade in after the title is drawn, and a dump taken meanwhile omits the ones not yet visible, so a tap
+    # would land on another section: two equal dumps in a row mean the screen has settled.
+    $previous = $null
+    for ($attempt = 1; $attempt -le 10; $attempt++) {
+        $nodes = Get-DeviceDump $Serial $Name
+        $text = [System.IO.File]::ReadAllText((Join-Path $scratch "$Name.xml"))
+        if ($text -ceq $previous) { return , $nodes }
+        $previous = $text
+        Start-Sleep -Seconds 1
+    }
+    throw "The screen of '$Serial' never settled ($Name)"
 }
 
 function Get-MeanBrightness {
@@ -301,19 +320,30 @@ try {
 
                 foreach ($step in @($recipe.steps)) {
                     if ($step.op -ne 'tap') { throw "$tag`: unknown step '$($step.op)'" }
-                    if ($step.ContainsKey('unless')) {
-                        $unless = Resolve-Locator -Root $Root -Module $recipe.module -Locale $l -Locator $step.unless
-                        if ($null -ne (Find-UiNode -Nodes $nodes -Resolved $unless -ScreenWidth $screenW -ScreenHeight $screenH)) { continue }
+                    # The language proof is met by the title and the search hint, which are drawn before the report is
+                    # gathered, so the step waits for its target (or for the state that makes it needless).
+                    $skip = $false
+                    $target = $null
+                    $nodes = Get-SettledDump $serial "$pageId-$l-$theme-settle"
+                    for ($attempt = 1; $attempt -le 10; $attempt++) {
+                        if ($step.ContainsKey('unless')) {
+                            $unless = Resolve-Locator -Root $Root -Module $recipe.module -Locale $l -Locator $step.unless
+                            if ($null -ne (Find-UiNode -Nodes $nodes -Resolved $unless -ScreenWidth $screenW -ScreenHeight $screenH)) { $skip = $true; break }
+                        }
+                        $target = Find-UiNode -Nodes $nodes -Resolved (Resolve-Locator -Root $Root -Module $recipe.module -Locale $l -Locator $step.find) -ScreenWidth $screenW -ScreenHeight $screenH
+                        if ($null -ne $target) { break }
+                        Start-Sleep -Seconds 1
+                        $nodes = Get-SettledDump $serial "$pageId-$l-$theme-wait"
                     }
-                    $target = Find-UiNode -Nodes $nodes -Resolved (Resolve-Locator -Root $Root -Module $recipe.module -Locale $l -Locator $step.find) -ScreenWidth $screenW -ScreenHeight $screenH
+                    if ($skip) { continue }
                     if ($null -eq $target) { throw "$tag`: the step target ($($step.find.by) $($step.find.value)) is not on the screen" }
                     $cx = [int](($target.Bounds[0] + $target.Bounds[2]) / 2); $cy = [int](($target.Bounds[1] + $target.Bounds[3]) / 2)
                     [void](Invoke-Adb $serial @('shell', 'input', 'tap', "$cx", "$cy"))
                     Start-Sleep -Seconds 1
-                    $nodes = Get-DeviceDump $serial "$pageId-$l-$theme-step"
+                    $nodes = Get-SettledDump $serial "$pageId-$l-$theme-step"
                 }
 
-                Start-Sleep -Seconds 1
+                [void](Get-SettledDump $serial "$pageId-$l-$theme-shot")
                 [void](Invoke-Adb $serial @('shell', 'screencap', '-p', '/sdcard/deviceinfo-help-shot.png'))
                 $rawPng = Join-Path $scratch "$pageId-$l-$theme-raw.png"
                 [void](Invoke-Adb $serial @('pull', '/sdcard/deviceinfo-help-shot.png', $rawPng))

@@ -13,6 +13,9 @@ order**: nothing here tags, pushes, uploads or publishes by itself, and the buil
   upload key signs the bundles. No key material, password or `keystore.properties` ever enters this tree.
 - Public remote `SerZhyAle/DeviceInfo_Android`; the hosted privacy pages under `site/` are published from there.
 - License MIT; store name `DeviceInfo`.
+- Beside Google Play, each release publishes a GitHub Release of its tag with the phone and watch release APKs and their
+  `.sha256` files, signed with the **upload key** (as the 2.61.1151.340 preview was); its notes say that they are not
+  signature-compatible with the Google Play install (owner, 2026-12-02, DEVINF-0054).
 
 ## Owner-only steps
 
@@ -131,7 +134,9 @@ same moment.
    packages on a phone and a watch (a universal APK from `:phone:assembleRelease` and `:wear:assembleRelease` with the same pin) and run
    **Send to phone** end to end. Inspect the phone notification icon, open every report section and check the help title and control glyphs in the shipped locales. A crash or an empty report stops the release.
 8. **Update over a prior install.** The first package has no prior install; the proof is recorded as not applicable for the
-   first version and becomes mandatory from the second one (canon invariant 6).
+   first version and becomes mandatory from the second one (canon invariant 6). Install the previous GitHub Release APKs
+   (upload-key signed) on the phone and watch, open a section, then `adb install -r` the new release APKs and check that
+   the install succeeds, the section stays open and nothing crashes.
 9. **The ship step, on the owner's order for the exact release only.** The bundles reach Google Play by the canon's Play Developer API procedure (the `store-publish` Google Play reference, section 7, with `GOOGLE-PLAY` 0.4), carried out by `tools/release/publish-play-release.ps1` as the section "Publishing through the Play Developer API" below describes. When that section stops the API path (a first-use stop, a missing capability), the owner uploads the bundles in the Play Console instead, with no API edit open for the app, each upload, save and Send for review separately authorized (internal testing first for a first publication of a form factor; phone and watch on their respective form-factor tracks),
    At the artwork release use the manifest's Play icon and feature graphic and the GitHub social preview from the [artwork inventory](../assets/identity/README.md).
    Compare the listing and site with the generated renditions after publication (PRODUCT-IDENTITY section 6 rung 5).

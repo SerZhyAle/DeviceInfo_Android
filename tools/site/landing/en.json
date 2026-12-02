@@ -34,7 +34,7 @@
   "featPhoneText": "Grouped, collapsible sections of the device report, in the interface size and color theme you choose.",
   "phoneGroups": ["App", "Battery", "Cameras", "Device", "Display", "Hardware", "Locale", "Media and audio", "Memory", "Network", "OS", "Sensors", "Storage", "System", "Time", "User"],
   "featWatchTitle": "On the watch",
-  "featWatchText": "Glanceable sections of the watch itself, remembered group choices, a choice of interface size, and Send to phone.",
+  "featWatchText": "Glanceable sections of the watch itself, remembered group choices, a choice of interface size and color theme, and Send to phone.",
   "watchSections": ["Device", "App", "Memory", "Storage", "Phone connection", "Health", "Sensors", "Wi-Fi", "Environment"],
   "featPrivTitle": "Private by construction",
   "featPrivText": "No account, no server, no telemetry and no ads. Neither app has the internet permission, so what you see stays on the device unless you copy, save, share or send it yourself.",
@@ -57,7 +57,7 @@
   "techTitle": "Compatibility and technical details",
   "tech": [
     "Phone app: Android 8.0 (API 26) or later. Watch app: Wear OS on Android 9 (API 28) or later.",
-    "Languages: English, Russian and Ukrainian, on the phone and on the watch.",
+    "Languages, on the phone and on the watch: English, Arabic, Bengali, Chinese (Simplified), French, German, Hindi, Italian, Portuguese, Russian, Spanish, Ukrainian and Urdu. The help is in English, Russian and Ukrainian.",
     "Application id: <code>com.sza.deviceinfo</code>, one id for the phone app and the watch app.",
     "Distribution: Google Play, phone and watch in one listing.",
     "Permissions: network state and notifications on the phone, Wi-Fi state on the watch. Nothing else: no internet, location, contacts, storage, camera or microphone permission."

@@ -51,3 +51,8 @@ play-service-account*.json
 /rs.ps1
 /rw.ps1
 /tools/harness.ps1
+/dev/
+/.mcp.json
+
+# Interpreter caches of the generator helpers.
+__pycache__/

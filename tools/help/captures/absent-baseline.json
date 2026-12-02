@@ -3,19 +3,28 @@
   "absent": {
     "system-info": {
       "en": [
+        "copy",
         "expand-collapse",
         "interface-size",
-        "notifications"
+        "notifications",
+        "save",
+        "share"
       ],
       "ru": [
+        "copy",
         "expand-collapse",
         "interface-size",
-        "notifications"
+        "notifications",
+        "save",
+        "share"
       ],
       "uk": [
+        "copy",
         "expand-collapse",
         "interface-size",
-        "notifications"
+        "notifications",
+        "save",
+        "share"
       ]
     },
     "watch-system-info": {

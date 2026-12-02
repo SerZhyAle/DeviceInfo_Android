@@ -8,7 +8,14 @@ semantic version.
 
 ## [Unreleased]
 
+## [2.61.2022.246] - 2026-12-02
+
+Second release on Google Play and on GitHub: phone versionCode 261202224, watch versionCode 261202229.
+
 ### Added
+- Ten more interface languages on the phone and on the watch - Arabic, Bengali, Chinese (Simplified), French, German, Hindi, Italian, Portuguese, Spanish and Urdu - beside English, Russian and Ukrainian; on Android 13 and later the system per-app language setting lists all thirteen. The help stays in English, Russian and Ukrainian.
+- Watch color themes: the indigo default and eight dark and light palettes, remembered across launches.
+- The watch screen shows the time and the battery level at the top, scrolls with the crown or the bezel, and fits its rows to round screens.
 - Phone color theme selector in the overflow menu (`Auto (follow device)` with the default indigo identity, `Light`, `Dark`, and six tinted light and dark palettes including `Dark Green`), applied across the System information and Help windows and remembered across launches.
 - About DeviceInfo on the phone and on the watch (`ABOUT-PAGE` 1.1): the phone overflow menu opens an About window and the watch list ends with an About button showing what the app does, the running version and build number, the author (`Serhii Zhyhunenko`, `https://sza.od.ua`), the companion Wear OS or Android phone app with its Google Play or product page link, and the product page, help and privacy policy links in English, Russian and Ukrainian.
 - The phone launch splash screen (Android 12+) shows the DeviceInfo mark, wordmark and localized slogan.
@@ -17,6 +24,9 @@ semantic version.
 - The site shows the DeviceInfo mark in the browser tab, and the phone uses it for watch report notifications.
 
 ### Changed
+- A new launcher and Google Play icon: the information mark drawn as a layered hardware and telemetry emblem.
+- On the watch, long words in a label and its value stack instead of breaking on small round screens, and an open section title is set apart from the collapsed section chips.
+- On the phone, large font sizes wrap the screen title and size the collapsed group tiles to their longest word, row shading follows the color theme, and D-pad focus moves between a group header and its copy button.
 - The phone System information screen reproduces FastMediaSorter's layout: localized toolbar title with Copy, Save, Expand/Collapse all and Share moved into the overflow menu (keeping Help in the top bar and `Ctrl+S`/`F1` shortcuts), unfocused initial search (`Ctrl+F` focuses it), and an equal-width collapsed group grid (two columns in portrait, four in landscape, stepping down on narrow widths or enlarged text/interface scale) with 48 dp copy targets and unbounded wrapped captions (`CANONR-0181`).
 - The phone app and the watch app wear the indigo of the Device Information program of FastMediaSorter: the accent of
   section markers, glyphs and focus, the launcher icon on the phone and the watch, the Google Play icon and graphic, and

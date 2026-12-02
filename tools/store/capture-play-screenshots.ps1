@@ -249,9 +249,11 @@ function Invoke-ShotStep {
             if ($pt.Y1 -gt $topThreshold) {
                 $sx = [int]($Width * 0.5)
                 $fromY = [Math]::Min([int]($Height * 0.82), $pt.CenterY)
-                $toY = [int]($Height * 0.14)
+                # The drag ends just under the toolbar and the search field and is slow: a quick one flings the list and
+                # carries the header off the screen.
+                $toY = [int]($Height * 0.24)
                 if ($fromY -gt ($toY + 40)) {
-                    $null = Invoke-Adb -Serial $Serial -AdbArgs @('shell', 'input', 'swipe', "$sx", "$fromY", "$sx", "$toY", '360')
+                    $null = Invoke-Adb -Serial $Serial -AdbArgs @('shell', 'input', 'swipe', "$sx", "$fromY", "$sx", "$toY", '1500')
                     $waitMs = Get-MapValue $Step 'waitMs' $null
                     if ($waitMs) { Start-Sleep -Milliseconds ([int]$waitMs) }
                 }
@@ -423,7 +425,9 @@ try {
                         $proofLocator = @{ by = 'textRef'; value = [string]$lp.ref }
                         $resolvedProof = Resolve-Locator -Root $Root -Module ([string]$lp.module) -Locale $appLoc -Locator $proofLocator
                         $matchedProof = Find-UiNode -Nodes $dump.Nodes -Resolved $resolvedProof -ScreenWidth $activeDisplay.Width -ScreenHeight $activeDisplay.Height
-                        if ($null -eq $matchedProof -and -not (Test-UiDumpShowsText -Nodes $dump.Nodes -Texts $resolvedProof.Texts)) {
+                        # A report row draws its label with a trailing colon in its own view.
+                        $labelShown = @($dump.Nodes | Where-Object { ($_.Text.Trim() -replace '\s*:$', '') -cin @($resolvedProof.Texts) }).Count -gt 0
+                        if ($null -eq $matchedProof -and -not $labelShown -and -not (Test-UiDumpShowsText -Nodes $dump.Nodes -Texts $resolvedProof.Texts)) {
                             throw "$surfaceName/$listingLoc/$($shotSpec.id): expected locale string '$($lp.ref)' ($($resolvedProof.Texts -join ', ')) not visible in UI dump."
                         }
                     }
@@ -437,9 +441,10 @@ try {
                     $rgb24Png = ConvertTo-Rgb24PngBytes -PngBytes $rawPng
                     $pngInfo = Get-PngInfo -Bytes $rgb24Png
 
-                    $ruleViolations = Test-PlayRules -SurfaceName $surfaceName -Surface $surf `
+                    # No violation returns nothing, so the result is wrapped before its Count is read.
+                    $ruleViolations = @(Test-PlayRules -SurfaceName $surfaceName -Surface $surf `
                         -Width $pngInfo.Width -Height $pngInfo.Height `
-                        -BytesLength $pngInfo.Bytes -PixelFormat $pngInfo.PixelFormat -HasAlpha $pngInfo.HasAlpha
+                        -BytesLength $pngInfo.Bytes -PixelFormat $pngInfo.PixelFormat -HasAlpha $pngInfo.HasAlpha)
                     if ($ruleViolations.Count -gt 0) {
                         throw "$surfaceName/$listingLoc/$($shotSpec.id): Play rules failed: $($ruleViolations -join '; ')"
                     }

@@ -96,14 +96,18 @@ same moment.
    -Pdeviceinfo.pin.versionCode.wear=..` and `tag v<versionName>`. The versionName is byte-identical in both packages, the
    codes sit in the disjoint bands of the two families, and buildSrc stops a pin that is not one instant of each partition.
 3a. **Help screenshots (S0032, CONTEXT-HELP rung 2).** The help pages carry a picture of the real screen per locale and
-   theme, captured against the pinned version, so this step needs the pin of step 3 and a device. Build the debug
+   theme, and the phone page a second one with the overflow menu open and notifications off (the recipe's `shots`,
+   DEVINF-0090), captured against the pinned version, so this step needs the pin of step 3 and a device. Build the debug
    packages with the pin (`.\gradlew.bat :phone:assembleDebug :wear:assembleDebug` with the three pin properties); start a
    phone or emulator on API 33 or newer (the per-app language) and a Wear OS device or emulator; run
    `pwsh -NoProfile -File tools/help/capture-help.ps1 -PhoneSerial <serial> -WearSerial <serial> -ProductVersion <versionName>`
    (it refuses to record the build sentinel, and stops without writing when a capture fails its own proof of language or theme),
    then `pwsh -NoProfile -File tools/help/render-help.ps1`. On the first adoption read what the capture recorded as absent
-   (parts the screen does not show: overflow entries, the watch's Help row at the end of the list), then
-   `pwsh -NoProfile -File tools/help/check-help-captures.ps1 -WriteBaseline` once. Then
+   (parts no picture shows, such as the watch's Help row at the end of the list), then
+   `pwsh -NoProfile -File tools/help/check-help-captures.ps1 -WriteBaseline` once. The first run that takes the menu
+   picture also shrinks the baseline: the gate names each menu entry of `system-info` it still lists as absent, so run
+   `-WriteBaseline` once more, then close registry exception E7 of `CONTEXT-HELP`, move this product's registry row and
+   the pointer `docs/contracts/CONTEXT-HELP.md`, and record the run in DEVINF-0090. Then
    `pwsh -NoProfile -File tools/help/check-help-captures.ps1 -Require -ExpectVersion <versionName>` and
    `pwsh -NoProfile -File tools/help/check-help-map.ps1` exit 0, and a person looks at the rendered pages: every pin on the
    part it names, in en, ru and uk, in both themes, demo content only. The pictures, the records and the pages are committed

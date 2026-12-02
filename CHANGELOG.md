@@ -8,6 +8,13 @@ semantic version.
 
 ## [Unreleased]
 
+## [2.61.2030.023] - 2026-12-03
+
+Phone versionCode 261203002, watch versionCode 261203007. It takes the place of 2.61.2022.246 on Google Play, whose review rejected that submission on 2026-12-02; for a Play user the changes of 2.61.2022.246 below arrive with this version.
+
+### Changed
+- The build number is written with dots (`26.12.02.22.4` instead of `261202224`) in the phone report, in About on the phone and the watch, on the watch screen and in the report a watch sends to the phone.
+
 ## [2.61.2022.246] - 2026-12-02
 
 Second release on Google Play and on GitHub: phone versionCode 261202224, watch versionCode 261202229.

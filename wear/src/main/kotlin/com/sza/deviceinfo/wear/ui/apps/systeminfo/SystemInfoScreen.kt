@@ -84,6 +84,7 @@ import com.sza.deviceinfo.wear.ui.common.rememberWearListState
 import com.sza.deviceinfo.wear.ui.common.rowAnchorKeys
 import com.sza.deviceinfo.wear.ui.theme.LocalWearColorScheme
 import com.sza.deviceinfo.wear.ui.theme.WearColorSchemeStore
+import com.sza.deviceinfo.wear.util.dottedBuildNumber
 import kotlinx.coroutines.flow.filter
 import timber.log.Timber
 
@@ -369,6 +370,7 @@ private fun WearHelpEntry() {
  * and the product page, help and privacy policy addresses as readable text.
  *
  * DEVINF-0077 deliberate difference from upstream: upstream watch System Info has no About entry of its own.
+ * Its build number is written with dots (DEVINF-0091).
  */
 @Composable
 private fun WearAboutEntry() {
@@ -390,7 +392,11 @@ private fun WearAboutEntry() {
         if (open) {
             val lines = listOf(
                 stringResource(R.string.system_info_about_description),
-                stringResource(R.string.system_info_about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+                stringResource(
+                    R.string.system_info_about_version,
+                    BuildConfig.VERSION_NAME,
+                    dottedBuildNumber(BuildConfig.VERSION_CODE.toLong()),
+                ),
                 stringResource(R.string.system_info_about_author, stringResource(R.string.system_info_about_author_name)),
                 stringResource(R.string.system_info_about_author_site),
                 stringResource(R.string.system_info_about_phone_app, companionUrl),

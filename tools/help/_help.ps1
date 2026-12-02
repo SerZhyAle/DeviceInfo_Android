@@ -389,42 +389,63 @@ $script:PinScript = @'
 </script>
 '@
 
-# The screenshot with its numbered pins (CONTEXT-HELP rule 8 item 3). The pins' percentages are of the frame, which is the
-# image and nothing else; the frame never grows past the image's own width. A page with two themes carries two images and
-# help.css shows the one that matches; a page with one theme carries one plain image. A part the record lists as absent has
-# its entry and its number in the text and no pin.
+# The common.json keys of the words of a further picture: the shot id `menu` reads shotAltMenu and shotCaptionMenu.
+function Get-ShotTextKeys {
+    param([string] $ShotId)
+    $suffix = -join ($ShotId -split '-' | ForEach-Object { $_.Substring(0, 1).ToUpperInvariant() + $_.Substring(1) })
+    @{ Alt = "shotAlt$suffix"; Caption = "shotCaption$suffix" }
+}
+
+# The name a picture has beside the pages: <help id>-<theme>.png, and <help id>-<shot>-<theme>.png for a further picture.
+function Get-HelpPictureName {
+    param([string] $HelpId, [string] $Theme, [string] $Shot = '')
+    if ($Shot -ne '') { "$HelpId-$Shot-$Theme.png" } else { "$HelpId-$Theme.png" }
+}
+
+# One screenshot with its numbered pins (CONTEXT-HELP rule 8 item 3): the main picture of the record, or with -Shot one of
+# its further pictures. The pins' percentages are of the frame, which is the image and nothing else; the frame never grows
+# past the image's own width. A page with two themes carries two images and help.css shows the one that matches; a page
+# with one theme carries one plain image. A part no picture shows has its entry and its number in the text and no pin.
 function Get-HelpFigureHtml {
-    param([string] $Root, [hashtable] $Common, [hashtable] $Page, [hashtable] $Record, [string] $Locale, [hashtable] $Markers)
+    param([string] $Root, [hashtable] $Common, [hashtable] $Page, [hashtable] $Record, [string] $Locale, [hashtable] $Markers, [hashtable] $Shot = $null)
     $t = $Common.text[$Locale]
     $text = $Page.text[$Locale]
     $title = Resolve-StringRef -Root $Root -Module $Page.module -Locale $Locale -Key $Page.titleRef
     $watch = $Page.module -eq 'wear'
+    $picture = if ($null -ne $Shot) { $Shot } else { $Record }
+    $shotId = if ($null -ne $Shot) { [string]$Shot.id } else { '' }
     $names = @{}
     foreach ($element in $Page.elements) { $names[[string]$element.id] = (Get-HelpElementNames -Root $Root -Page $Page -Element $element -Entry $text.elements[[string]$element.id] -Locale $Locale) -join ' / ' }
     $labels = [System.Collections.Generic.List[string]]::new()
     foreach ($element in $Page.elements) {
         $id = [string]$element.id
-        if (@($Record.pins | Where-Object { $_.id -eq $id }).Count -gt 0) { $labels.Add("$($Markers[$id]) $($names[$id])") }
+        if (@($picture.pins | Where-Object { $_.id -eq $id }).Count -gt 0) { $labels.Add("$($Markers[$id]) $($names[$id])") }
     }
-    $altTemplate = if ($watch) { $t.shotAltWatch } else { $t.shotAlt }
+    if ($shotId -ne '') {
+        $keys = Get-ShotTextKeys $shotId
+        $altTemplate = $t[$keys.Alt]
+        $caption = $t[$keys.Caption]
+    } else {
+        $altTemplate = if ($watch) { $t.shotAltWatch } else { $t.shotAlt }
+        $caption = if ($watch) { $t.shotCaptionWatch } else { $t.shotCaption }
+    }
     $alt = $altTemplate.Replace('{title}', $title).Replace('{names}', ($labels -join ', '))
-    $caption = if ($watch) { $t.shotCaptionWatch } else { $t.shotCaption }
-    $width = [int]$Record.image.width
-    $height = [int]$Record.image.height
+    $width = [int]$picture.image.width
+    $height = [int]$picture.image.height
     $themes = @($Record.themes)
     $out = [System.Collections.Generic.List[string]]::new()
-    $out.Add('  <figure class="shot">')
+    $out.Add($(if ($shotId -ne '') { '  <figure class="shot" style="margin-block-start:1rem">' } else { '  <figure class="shot">' }))
     $out.Add("    <div class=`"frame`" style=`"max-width:$($width)px;margin-inline:auto`">")
     if ($themes.Count -eq 1) {
-        $out.Add("      <img src=`"$($Page.id)-$($themes[0]).png`" width=`"$width`" height=`"$height`" alt=`"$(ConvertTo-HtmlText $alt)`">")
+        $out.Add("      <img src=`"$(Get-HelpPictureName $Page.id $themes[0] $shotId)`" width=`"$width`" height=`"$height`" alt=`"$(ConvertTo-HtmlText $alt)`">")
     } else {
-        $out.Add("      <img class=`"on-dark`" src=`"$($Page.id)-dark.png`" width=`"$width`" height=`"$height`" alt=`"$(ConvertTo-HtmlText $alt)`">")
-        $out.Add("      <img class=`"on-light`" src=`"$($Page.id)-light.png`" width=`"$width`" height=`"$height`" alt=`"`">")
+        $out.Add("      <img class=`"on-dark`" src=`"$(Get-HelpPictureName $Page.id 'dark' $shotId)`" width=`"$width`" height=`"$height`" alt=`"$(ConvertTo-HtmlText $alt)`">")
+        $out.Add("      <img class=`"on-light`" src=`"$(Get-HelpPictureName $Page.id 'light' $shotId)`" width=`"$width`" height=`"$height`" alt=`"`">")
     }
     $invariant = [System.Globalization.CultureInfo]::InvariantCulture
     foreach ($element in $Page.elements) {
         $id = [string]$element.id
-        $pin = @($Record.pins | Where-Object { $_.id -eq $id })
+        $pin = @($picture.pins | Where-Object { $_.id -eq $id })
         if ($pin.Count -eq 0) { continue }
         $x = ([double]$pin[0].x).ToString('0.##', $invariant)
         $y = ([double]$pin[0].y).ToString('0.##', $invariant)
@@ -462,6 +483,10 @@ function New-HelpPageHtml {
     if ($null -ne $Record) {
         $out.Add((Get-HelpFigureHtml -Root $Root -Common $Common -Page $Page -Record $Record -Locale $Locale -Markers $markers))
         $out.Add('')
+        foreach ($shot in @(Get-Shots $Record)) {
+            $out.Add((Get-HelpFigureHtml -Root $Root -Common $Common -Page $Page -Record $Record -Locale $Locale -Markers $markers -Shot $shot))
+            $out.Add('')
+        }
     }
     $out.Add("  <h2>$(ConvertTo-HtmlText $t.stepsHeading)</h2>")
     $out.Add('  <ol class="order">')
@@ -570,6 +595,18 @@ function Get-HelpExpectedFiles {
     if ($problems.Count -eq 0 -and $null -ne $records) {
         foreach ($problem in (Test-CaptureRecords -Root $Root -Pages $pages -Records $records)) { $problems.Add($problem) }
     }
+    if ($problems.Count -eq 0 -and $null -ne $records) {
+        # A further picture of a record needs its words in every locale (common.json is checked for parity above).
+        foreach ($pageId in $records.records.Keys) {
+            foreach ($loc in $records.records[$pageId].Keys) {
+                foreach ($shot in @(Get-Shots $records.records[$pageId][$loc])) {
+                    foreach ($key in (Get-ShotTextKeys ([string]$shot.id)).Values) {
+                        if (-not $common.text[$loc].ContainsKey($key)) { $problems.Add("common.json has no '$key' for $loc, which the shot '$($shot.id)' of $pageId needs") }
+                    }
+                }
+            }
+        }
+    }
     if ($problems.Count -gt 0) { return @{ Problems = $problems; Files = $null } }
     $utf8 = [System.Text.UTF8Encoding]::new($false)
     $files = [ordered]@{}
@@ -585,8 +622,10 @@ function Get-HelpExpectedFiles {
             if ($null -ne $records -and $records.records.ContainsKey($pageId) -and $records.records[$pageId].ContainsKey($loc)) { $record = $records.records[$pageId][$loc] }
             $built["$loc/$pageId.html"] = $utf8.GetBytes((New-HelpPageHtml -Root $Root -Map $map -Pages $pages -Common $common -Page $pages[$pageId] -Locale $loc -Record $record -GlyphPaths $glyphPaths))
             if ($null -ne $record) {
-                foreach ($theme in @($record.themes)) {
-                    $built["$loc/$pageId-$theme.png"] = [System.IO.File]::ReadAllBytes((Join-Path $Root (Get-CaptureImageRelative -HelpId $pageId -Locale $loc -Theme $theme)))
+                foreach ($shotId in @('') + @(Get-Shots $record | ForEach-Object { [string]$_.id })) {
+                    foreach ($theme in @($record.themes)) {
+                        $built["$loc/$(Get-HelpPictureName $pageId $theme $shotId)"] = [System.IO.File]::ReadAllBytes((Join-Path $Root (Get-CaptureImageRelative -HelpId $pageId -Locale $loc -Theme $theme -Shot $shotId)))
+                    }
                 }
             }
         }

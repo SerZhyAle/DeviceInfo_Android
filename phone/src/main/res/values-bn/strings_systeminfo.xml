@@ -248,7 +248,7 @@
     <!-- About dialog (ABOUT-PAGE 1.1, DEVINF-0076 / DEVINF-0077) -->
     <string name="sysinfo_action_about">DeviceInfo সম্পর্কে</string>
     <string name="sysinfo_about_description">আপনার Android ফোনে সম্পূর্ণ হার্ডওয়্যার, সিস্টেম, ব্যাটারি, সেন্সর, ক্যামেরা ও নেটওয়ার্ক তথ্য দেখায় এবং Wear OS সহযোগী অ্যাপ থেকে ঘড়ির রিপোর্ট গ্রহণ করে।</string>
-    <string name="sysinfo_about_version">সংস্করণ: %1$s (%2$d)</string>
+    <string name="sysinfo_about_version">সংস্করণ: %1$s (%2$s)</string>
     <string name="sysinfo_about_author">লেখক: %1$s</string>
     <string name="sysinfo_about_watch_app">Wear OS-এর জন্য DeviceInfo: Wear OS ঘড়ির জন্য একটি সহযোগী অ্যাপ আছে, যা এক নজরে ঘড়ির হার্ডওয়্যার, স্বাস্থ্য, সেন্সর, ব্যাটারি ও Wi-Fi বিভাগ দেখায় এবং ফোনে পাঠাতে পারে।</string>
     <string name="sysinfo_about_product_page">পণ্যের পাতা: %1$s</string>

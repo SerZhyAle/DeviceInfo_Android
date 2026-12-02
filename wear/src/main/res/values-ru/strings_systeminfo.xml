@@ -104,7 +104,7 @@
     <string name="system_info_help_text">Коснитесь заголовка блока, чтобы раскрыть его, и строки, чтобы скопировать её. «Отправить на телефон» передаёт весь отчёт. «О приложении DeviceInfo» показывает версию, автора и адрес приложения для телефона. Полная справка есть в приложении DeviceInfo на телефоне и на serzhyale.github.io/DeviceInfo_Android/help/</string>
     <string name="system_info_about_title">О приложении DeviceInfo</string>
     <string name="system_info_about_description">Разделы оборудования, состояния, датчиков, памяти, хранилища и Wi-Fi этих часов Wear OS с отправкой отчёта на телефон.</string>
-    <string name="system_info_about_version">Версия: %1$s (%2$d)</string>
+    <string name="system_info_about_version">Версия: %1$s (%2$s)</string>
     <string name="system_info_about_author">Автор: %1$s</string>
     <string name="system_info_about_phone_app">DeviceInfo для Android (приложение для телефона): полный отчёт об оборудовании, батарее, датчиках, камерах и сети телефона и приём отчётов с часов. %1$s</string>
     <string name="system_info_about_product_page">Страница продукта: %1$s</string>

@@ -248,7 +248,7 @@
     <!-- About dialog (ABOUT-PAGE 1.1, DEVINF-0076 / DEVINF-0077) -->
     <string name="sysinfo_action_about">Informazioni su DeviceInfo</string>
     <string name="sysinfo_about_description">Mostra informazioni complete su hardware, sistema, batteria, sensori, fotocamere e rete del telefono Android e riceve i rapporti dell\'orologio dall\'app complementare per Wear OS.</string>
-    <string name="sysinfo_about_version">Versione: %1$s (%2$d)</string>
+    <string name="sysinfo_about_version">Versione: %1$s (%2$s)</string>
     <string name="sysinfo_about_author">Autore: %1$s</string>
     <string name="sysinfo_about_watch_app">DeviceInfo per Wear OS: un\'app complementare per orologi Wear OS mostra a colpo d\'occhio hardware, salute, sensori, batteria e Wi-Fi dell\'orologio, con Invia al telefono.</string>
     <string name="sysinfo_about_product_page">Pagina del prodotto: %1$s</string>

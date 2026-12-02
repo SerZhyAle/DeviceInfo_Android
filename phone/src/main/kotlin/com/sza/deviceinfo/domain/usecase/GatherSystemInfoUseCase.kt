@@ -37,6 +37,7 @@ import com.sza.deviceinfo.core.systeminfo.SystemInfoReport
 import com.sza.deviceinfo.core.systeminfo.SystemInfoSection
 import com.sza.deviceinfo.core.systeminfo.renderSystemInfo
 import com.sza.deviceinfo.core.systeminfo.toSystemInfoSections
+import com.sza.deviceinfo.util.dottedBuildNumber
 import com.sza.deviceinfo.util.getPackageInfoCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import timber.log.Timber
@@ -60,6 +61,8 @@ import javax.inject.Inject
  * Differences from the FastMediaSorter original, each recorded where it applies: the capture screen's own camera
  * view is not a parameter, and the product-flavor row ("Edition") is not ported: the restricted build is told
  * apart by its seven extended diagnostics sections (S0009), which the public build does not carry.
+ *
+ * The Build row shows the versionCode with dots (DEVINF-0091), where upstream prints the bare integer.
  */
 class GatherSystemInfoUseCase @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -124,7 +127,7 @@ class GatherSystemInfoUseCase @Inject constructor(
             label(R.string.sysinfo_section_app),
             listOf(
                 label(R.string.sysinfo_field_app_version) to safe { BuildConfig.VERSION_NAME },
-                label(R.string.sysinfo_field_build) to safe { BuildConfig.VERSION_CODE.toString() },
+                label(R.string.sysinfo_field_build) to safe { dottedBuildNumber(BuildConfig.VERSION_CODE.toLong()) },
             ) + platformDetails.extraAppFields(),
             SystemInfoGroup.APP,
         ),

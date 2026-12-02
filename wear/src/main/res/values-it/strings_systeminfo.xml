@@ -104,7 +104,7 @@
     <string name="system_info_help_text">Tocca il titolo di una sezione per aprirla e una riga per copiarla. Invia al telefono trasmette l\'intero rapporto. Informazioni su DeviceInfo mostra la versione in uso, l\'autore e il link all\'app del telefono. La guida completa è nell\'app DeviceInfo del telefono e su serzhyale.github.io/DeviceInfo_Android/help/</string>
     <string name="system_info_about_title">Informazioni su DeviceInfo</string>
     <string name="system_info_about_description">Informazioni su hardware, salute, sensori, memoria, archiviazione e Wi-Fi di questo orologio Wear OS a colpo d\'occhio, con Invia al telefono.</string>
-    <string name="system_info_about_version">Versione: %1$s (%2$d)</string>
+    <string name="system_info_about_version">Versione: %1$s (%2$s)</string>
     <string name="system_info_about_author">Autore: %1$s</string>
     <string name="system_info_about_phone_app">DeviceInfo per Android (app del telefono): rapporto completo su hardware, batteria, sensori, fotocamera e rete del telefono e ricevitore dei rapporti dell\'orologio. %1$s</string>
     <string name="system_info_about_product_page">Pagina del prodotto: %1$s</string>

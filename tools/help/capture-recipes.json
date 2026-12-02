@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "scaleMaxWidth": 540,
-  "demoContent": "The clean state of a stock emulator system image: the app's data is cleared before each page, no account is signed into, and the one thing the driver changes on screen is that it opens the first section. No demo mode exists in the app.",
+  "demoContent": "The clean state of a stock emulator system image: the app's data is cleared before each picture, no account is signed into, and what the driver changes on screen is that it opens the first section and, for the menu picture, refuses the app's notification request and opens the overflow menu. No demo mode exists in the app.",
   "pages": {
     "system-info": {
       "module": "phone",
@@ -16,6 +16,28 @@
       "locate": {
         "help": { "by": "id", "value": "action_help" }
       },
+      "shots": [
+        {
+          "id": "menu",
+          "revoke": ["android.permission.POST_NOTIFICATIONS"],
+          "launchProof": ["settings_system_info_title", "sysinfo_search_hint", "notifications_prompt_title"],
+          "steps": [
+            { "op": "tap", "find": { "by": "id", "value": "button2" } },
+            { "op": "tap", "find": { "by": "id", "value": "csh_toggleRow" }, "unless": { "by": "id", "value": "rowSystemInfoField" } },
+            { "op": "tap", "find": { "by": "rightOf", "value": "action_help" } }
+          ],
+          "languageProof": ["sysinfo_action_interface_size"],
+          "pin": "before",
+          "locate": {
+            "copy": { "by": "textRef", "value": "copy" },
+            "save": { "by": "textRef", "value": "save" },
+            "expand-collapse": { "by": "textRefAny", "value": ["sysinfo_action_expand_all", "sysinfo_action_collapse_all"] },
+            "share": { "by": "textRef", "value": "share" },
+            "notifications": { "by": "textRef", "value": "sysinfo_action_notifications" },
+            "interface-size": { "by": "textRef", "value": "sysinfo_action_interface_size" }
+          }
+        }
+      ],
       "inputs": {
         "roots": ["phone/src/main/res"],
         "include": [

@@ -248,7 +248,7 @@
     <!-- About dialog (ABOUT-PAGE 1.1, DEVINF-0076 / DEVINF-0077) -->
     <string name="sysinfo_action_about">Про застосунок DeviceInfo</string>
     <string name="sysinfo_about_description">Показує повні відомості про обладнання, систему, батарею, датчики, камери та мережу телефона Android і приймає звіти від застосунку-компаньйона для годинника Wear OS.</string>
-    <string name="sysinfo_about_version">Версія: %1$s (%2$d)</string>
+    <string name="sysinfo_about_version">Версія: %1$s (%2$s)</string>
     <string name="sysinfo_about_author">Автор: %1$s</string>
     <string name="sysinfo_about_watch_app">DeviceInfo для Wear OS: існує версія застосунку для годинників Wear OS - розділи обладнання, стану, датчиків, батареї та Wi-Fi годинника з надсиланням звіту на телефон.</string>
     <string name="sysinfo_about_product_page">Сторінка продукту: %1$s</string>

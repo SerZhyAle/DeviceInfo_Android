@@ -22,6 +22,7 @@ import com.sza.deviceinfo.domain.model.WearSystemInfoReportCodec
 import com.sza.deviceinfo.domain.model.WearSystemInfoReportParseResult
 import com.sza.deviceinfo.domain.model.WearSystemInfoReportPayload
 import com.sza.deviceinfo.domain.repository.WearableDataLayerRepository
+import com.sza.deviceinfo.util.dottedBuildNumber
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -39,6 +40,9 @@ import javax.inject.Inject
  * The answer goes out AFTER the notification decision, never on receipt, because a report that
  * arrives while notifications are suppressed leaves the user nothing to act on and the watch must be
  * able to say so.
+ *
+ * The stored report's header writes the watch app's versionCode with dots (DEVINF-0091), where upstream prints the
+ * bare integer; the payload still carries the integer.
  */
 class WearSystemInfoReportReceiver @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -107,7 +111,7 @@ class WearSystemInfoReportReceiver @Inject constructor(
 
     private fun header(payload: WearSystemInfoReportPayload, stamp: String): String = buildString {
         appendLine("device: ${payload.deviceModel} (Android ${payload.androidRelease})")
-        appendLine("watch app: ${payload.appVersionName} (${payload.appVersionCode})")
+        appendLine("watch app: ${payload.appVersionName} (${dottedBuildNumber(payload.appVersionCode)})")
         appendLine("captured: $stamp")
         appendLine()
     }

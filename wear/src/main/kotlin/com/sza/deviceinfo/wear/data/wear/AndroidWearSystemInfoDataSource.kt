@@ -12,6 +12,7 @@ import com.google.android.gms.wearable.Wearable
 import com.sza.deviceinfo.wear.BuildConfig
 import com.sza.deviceinfo.wear.domain.repository.WearNodeDescriptor
 import com.sza.deviceinfo.wear.domain.repository.WearSystemInfoDataSource
+import com.sza.deviceinfo.wear.util.dottedBuildNumber
 import com.sza.deviceinfo.wear.util.warnUnlessCancellation
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.tasks.await
@@ -49,7 +50,8 @@ class AndroidWearSystemInfoDataSource @Inject constructor(
 
     override val appVersion: String? get() = read("app version") { BuildConfig.VERSION_NAME }
 
-    override val buildNumber: String? get() = read("build number") { BuildConfig.VERSION_CODE.toString() }
+    /** The Build number row shows the versionCode with dots (DEVINF-0091), where upstream prints the bare integer. */
+    override val buildNumber: String? get() = read("build number") { dottedBuildNumber(BuildConfig.VERSION_CODE.toLong()) }
 
     override val totalMemoryBytes: Long? get() = memoryInfo()?.totalMem
 

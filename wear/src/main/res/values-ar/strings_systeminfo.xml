@@ -104,7 +104,7 @@
     <string name="system_info_help_text">اضغط على عنوان قسم لفتحه وعلى صف لنسخه. يرسل الإرسال إلى الهاتف التقرير كاملًا. يعرض حول DeviceInfo الإصدار الحالي والمؤلف ورابط تطبيق الهاتف. المساعدة الكاملة في تطبيق DeviceInfo على الهاتف وعلى serzhyale.github.io/DeviceInfo_Android/help/</string>
     <string name="system_info_about_title">حول DeviceInfo</string>
     <string name="system_info_about_description">معلومات العتاد والصحة والمستشعرات والذاكرة والتخزين وWi-Fi لساعة Wear OS هذه بلمحة، مع الإرسال إلى الهاتف.</string>
-    <string name="system_info_about_version">الإصدار: %1$s (%2$d)</string>
+    <string name="system_info_about_version">الإصدار: %1$s (%2$s)</string>
     <string name="system_info_about_author">المؤلف: %1$s</string>
     <string name="system_info_about_phone_app">DeviceInfo لنظام Android (تطبيق الهاتف): تقرير كامل عن عتاد الهاتف والبطارية والمستشعرات والكاميرا والشبكة، ومستقبِل لتقارير الساعة. %1$s</string>
     <string name="system_info_about_product_page">صفحة المنتج: %1$s</string>

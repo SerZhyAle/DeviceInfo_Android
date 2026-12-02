@@ -104,7 +104,7 @@
     <string name="system_info_help_text">点按分区标题可将其打开，点按一行可复制。发送到手机会传送整份报告。关于 DeviceInfo 显示当前版本、作者和手机应用链接。完整帮助位于手机上的 DeviceInfo 应用和 serzhyale.github.io/DeviceInfo_Android/help/</string>
     <string name="system_info_about_title">关于 DeviceInfo</string>
     <string name="system_info_about_description">一目了然地查看此 Wear OS 手表的硬件、健康、传感器、内存、存储和 Wi-Fi 信息，并可发送到手机。</string>
-    <string name="system_info_about_version">版本：%1$s (%2$d)</string>
+    <string name="system_info_about_version">版本：%1$s (%2$s)</string>
     <string name="system_info_about_author">作者：%1$s</string>
     <string name="system_info_about_phone_app">DeviceInfo for Android（手机应用）：完整的手机硬件、电池、传感器、相机和网络报告，并可接收手表报告。%1$s</string>
     <string name="system_info_about_product_page">产品页面：%1$s</string>

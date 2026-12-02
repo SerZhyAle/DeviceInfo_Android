@@ -104,7 +104,7 @@
     <string name="system_info_help_text">کسی حصے کو کھولنے کے لیے اس کے عنوان پر اور کسی قطار کو کاپی کرنے کے لیے اس پر ٹیپ کریں۔ فون کو بھیجیں پوری رپورٹ آگے بھیج دیتا ہے۔ DeviceInfo کے بارے میں چلتا ہوا ورژن، مصنف اور فون ایپ کا لنک دکھاتا ہے۔ مکمل مدد فون پر DeviceInfo ایپ میں اور serzhyale.github.io/DeviceInfo_Android/help/ پر ہے</string>
     <string name="system_info_about_title">DeviceInfo کے بارے میں</string>
     <string name="system_info_about_description">اس Wear OS گھڑی کی ہارڈویئر، صحت، سینسر، میموری، اسٹوریج اور Wi-Fi معلومات ایک نظر میں، فون کو بھیجیں کے ساتھ۔</string>
-    <string name="system_info_about_version">ورژن: %1$s (%2$d)</string>
+    <string name="system_info_about_version">ورژن: %1$s (%2$s)</string>
     <string name="system_info_about_author">مصنف: %1$s</string>
     <string name="system_info_about_phone_app">Android کے لیے DeviceInfo (فون ایپ): فون کے ہارڈویئر، بیٹری، سینسر، کیمرہ اور نیٹ ورک کی مکمل رپورٹ، اور گھڑی کی رپورٹوں کا وصول کنندہ۔ %1$s</string>
     <string name="system_info_about_product_page">پروڈکٹ صفحہ: %1$s</string>

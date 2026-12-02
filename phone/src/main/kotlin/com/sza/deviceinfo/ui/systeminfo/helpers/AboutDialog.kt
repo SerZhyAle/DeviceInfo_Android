@@ -13,6 +13,7 @@ import com.sza.deviceinfo.R
 import com.sza.deviceinfo.databinding.DialogAboutBinding
 import com.sza.deviceinfo.ui.help.HelpLauncher
 import com.sza.deviceinfo.ui.help.HelpSurfaces
+import com.sza.deviceinfo.util.dottedBuildNumber
 import timber.log.Timber
 
 /**
@@ -36,7 +37,7 @@ object AboutDialog {
         binding.tvAboutVersion.text = activity.getString(
             R.string.sysinfo_about_version,
             BuildConfig.VERSION_NAME,
-            BuildConfig.VERSION_CODE,
+            dottedBuildNumber(BuildConfig.VERSION_CODE.toLong()),
         )
         binding.tvAboutAuthor.text = activity.getString(
             R.string.sysinfo_about_author,

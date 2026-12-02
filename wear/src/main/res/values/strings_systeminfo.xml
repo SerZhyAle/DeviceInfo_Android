@@ -104,7 +104,7 @@
     <string name="system_info_help_text">Tap a section title to open it and a row to copy it. Send to phone passes the whole report on. About DeviceInfo shows the running version, the author and the phone app link. The full help is in the DeviceInfo app on the phone and at serzhyale.github.io/DeviceInfo_Android/help/</string>
     <string name="system_info_about_title">About DeviceInfo</string>
     <string name="system_info_about_description">Glanceable hardware, health, sensor, memory, storage and Wi-Fi information for this Wear OS watch, with Send to phone.</string>
-    <string name="system_info_about_version">Version: %1$s (%2$d)</string>
+    <string name="system_info_about_version">Version: %1$s (%2$s)</string>
     <string name="system_info_about_author">Author: %1$s</string>
     <string name="system_info_about_author_name" translatable="false">Serhii Zhyhunenko</string>
     <string name="system_info_about_author_site" translatable="false">https://sza.od.ua</string>

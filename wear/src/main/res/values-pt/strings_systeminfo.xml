@@ -104,7 +104,7 @@
     <string name="system_info_help_text">Toque no título de uma secção para a abrir e numa linha para a copiar. Enviar para o telefone transmite o relatório completo. Sobre o DeviceInfo mostra a versão em execução, o autor e a ligação para a aplicação do telefone. A ajuda completa está na aplicação DeviceInfo do telefone e em serzhyale.github.io/DeviceInfo_Android/help/</string>
     <string name="system_info_about_title">Sobre o DeviceInfo</string>
     <string name="system_info_about_description">Informações de hardware, saúde, sensores, memória, armazenamento e Wi-Fi deste relógio Wear OS num relance, com Enviar para o telefone.</string>
-    <string name="system_info_about_version">Versão: %1$s (%2$d)</string>
+    <string name="system_info_about_version">Versão: %1$s (%2$s)</string>
     <string name="system_info_about_author">Autor: %1$s</string>
     <string name="system_info_about_phone_app">DeviceInfo para Android (aplicação do telefone): relatório completo de hardware, bateria, sensores, câmara e rede do telefone, e recetor dos relatórios do relógio. %1$s</string>
     <string name="system_info_about_product_page">Página do produto: %1$s</string>

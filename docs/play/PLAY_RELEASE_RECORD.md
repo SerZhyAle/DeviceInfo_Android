@@ -40,8 +40,8 @@ the reading date is older than 30 days or if a bundle's `targetSdkVersion` is be
 
 | Form factor | Minimum target API | Date read | Source |
 | --- | --- | --- | --- |
-| Phone and tablet | 36 | 2026-12-02 | developer.android.com/google/play/requirements/target-sdk (starting 2026-08-31); `gradle/libs.versions.toml` `target-sdk = "36"` |
-| Wear OS | 35 | 2026-12-02 | developer.android.com/google/play/requirements/target-sdk (starting 2026-08-31); `wear` targets 36 (above floor 35; 64-bit ABIs `arm64-v8a` and `x86_64` present) |
+| Phone and tablet | 36 | 2026-12-03 | developer.android.com/google/play/requirements/target-sdk (starting 2026-08-31); `gradle/libs.versions.toml` `target-sdk = "36"` |
+| Wear OS | 35 | 2026-12-03 | developer.android.com/google/play/requirements/target-sdk (starting 2026-08-31); `wear` targets 36 (above floor 35; 64-bit ABIs `arm64-v8a` and `x86_64` present) |
 
 ## 5. Released bundles and reach baselines (rules 5, 6, 9 and 22)
 
@@ -55,13 +55,15 @@ watch together, and each new release bundle is checked against the previous base
 | `2.61.1151.340` | wear | `261115138` | `wear:internal`, `wear:production` | `3A9C68B7..17DE3` | 28 | 36 | `android.hardware.type.watch`, `android.hardware.faketouch`, `android.hardware.wifi` | `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` | (none) |
 | `2.61.2022.246` | phone | `261202224` | `production` | `250D1CE1..09B57` | 26 | 36 | `android.hardware.faketouch` | (none) | (none) |
 | `2.61.2022.246` | wear | `261202229` | `wear:production` | `7E4E2561..36B7B` | 28 | 36 | `android.hardware.type.watch`, `android.hardware.faketouch`, `android.hardware.wifi` | `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` | (none) |
+| `2.61.2030.023` | phone | `261203002` | `production` | `60A524C5..D72C3` | 26 | 36 | `android.hardware.faketouch` | (none) | (none) |
+| `2.61.2030.023` | wear | `261203007` | `wear:production` | `A1A58B89..FBF4C` | 28 | 36 | `android.hardware.type.watch`, `android.hardware.faketouch`, `android.hardware.wifi` | `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` | (none) |
 
 ## 6. Review batches (rule 16)
 
 | Batch | Date sent | Changes | Artifacts included | Managed publishing | State |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 2026-11-15 | 15 | phone `261115134`, watch `261115138`, countries, en-US/ru-RU/uk listings, App content, Wear OS opt-in, category | Off | Approved and live (observed 2026-11-30, confirmed 2026-12-01, `DEVINF-0014`) |
-| 2 | 2026-12-02 | 17 | phone `261202224` (`production`, 100%), watch `261202229` (`wear:production`, 100%), en-US/ru-RU/uk full description, icon, feature graphic, phone and Wear OS screenshots; AI asset declaration "Don't label" (owner, 2026-12-02) | On (observed 2026-12-02; was Off at batch 1) | Sent for review through Play Console 2026-12-02 (`DEVINF-0054`) |
+| 2 | 2026-12-02 | 17 | phone `261202224` (`production`, 100%), watch `261202229` (`wear:production`, 100%), en-US/ru-RU/uk full description, icon, feature graphic, phone and Wear OS screenshots; AI asset declaration "Don't label" (owner, 2026-12-02) | On (observed 2026-12-02; was Off at batch 1) | Sent for review through Play Console 2026-12-02; rejected the same day (section 7); the 17 changes returned to "not yet submitted" (observed 2026-12-03, `DEVINF-0054`) |
 
 ## 7. Review verdicts (rule 21)
 
@@ -71,6 +73,7 @@ ticket per claim.
 | Batch | Date | Outcome | Routing id | Named versionCodes | Claim | Carrier ticket |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 2026-12-01 | Approved (live) | - | `261115134`, `261115138` | Public Play listing HTTP 200 across `en-US`, `ru-RU`, `uk` (`read-play-public.ps1` PASS 3/3; version `2.61.1151.340`, Wear OS, price 0); Play API tracks `production` and `wear:production` lifecycle `PUBLISHED`, status `completed` | `DEVINF-0014` |
+| 2 | 2026-12-02 | Rejected (automated decision); `2.61.1151.340` stays available | `ZLFS` | `261202224` (the watch bundle is not named, the whole submission was not published) | "Invalid Data safety form": Personal info, Phone number, transmitted off device and not declared. Checked 2026-12-03 on the shipped packages: no `INTERNET`, `READ_PHONE_STATE`, `READ_PHONE_NUMBERS` or `READ_SMS` in either; no `TelephonyManager` or `SubscriptionManager` reference in either dex; no analytics or advertising library found in the phone dex | `DEVINF-0054` |
 
 ## 8. API publication record (GOOGLE-PLAY 0.4, DEVINF-0062, DEVINF-0063)
 

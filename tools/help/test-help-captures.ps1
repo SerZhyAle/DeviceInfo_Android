@@ -115,6 +115,25 @@ $narrow = ConvertTo-PinPosition -Bounds @(100, 100, 120, 200) -ScreenWidth 1000 
 Assert-That 'a part narrower than a pin gets the pin on its centre' ($narrow.x -eq 11 -and $narrow.y -eq 7.5) "got $($narrow.x),$($narrow.y)"
 Assert-That 'a part partly below the screen is pinned on its visible half' ((ConvertTo-PinPosition -Bounds @(0, 1900, 1000, 2100) -ScreenWidth 1000 -ScreenHeight 2000).y -eq 97.5)
 Assert-That 'a part wholly off the screen has no pin' ($null -eq (ConvertTo-PinPosition -Bounds @(0, 2100, 1000, 2200) -ScreenWidth 1000 -ScreenHeight 2000))
+$collapseEn = Resolve-StringRef -Root $tree -Module phone -Locale en -Key sysinfo_action_collapse_all
+$menuDump = @"
+<hierarchy rotation="0">
+  <node index="0" text="" resource-id="com.sza.deviceinfo:id/system_info_toolbar" content-desc="" clickable="false" bounds="[0,100][1000,220]">
+    <node index="0" text="" resource-id="com.sza.deviceinfo:id/action_help" content-desc="Help (F1)" clickable="true" bounds="[760,100][880,220]" />
+    <node index="1" text="" resource-id="" content-desc="More options" clickable="true" bounds="[880,100][1000,220]" />
+  </node>
+  <node index="1" text="" resource-id="" content-desc="" clickable="true" bounds="[880,400][1000,520]" />
+  <node index="2" text="$collapseEn" resource-id="com.sza.deviceinfo:id/title" content-desc="" clickable="false" bounds="[560,600][800,660]" />
+</hierarchy>
+"@
+$menuNodes = ConvertFrom-UiDump -Xml $menuDump
+$overflow = Find-UiNode -Nodes $menuNodes -Resolved (& $locate @{ by = 'rightOf'; value = 'action_help' }) -ScreenWidth 1000 -ScreenHeight 2000
+Assert-That 'a rightOf locator finds the control beside the anchor, in its row' ($null -ne $overflow -and $overflow.ContentDesc -eq 'More options')
+Assert-That 'a rightOf locator with no anchor on the screen finds nothing' ($null -eq (Find-UiNode -Nodes $menuNodes -Resolved (& $locate @{ by = 'rightOf'; value = 'no_such_view' }) -ScreenWidth 1000 -ScreenHeight 2000))
+Assert-That 'a textRefAny locator matches whichever name the control carries' ((Find-UiNode -Nodes $menuNodes -Resolved (& $locate @{ by = 'textRefAny'; value = @('sysinfo_action_expand_all', 'sysinfo_action_collapse_all') }) -ScreenWidth 1000 -ScreenHeight 2000).Bounds[1] -eq 600)
+$beforePin = ConvertTo-PinPosition -Bounds @(560, 600, 800, 660) -ScreenWidth 1000 -ScreenHeight 2000 -Before
+Assert-That 'a pin placed before a title stands half a pin left of it' ($beforePin.x -eq 53.8 -and $beforePin.y -eq 31.5) "got $($beforePin.x),$($beforePin.y)"
+Assert-That 'a pin placed before a title at the edge stays inside the picture' ((ConvertTo-PinPosition -Bounds @(0, 600, 200, 660) -ScreenWidth 1000 -ScreenHeight 2000 -Before).x -eq 2.2)
 
 Write-Host 'Input hash'
 $systemRecipe = $recipes.pages['system-info']
@@ -144,25 +163,39 @@ $dark = Join-Path $tree 'temp/dark.png'; $light = Join-Path $tree 'temp/light.pn
 New-TestPng $dark 54 120 ([System.Drawing.Color]::FromArgb(18, 18, 18))
 New-TestPng $light 54 120 ([System.Drawing.Color]::FromArgb(250, 250, 250))
 New-TestPng $watchPng 45 45 ([System.Drawing.Color]::Black)
+$menuDark = Join-Path $tree 'temp/menu-dark.png'; $menuLight = Join-Path $tree 'temp/menu-light.png'
+New-TestPng $menuDark 54 120 ([System.Drawing.Color]::FromArgb(40, 40, 40))
+New-TestPng $menuLight 54 120 ([System.Drawing.Color]::FromArgb(235, 235, 235))
 $results = [System.Collections.Generic.List[hashtable]]::new()
 foreach ($pageId in $pages.Keys) {
     $source = $pages[$pageId]
     $ids = @(Get-PageElementIds $source)
     $absentIds = if ($pageId -eq 'system-info') { @('share', 'notifications') } else { @('help-row') }
+    $menuIds = if ($pageId -eq 'system-info') { @('copy', 'save', 'expand-collapse', 'interface-size') } else { @() }
     foreach ($locale in $script:HelpLocales) {
         $pins = [ordered]@{}
+        $menuPins = [ordered]@{}
         $n = 0
-        foreach ($id in $ids) { $n++; if ($id -notin $absentIds) { $pins[$id] = @{ x = [double](5 + $n * 3.25); y = [double](10 + $n * 7) } } }
+        foreach ($id in $ids) {
+            $n++
+            if ($id -in $absentIds) { continue }
+            $pin = @{ x = [double](5 + $n * 3.25); y = [double](10 + $n * 7) }
+            if ($id -in $menuIds) { $menuPins[$id] = $pin } else { $pins[$id] = $pin }
+        }
+        $mainAbsent = @($ids | Where-Object { -not $pins.Contains($_) })
         $themes = [ordered]@{}
+        $shots = @()
         $dimensions = if ($pageId -eq 'system-info') { @{ Width = 54; Height = 120 } } else { @{ Width = 45; Height = 45 } }
         if ($pageId -eq 'system-info') {
-            $themes['dark'] = @{ Png = $dark; Dimensions = $dimensions; Pins = $pins; Absent = $absentIds }
-            $themes['light'] = @{ Png = $light; Dimensions = $dimensions; Pins = $pins; Absent = $absentIds }
+            $themes['dark'] = @{ Png = $dark; Dimensions = $dimensions; Pins = $pins; Absent = $mainAbsent }
+            $themes['light'] = @{ Png = $light; Dimensions = $dimensions; Pins = $pins; Absent = $mainAbsent }
+            $menuThemes = [ordered]@{ dark = @{ Png = $menuDark; Dimensions = $dimensions; Pins = $menuPins }; light = @{ Png = $menuLight; Dimensions = $dimensions; Pins = $menuPins } }
+            $shots = @(@{ Id = 'menu'; Themes = $menuThemes; First = $menuThemes['dark'] })
         } else {
-            $themes['dark'] = @{ Png = $watchPng; Dimensions = $dimensions; Pins = $pins; Absent = $absentIds }
+            $themes['dark'] = @{ Png = $watchPng; Dimensions = $dimensions; Pins = $pins; Absent = $mainAbsent }
         }
         $results.Add(@{ PageId = $pageId; Locale = $locale; Version = '9.9.9'; Device = 'Test device, Android 15 (API 35), 1080x2400, 420 dpi'
-                Themes = $themes; First = $themes['dark']; Hash = (Get-CaptureInputHash -Root $tree -Recipe $recipes.pages[$pageId] -Locale $locale).Hash; Elements = $ids })
+                Themes = $themes; First = $themes['dark']; Shots = $shots; Hash = (Get-CaptureInputHash -Root $tree -Recipe $recipes.pages[$pageId] -Locale $locale).Hash; Elements = $ids })
     }
 }
 Save-CaptureResults -Root $tree -Results $results -Date '2026-11-14'
@@ -177,14 +210,17 @@ $phoneRu = [System.IO.File]::ReadAllText((Join-Path $tree 'phone/src/main/assets
 $watchEn = [System.IO.File]::ReadAllText((Join-Path $tree 'phone/src/main/assets/help/en/watch-system-info.html'))
 Assert-That 'the figure comes before the order list and carries both theme images and the frame width' ($phoneEn.IndexOf('<figure class="shot">') -gt 0 -and $phoneEn.IndexOf('<figure') -lt $phoneEn.IndexOf('class="order"') -and $phoneEn.Contains('class="on-dark" src="system-info-dark.png" width="54" height="120"') -and $phoneEn.Contains('class="on-light" src="system-info-light.png"') -and $phoneEn.Contains('max-width:54px'))
 Assert-That 'every shown part has a pin linked to its entry, in marker order, and the absent ones have none' (([regex]::Matches($phoneEn, 'class="pin"')).Count -eq 9 -and $phoneEn.Contains('href="#copy" aria-label="1, ') -and $phoneEn.Contains('class="pin" style="--x:') -and -not ($phoneEn -match 'class="pin"[^>]*href="#(share|notifications)"') -and $phoneEn.Contains('id="notifications"'))
-Assert-That 'the alt text names the surface and the pinned parts; the second theme image has an empty alt' ($phoneEn -match 'alt="The [^"]+ window with its parts numbered: 1 ' -and $phoneEn.Contains('class="on-light" src="system-info-light.png" width="54" height="120" alt=""'))
-Assert-That 'the Russian page carries the Russian words and the same pins' ($phoneRu.Contains('Окно «') -and $phoneRu.Contains('Демонстрационные данные') -and ([regex]::Matches($phoneRu, 'class="pin"')).Count -eq 9)
+$figures = @([regex]::Matches($phoneEn, '(?s)<figure class="shot".*?</figure>') | ForEach-Object { $_.Value })
+Assert-That 'the menu picture has a figure of its own under the first, before the order list, with its own images' ($figures.Count -eq 2 -and $figures[1].Contains('class="on-dark" src="system-info-menu-dark.png"') -and $figures[1].Contains('class="on-light" src="system-info-menu-light.png"') -and $phoneEn.IndexOf('system-info-menu-dark.png') -lt $phoneEn.IndexOf('class="order"'))
+Assert-That 'each pin stands on the picture that shows its part' ($figures[0].Contains('href="#help"') -and -not $figures[0].Contains('href="#copy"') -and $figures[1].Contains('href="#copy"') -and -not $figures[1].Contains('href="#help"'))
+Assert-That 'each alt text names the surface and the parts pinned on that picture; the second theme image has an empty alt' ($figures[0] -match 'alt="The [^"]+ window with its parts numbered: 5 ' -and $figures[1] -match 'alt="The [^"]+ window with its overflow menu open and its entries numbered: 1 ' -and $phoneEn.Contains('class="on-light" src="system-info-light.png" width="54" height="120" alt=""'))
+Assert-That 'the Russian page carries the Russian words and the same pins' ($phoneRu.Contains('Окно «') -and $phoneRu.Contains('Демонстрационные данные') -and $phoneRu.Contains('уведомления выключены') -and ([regex]::Matches($phoneRu, 'class="pin"')).Count -eq 9)
 Assert-That 'the watch page has one plain image (the watch has one theme) and the screen caption' ($watchEn.Contains('<img src="watch-system-info-dark.png" width="45" height="45"') -and -not $watchEn.Contains('on-light') -and $watchEn.Contains('part of the screen') -and ([regex]::Matches($watchEn, 'class="pin"')).Count -eq 5)
 Assert-That 'the footer carries the version and the capture date' ($phoneEn.Contains('Captured against DeviceInfo 9.9.9, 2026-11-14.') -and [System.IO.File]::ReadAllText((Join-Path $tree 'site/help/uk/system-info.html')).Contains('Знімок екрана зроблено в DeviceInfo 9.9.9, 2026-11-14.'))
 $sameBytes = $true
-foreach ($theme in 'dark', 'light') {
-    $inApp = [System.IO.File]::ReadAllBytes((Join-Path $tree "phone/src/main/assets/help/ru/system-info-$theme.png"))
-    $onSite = [System.IO.File]::ReadAllBytes((Join-Path $tree "site/help/ru/system-info-$theme.png"))
+foreach ($name in 'system-info-dark', 'system-info-light', 'system-info-menu-dark', 'system-info-menu-light') {
+    $inApp = [System.IO.File]::ReadAllBytes((Join-Path $tree "phone/src/main/assets/help/ru/$name.png"))
+    $onSite = [System.IO.File]::ReadAllBytes((Join-Path $tree "site/help/ru/$name.png"))
     if (-not [System.Linq.Enumerable]::SequenceEqual([byte[]]$inApp, [byte[]]$onSite)) { $sameBytes = $false }
 }
 Assert-That 'the images are render targets: the same bytes in the app and on the site' $sameBytes
@@ -210,6 +246,9 @@ Assert-That 'a pin outside the image is refused' ((Test-Mutated { param($r) $r.r
 Assert-That 'a date that is not a date is refused' ((Test-Mutated { param($r) $r.records['system-info']['en'].date = 'yesterday' }) -match 'is not a date')
 Assert-That 'a record of a locale the product does not ship is refused' ((Test-Mutated { param($r) $r.records['system-info']['de'] = $r.records['system-info']['en'] }) -match "'de' is not a shipped locale")
 Assert-That 'a record of a page the map does not have is refused' ((Test-Mutated { param($r) $r.records['ghost'] = @{ en = @{} } }) -match "page 'ghost' is not in the help map")
+Assert-That 'an element pinned on both pictures is refused' ((Test-Mutated { param($r) $r.records['system-info']['en'].shots[0].pins[0].id = 'help' }) -match 'pins an element twice')
+Assert-That 'a pin outside the menu picture is refused' ((Test-Mutated { param($r) $r.records['system-info']['en'].shots[0].pins[0].y = 120 }) -match "shot 'menu' pin .* has y outside 0..100")
+Assert-That 'a further picture without its images is refused' ((Test-Mutated { param($r) $r.records['system-info']['en'].shots[0].Remove('images') }) -match 'a shot without an id, image, images or pins')
 
 Write-Host 'Freshness gate'
 $first = Invoke-Tool $gate @{ Root = $tree }
@@ -234,6 +273,11 @@ $imageBytes = [System.IO.File]::ReadAllBytes($imagePath)
 New-TestPng $imagePath 54 120 ([System.Drawing.Color]::Red)
 Assert-That 'an image changed after the capture fails the gate' ((Invoke-Tool $gate @{ Root = $tree }).Output -match 'system-info/uk-light\.png differs from the hash of the record')
 [System.IO.File]::WriteAllBytes($imagePath, $imageBytes)
+$menuImagePath = Join-Path $tree 'tools/help/captures/system-info/uk-light-menu.png'
+$menuImageBytes = [System.IO.File]::ReadAllBytes($menuImagePath)
+New-TestPng $menuImagePath 54 120 ([System.Drawing.Color]::Red)
+Assert-That 'a menu picture changed after the capture fails the gate' ((Invoke-Tool $gate @{ Root = $tree }).Output -match 'system-info/uk-light-menu\.png differs from the hash of the record')
+[System.IO.File]::WriteAllBytes($menuImagePath, $menuImageBytes)
 Remove-Item -LiteralPath (Join-Path $tree 'tools/help/captures/watch-system-info/en-dark.png')
 Assert-That 'a missing image fails the gate' ((Invoke-Tool $gate @{ Root = $tree }).Output -match 'has no image tools/help/captures/watch-system-info/en-dark\.png')
 [System.IO.File]::WriteAllBytes((Join-Path $tree 'tools/help/captures/watch-system-info/en-dark.png'), [System.IO.File]::ReadAllBytes($watchPng))
@@ -257,23 +301,32 @@ Assert-That 'the baseline may only fall: a regeneration that would grow it is re
 
 $parsed = $recordsText | ConvertFrom-Json -AsHashtable
 $parsed.records['system-info'].Remove('ru')
-[System.IO.File]::WriteAllText($recordsPath, ($parsed | ConvertTo-Json -Depth 8), $utf8)
+[System.IO.File]::WriteAllText($recordsPath, ($parsed | ConvertTo-Json -Depth 10), $utf8)
 Assert-That 'a page with no record in one locale fails the gate' ((Invoke-Tool $gate @{ Root = $tree }).Output -match 'missing: no capture record for system-info/ru')
+$parsed = $recordsText | ConvertFrom-Json -AsHashtable
+$parsed.records['system-info']['en'].Remove('shots')
+[System.IO.File]::WriteAllText($recordsPath, ($parsed | ConvertTo-Json -Depth 10), $utf8)
+Assert-That 'a record without a picture the recipe asks for fails the gate' ((Invoke-Tool $gate @{ Root = $tree }).Output -match "system-info/en has no picture of the shot 'menu'")
 [System.IO.File]::WriteAllText($recordsPath, $recordsText, $utf8)
 Assert-That 'the clean tree passes again after every repair' ((Invoke-Tool $gate @{ Root = $tree }).Code -eq 0)
 
 Remove-Item -LiteralPath $recordsPath
 $none = Invoke-Tool $gate @{ Root = $tree }
 $noneRequired = Invoke-Tool $gate @{ Root = $tree; Require = $true }
-Assert-That 'with no record at all rung 2 is NOT HELD and the gate exits 0' ($none.Code -eq 0 -and $none.Output -match 'help-captures: NOT HELD \(no capture record; 9 image')
+Assert-That 'with no record at all rung 2 is NOT HELD and the gate exits 0' ($none.Code -eq 0 -and $none.Output -match 'help-captures: NOT HELD \(no capture record; 15 image')
 Assert-That 'with -Require the same state fails' ($noneRequired.Code -eq 1 -and $noneRequired.Output -match 'help-captures: FAIL \(no capture record')
 Assert-That 'with -WriteBaseline and no record the gate cannot run' ((Invoke-Tool $gate @{ Root = $tree; WriteBaseline = $true }).Code -eq 2)
 
 Write-Host 'Driver dry run'
 $dry = Invoke-Tool $driver @{ Root = $tree; DryRun = $true }
 Assert-That 'the dry run plans both pages and touches no device' ($dry.Code -eq 0 -and $dry.Output -match 'capture-help: DRY RUN ok \(2 page' -and $dry.Output -match 'element help: id action_help')
+Assert-That 'the dry run plans the menu picture with its locators' ($dry.Output -match 'shot menu: 3 step\(s\), proof sysinfo_action_interface_size, revoked android\.permission\.POST_NOTIFICATIONS' -and $dry.Output -match 'element expand-collapse: textRefAny sysinfo_action_expand_all\+sysinfo_action_collapse_all')
 $recipePath = Join-Path $tree 'tools/help/capture-recipes.json'
 $recipeText = [System.IO.File]::ReadAllText($recipePath)
+[System.IO.File]::WriteAllText($recipePath, $recipeText.Replace('"copy": { "by": "textRef", "value": "copy" },', '"ghost": { "by": "textRef", "value": "copy" },'), $utf8)
+$ghost = Invoke-Tool $driver @{ Root = $tree; DryRun = $true }
+Assert-That 'a further picture that locates a part the page lacks is refused' ($ghost.Code -eq 1 -and $ghost.Output -match "shot 'menu' of page 'system-info' locates 'ghost', which is not an element of the page")
+[System.IO.File]::WriteAllText($recipePath, $recipeText, $utf8)
 [System.IO.File]::WriteAllText($recipePath, $recipeText.Replace('"help": { "by": "id", "value": "action_help" }', '"ignored": { "by": "id", "value": "action_help" }'), $utf8)
 $broken = Invoke-Tool $driver @{ Root = $tree; DryRun = $true }
 Assert-That 'a recipe that leaves an element without a locator is refused' ($broken.Code -eq 1 -and $broken.Output -match "element 'help' has no locator")

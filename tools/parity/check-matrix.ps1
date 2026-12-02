@@ -14,13 +14,16 @@
                    every data row has six non-empty cells, a unique id of the form PM-NNN, and a
                    Contract cell of `none` or a contract id (uppercase and dashes).
       cell         one of `offered` (optionally `(since <version or date>)`), `planned
-                   deviceinfo-mob:Sxxxx`, `not offered: os-only`, `not offered: form-factor`,
+                   deviceinfo-mob:DEVINF-NNNN` (or the pre-migration `deviceinfo-mob:SNNNN`),
+                   `not offered: os-only`, `not offered: form-factor`,
                    `not offered: subset`, or `not offered: owner-declined (YYYY-MM-DD)` - the date is
                    required for owner-declined (FUNCTION-PARITY rule 1).
       planned      the ticket id must exist in PLAN/spec-catalog.jsonl with a status of the work set
                    (not Implemented, Verified, BlockNeedUserTest or Archived - a closed ticket means the
                    cell must read offered or the ticket must reopen); a ticket only in
-                   PLAN/spec-catalog-archive.jsonl counts as closed. A repo key other than
+                   PLAN/spec-catalog-archive.jsonl counts as closed. An id the prefix migration
+                   replaced (DEVINF-0055, TASK-FLOW 0.37) resolves through the `formerIds` field of the
+                   store row, so `deviceinfo-mob:S0013` keeps naming DEVINF-0013. A repo key other than
                    deviceinfo-mob is a mismatch: this private matrix carries this repository's tickets
                    only; a capture into another product's queue belongs in the family register.
 
@@ -53,11 +56,23 @@ if (-not (Test-Path $matrixPath)) { throw 'Required file is missing: docs/PARITY
 if (-not (Test-Path $catalogPath)) { throw 'Required file is missing: PLAN/spec-catalog.jsonl' }
 
 # ---------------------------------------------------------------- the ticket store: id -> status
+# A ticket the one prefix migration renamed (S0013 -> DEVINF-0013, TASK-FLOW 0.37) lists its old id in the
+# optional `formerIds` field; $formerIds maps each old id to the current one, so a cell written before the
+# migration keeps resolving. A current id always wins over a former one, as in the harness's Find-Record.
 $tickets = @{}
+$formerIds = @{}
+function Add-FormerIds($Row) {
+    $property = $Row.PSObject.Properties['formerIds']
+    if ($null -eq $property -or $null -eq $property.Value) { return }
+    foreach ($old in @($property.Value)) {
+        if (-not [string]::IsNullOrWhiteSpace([string]$old)) { $script:formerIds[[string]$old] = [string]$Row.id }
+    }
+}
 foreach ($line in (Get-Content -Path $catalogPath)) {
     if ([string]::IsNullOrWhiteSpace($line)) { continue }
     $row = $line | ConvertFrom-Json
     $tickets[$row.id] = [string]$row.status
+    Add-FormerIds $row
 }
 $archived = @{}
 if (Test-Path $archivePath) {
@@ -65,6 +80,7 @@ if (Test-Path $archivePath) {
         if ([string]::IsNullOrWhiteSpace($line)) { continue }
         $row = $line | ConvertFrom-Json
         $archived[$row.id] = $true
+        Add-FormerIds $row
     }
 }
 $closedStatuses = @('Implemented', 'Verified', 'BlockNeedUserTest', 'Archived')
@@ -94,7 +110,7 @@ if ($headerIndex -lt 0) {
 }
 
 $offeredRegex = [regex]'^offered(\s+\(since [^)]+\))?$'
-$plannedRegex = [regex]'^planned ([A-Za-z0-9_-]+):(S\d{4})$'
+$plannedRegex = [regex]'^planned ([A-Za-z0-9_-]+):(S\d{4}|DEVINF-\d{4})$'
 $notOfferedRegex = [regex]'^not offered: (os-only|form-factor|subset)$'
 $ownerDeclinedRegex = [regex]'^not offered: owner-declined \(\d{4}-\d{2}-\d{2}\)$'
 $contractRegex = [regex]'^([A-Z][A-Z0-9-]+|none)$'
@@ -154,16 +170,20 @@ for ($i = $headerIndex + 1; $i -lt $lines.Count; $i++) {
                 continue
             }
             $sideCount[$sideName].planned++
-            if (-not $tickets.ContainsKey($ticketId)) {
-                if ($archived.ContainsKey($ticketId)) {
+            $currentId = $ticketId
+            if (-not $tickets.ContainsKey($currentId) -and -not $archived.ContainsKey($currentId) -and $formerIds.ContainsKey($currentId)) {
+                $currentId = $formerIds[$currentId]
+            }
+            if (-not $tickets.ContainsKey($currentId)) {
+                if ($archived.ContainsKey($currentId)) {
                     $mismatches.Add("$where ($id) plans '$cell': the ticket is archived (closed)")
                 } else {
                     $mismatches.Add("$where ($id) plans '$cell': no such ticket in the store")
                 }
                 continue
             }
-            if ($closedStatuses -contains $tickets[$ticketId]) {
-                $mismatches.Add("$where ($id) plans '$cell': the ticket is $($tickets[$ticketId]) - the cell must read offered or the ticket must reopen")
+            if ($closedStatuses -contains $tickets[$currentId]) {
+                $mismatches.Add("$where ($id) plans '$cell': the ticket is $($tickets[$currentId]) - the cell must read offered or the ticket must reopen")
             }
             continue
         }

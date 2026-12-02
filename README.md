@@ -5,8 +5,7 @@ processor, the display, the memory and storage, the battery with its charge spee
 cameras, the network state and diagnostics. It comes as an app for phones and an app for Wear OS watches, in English,
 Russian and Ukrainian.
 
-- **Phone:** grouped, collapsible report sections that remember how you left them; copy, save or share the report or one
-  section. Values that identify the device in a network are hidden in the default copy.
+- **Phone:** grouped, collapsible report sections in an equal-column grid (two columns in portrait, four in landscape) that remember how you left them; copy, save, expand/collapse all or share from the overflow menu (with `Ctrl+F`, `Ctrl+S` and `F1` shortcuts), and choose a color theme (default indigo or optional tinted light and dark themes including Dark Green). Values that identify the device in a network are hidden in the default copy.
 - **Watch:** glanceable sections of the watch itself, and **Send to phone**, which hands the watch report to the paired
   phone.
 - **Private by construction:** no server, no account, no telemetry, and no internet permission in either package. The

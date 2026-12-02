@@ -17,7 +17,7 @@ object InterfaceScalePicker {
 
     fun show(activity: AppCompatActivity) {
         val current = InterfaceScale.read(activity)
-        Timber.d("S0023: interface size dialog opened, current=%d", current)
+        Timber.d("DEVINF-0023: interface size dialog opened, current=%d", current)
         val steps = InterfaceScale.STEPS
         val labels = steps.map { activity.getString(R.string.sysinfo_interface_size_option, it) }.toTypedArray()
         MaterialAlertDialogBuilder(activity)

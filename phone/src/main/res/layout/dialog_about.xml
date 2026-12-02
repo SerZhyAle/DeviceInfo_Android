@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The phone About dialog body (ABOUT-PAGE 1.1 rules 2 to 7, DEVINF-0076 / DEVINF-0077): concise product
+     description, running version from build metadata, author block (localized label with Serhii Zhyhunenko in Latin
+     and https://sza.od.ua readable as text above the companion and resource rows), Wear OS companion app mention
+     and link (rule 7), and product page, online help, privacy policy, MIT license and source code links. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="?attr/dialogPreferredPadding"
+        android:paddingTop="16dp"
+        android:paddingEnd="?attr/dialogPreferredPadding"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:id="@+id/tvAboutDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/sysinfo_about_description"
+            android:textAppearance="@style/TextAppearance.DeviceInfo.Dialog.Body" />
+
+        <TextView
+            android:id="@+id/tvAboutVersion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textAppearance="@style/TextAppearance.DeviceInfo.Dialog.Body" />
+
+        <TextView
+            android:id="@+id/tvAboutAuthor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textAppearance="@style/TextAppearance.DeviceInfo.Dialog.Body" />
+
+        <TextView
+            android:id="@+id/tvAboutAuthorSite"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_target_min_height"
+            android:text="@string/sysinfo_about_author_site"
+            android:textAppearance="@style/TextAppearance.DeviceInfo.Dialog.Body"
+            android:textColor="?attr/colorPrimary" />
+
+        <TextView
+            android:id="@+id/tvAboutWatchApp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_target_min_height"
+            android:paddingVertical="4dp"
+            android:textAppearance="@style/TextAppearance.DeviceInfo.Dialog.Body"
+            android:textColor="?attr/colorPrimary" />
+
+        <TextView
+            android:id="@+id/tvAboutProductPage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_target_min_height"
+            android:textAppearance="@style/TextAppearance.DeviceInfo.Dialog.Body"
+            android:textColor="?attr/colorPrimary" />
+
+        <TextView
+            android:id="@+id/tvAboutHelp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_target_min_height"
+            android:textAppearance="@style/TextAppearance.DeviceInfo.Dialog.Body"
+            android:textColor="?attr/colorPrimary" />
+
+        <TextView
+            android:id="@+id/tvAboutPrivacy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_target_min_height"
+            android:textAppearance="@style/TextAppearance.DeviceInfo.Dialog.Body"
+            android:textColor="?attr/colorPrimary" />
+
+        <TextView
+            android:id="@+id/tvAboutLicense"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_target_min_height"
+            android:textAppearance="@style/TextAppearance.DeviceInfo.Dialog.Body"
+            android:textColor="?attr/colorPrimary" />
+
+        <TextView
+            android:id="@+id/tvAboutSource"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_target_min_height"
+            android:textAppearance="@style/TextAppearance.DeviceInfo.Dialog.Body"
+            android:textColor="?attr/colorPrimary" />
+    </LinearLayout>
+</ScrollView>

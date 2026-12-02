@@ -4,11 +4,13 @@ Two gates live here. `check-surfaces.ps1` (S0020) holds the ship-together surfac
 parity (its own header says what it reads). `check-docs.ps1` (S0034) holds `DOC-INTERNAL-QUALITY` rules 1, 2, 3, 5, 6
 and 7 over the internal corpus, and this page describes it.
 
-The corpus is declared in `docs.config.json` and never inferred: `AGENTS.md`, `CLAUDE.md`, `README.md`, every file under
-`docs/` and `PLAN/`, and the Markdown under `tools/`. Only files git tracks or could track are in it, so a git-ignored
-file is outside. Outside the corpus by declaration: `site/` and `phone/src/main/assets/help/` (the published pages and
-the help renders, held by `tools/site/render-landing.ps1 -Check` and `tools/help/render-help.ps1 -Check`), `.claude/commands/`
-(forwarders rendered by the harness scaffold), `CHANGELOG.md` and `LICENSE` (the release ledger and the licence) and the
+The corpus is declared in `docs.config.json` and never inferred: `README.md`, trackable files under `docs/`,
+`assets/identity/README.md`, `assets/identity/identity-manifest.json`, and the Markdown under `tools/`. Only files git
+tracks or could track (not git-ignored) are in it, so local-only agent/portfolio files under `REPO-LAYOUT` 0.12 rule 8
+(`CLAUDE.md`, `AGENTS.md`, `.claude/` including `.claude/rules/` and `.claude/commands/`, `docs/contracts/`,
+`docs/DOCUMENT_REGISTRY.jsonl`, `docs/releases/`) are outside. Also outside the corpus by declaration: `site/` and
+`phone/src/main/assets/help/` (the published pages and the help renders, held by `tools/site/render-landing.ps1 -Check`
+and `tools/help/render-help.ps1 -Check`), `CHANGELOG.md` and `LICENSE` (the release ledger and the licence), and the
 scratch folders `temp/` and `build/`. Rule 4 (generated documents) is held by the generator and the check that each
 `generated` record of the registry names.
 

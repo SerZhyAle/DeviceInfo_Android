@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- System info report: section titles -->
+    <string name="sysinfo_section_app">ایپ</string>
+    <string name="sysinfo_section_battery">بیٹری</string>
+    <string name="sysinfo_section_benchmark">بینچ مارک</string>
+    <string name="sysinfo_section_cameras">کیمرے</string>
+    <string name="sysinfo_section_device">آلہ</string>
+    <string name="sysinfo_section_display">ڈسپلے</string>
+    <string name="sysinfo_section_hardware">ہارڈ ویئر</string>
+    <string name="sysinfo_section_locale">زبان</string>
+    <string name="sysinfo_section_memory">میموری</string>
+    <string name="sysinfo_section_network">نیٹ ورک</string>
+    <string name="sysinfo_section_os">آپریٹنگ سسٹم</string>
+    <string name="sysinfo_section_storage">اسٹوریج</string>
+    <string name="sysinfo_section_system">سسٹم</string>
+    <string name="sysinfo_section_time">وقت</string>
+    <string name="sysinfo_section_user">صارف</string>
+
+    <!-- System info report: field labels -->
+    <string name="sysinfo_field_abis">ABI</string>
+    <string name="sysinfo_field_android_version">اینڈرائیڈ</string>
+    <string name="sysinfo_field_api_level">API لیول</string>
+    <string name="sysinfo_field_app_version">ورژن</string>
+    <string name="sysinfo_field_battery_health">صحت</string>
+    <string name="sysinfo_field_battery_level">سطح</string>
+    <string name="sysinfo_field_battery_plug">بجلی کا ذریعہ</string>
+    <string name="sysinfo_field_battery_status">حالت</string>
+    <string name="sysinfo_field_battery_technology">ٹیکنالوجی</string>
+    <string name="sysinfo_field_battery_temperature">درجہ حرارت</string>
+    <string name="sysinfo_field_battery_voltage">وولٹیج</string>
+    <string name="sysinfo_field_battery_current">بیٹری کرنٹ</string>
+    <string name="sysinfo_field_battery_power">بیٹری پاور</string>
+    <string name="sysinfo_field_battery_saver">بیٹری سیور</string>
+    <string name="sysinfo_field_battery_capacity_estimate">تخمینی گنجائش</string>
+    <string name="sysinfo_field_battery_charge_time">مکمل چارج ہونے کا وقت</string>
+    <string name="sysinfo_field_battery_discharge_time">تخمینی باقی وقت</string>
+    <string name="sysinfo_field_bench_memory">میموری کی رفتار</string>
+    <string name="sysinfo_field_bench_storage_read">اسٹوریج پڑھنا</string>
+    <string name="sysinfo_field_bench_storage_write">اسٹوریج لکھنا</string>
+    <string name="sysinfo_field_boot_count">بوٹ کی تعداد</string>
+    <string name="sysinfo_field_build">بلڈ</string>
+    <string name="sysinfo_field_build_type">بلڈ کی قسم</string>
+    <string name="sysinfo_field_camera_active_array">فعال سینسر کا علاقہ</string>
+    <string name="sysinfo_field_camera_facing">رخ</string>
+    <string name="sysinfo_field_camera_focal">فوکل لمبائی</string>
+    <string name="sysinfo_field_camera_focus_distance">قریب ترین فوکس</string>
+    <string name="sysinfo_field_camera_id">کیمرہ</string>
+    <string name="sysinfo_field_camera_max_photo">تصویر کا سب سے بڑا سائز</string>
+    <string name="sysinfo_field_camera_max_photo_high_res">تصویر کا سب سے بڑا سائز (اعلی ریزولیوشن)</string>
+    <string name="sysinfo_field_camera_physical_of">کی جسمانی عینک</string>
+    <string name="sysinfo_field_camera_sensor">سینسر کا سائز</string>
+    <string name="sysinfo_field_camera_zoom_range">زوم کی حد</string>
+    <string name="sysinfo_field_cpu_cores">CPU کورز</string>
+    <string name="sysinfo_field_dark_mode">ڈارک موڈ</string>
+    <string name="sysinfo_field_density">کثافت</string>
+    <string name="sysinfo_field_device_name">آلے کا نام</string>
+    <string name="sysinfo_field_display_count">ڈسپلے</string>
+    <string name="sysinfo_field_fingerprint">فنگر پرنٹ</string>
+    <string name="sysinfo_field_first_install">پہلی تنصیب</string>
+    <string name="sysinfo_field_font_scale">فونٹ اسکیل</string>
+    <string name="sysinfo_field_gles">OpenGL ES</string>
+    <string name="sysinfo_field_hdr">HDR</string>
+    <string name="sysinfo_field_hour_format">گھنٹے کی شکل</string>
+    <string name="sysinfo_field_input_method">ان پٹ کا طریقہ</string>
+    <string name="sysinfo_field_installer">تنصیب کا ذریعہ</string>
+    <string name="sysinfo_field_kernel">کرنل</string>
+    <string name="sysinfo_field_last_update">آخری اپ ڈیٹ</string>
+    <string name="sysinfo_field_locale_current">موجودہ</string>
+    <string name="sysinfo_field_locales">زبانیں</string>
+    <string name="sysinfo_field_manufacturer">بنانے والا</string>
+    <string name="sysinfo_field_max_heap">زیادہ سے زیادہ ہیپ</string>
+    <string name="sysinfo_field_model">ماڈل</string>
+    <string name="sysinfo_field_net_airplane">ہوائی جہاز موڈ</string>
+    <string name="sysinfo_field_net_ip">IP پتہ</string>
+    <string name="sysinfo_field_net_metered">محدود ڈیٹا</string>
+    <string name="sysinfo_field_net_transport">قسم</string>
+    <string name="sysinfo_field_net_vpn">VPN</string>
+    <string name="sysinfo_field_orientation">سمت</string>
+    <string name="sysinfo_field_process_bits">پروسیس</string>
+    <string name="sysinfo_field_product">پروڈکٹ</string>
+    <string name="sysinfo_field_ram_available">دستیاب RAM</string>
+    <string name="sysinfo_field_ram_total">کل RAM</string>
+    <string name="sysinfo_field_refresh_rate">ریفریش ریٹ</string>
+    <string name="sysinfo_field_resolution">ریزولوشن</string>
+    <string name="sysinfo_field_security_patch">سیکیورٹی پیچ</string>
+    <string name="sysinfo_field_smallest_width">کم سے کم چوڑائی</string>
+    <string name="sysinfo_field_soc">SoC</string>
+    <string name="sysinfo_field_storage_available">دستیاب</string>
+    <string name="sysinfo_field_storage_total">کل</string>
+    <string name="sysinfo_field_tags">بلڈ ٹیگز</string>
+    <string name="sysinfo_field_time_current">موجودہ</string>
+    <string name="sysinfo_field_timezone">ٹائم زون</string>
+    <string name="sysinfo_field_user_name">نام</string>
+    <string name="sysinfo_field_wide_gamut">وسیع رنگ گیمٹ</string>
+
+    <!-- System info screen and actions -->
+    <string name="settings_system_info_title">نظام کی معلومات</string>
+    <string name="sysinfo_search_hint">سسٹم پیرامیٹرز تلاش کریں..</string>
+    <string name="sysinfo_search_empty">تلاش سے کوئی پیرامیٹر مطابقت نہیں رکھتا</string>
+    <string name="sysinfo_action_collapse_all">سب سمیٹیں</string>
+    <string name="sysinfo_action_expand_all">سب پھیلائیں</string>
+    <string name="sysinfo_action_copy_section">سیکشن کاپی کریں</string>
+    <string name="sysinfo_toast_section_copied">سیکشن کاپی ہو گیا: %s</string>
+    <string name="export_logs_no_share_target">لاگ آرکائیو کا اشتراک کرنے کے لیے کوئی ایپ دستیاب نہیں ہے۔</string>
+    <string name="s0116_toast_saved_to_downloads">ڈاؤن لوڈز میں محفوظ کیا گیا: %1$s</string>
+    <string name="system_info_save_failed">سسٹم کی معلومات کو Downloads میں محفوظ نہیں کیا جا سکا</string>
+    <string name="system_info_reveal_confirm_title">مکمل رپورٹ کاپی کریں؟</string>
+    <string name="system_info_reveal_confirm_message">کاپی میں حساس قدریں شامل ہوں گی (دستخط ہیش، مقامی پتے، ماؤنٹ پاتھ)۔ جاری رکھیں؟</string>
+    <string name="system_info_copy_full_report">مکمل رپورٹ کاپی کریں۔</string>
+    <string name="copy">کاپی کریں</string>
+    <string name="save">محفوظ کریں</string>
+    <string name="share">شیئر کریں</string>
+    <string name="help">مدد</string>
+    <string name="cancel">منسوخ کریں</string>
+    <string name="copied_to_clipboard">کلپ بورڈ پر کاپی ہو گیا</string>
+    <string name="sysinfo_battery_unavailable">دستیاب نہیں</string>
+    <string name="sysinfo_battery_saver_on">آن</string>
+    <string name="sysinfo_battery_saver_off">بند</string>
+    <string name="sysinfo_battery_duration">%1$d گھنٹے %2$d منٹ</string>
+
+    <!-- Wear OS system info report receiver strings (S0005) -->
+    <string name="wear_system_info_channel_name">گھڑی کی سسٹم معلومات</string>
+    <string name="wear_system_info_notification_title">گھڑی کی رپورٹ موصول ہوئی</string>
+    <string name="wear_system_info_notification_text">رپورٹ کھولنے یا بھیجنے کے لیے تھپتھپائیں</string>
+    <string name="wear_system_info_share_subject">Fast Media Sorter &amp; Organizer کی گھڑی کی سسٹم معلومات</string>
+
+    <!-- Notification permission request on the System info screen (S0011) -->
+    <string name="notifications_prompt_title">اطلاعات کی اجازت دیں؟</string>
+    <string name="notifications_prompt_message">جب آپ کی گھڑی سسٹم معلومات کی رپورٹ بھیجتی ہے تو DeviceInfo ایک اطلاع دکھاتا ہے، اور اسی سے آپ رپورٹ کھولتے یا شیئر کرتے ہیں۔ اطلاعات بند ہونے تک گھڑی پر فون کو بھیجیں مسترد کر دیا جاتا ہے۔</string>
+    <string name="notifications_prompt_continue">جاری رکھیں</string>
+    <string name="notifications_prompt_later">ابھی نہیں</string>
+    <string name="notifications_denied_message">اطلاعات بند ہیں، اس لیے آپ کی گھڑی کی رپورٹیں مسترد کی جاتی ہیں</string>
+    <string name="notifications_open_settings">ترتیبات</string>
+    <string name="sysinfo_action_notifications">اطلاعات آن کریں</string>
+    <string name="sysinfo_action_interface_size">انٹرفیس کا سائز</string>
+    <string name="sysinfo_interface_size_option">%1$d %%</string>
+    <string name="sysinfo_action_color_theme">رنگ تھیم</string>
+    <string-array name="sysinfo_color_theme_options">
+        <item>خودکار (ڈیوائس کے مطابق)</item>
+        <item>ہلکا</item>
+        <item>گہرا</item>
+        <item>گہرا سبز</item>
+        <item>گہرا نیلا</item>
+        <item>گہرا سرخ</item>
+        <item>ہلکا سبز</item>
+        <item>ہلکا نیلا</item>
+        <item>ہلکا سرخ</item>
+    </string-array>
+    <!-- Extended metrics of the base sections, Sensors and Media &amp; Audio -->
+    <string name="sysinfo_battery_on_external_power">بیرونی پاور پر</string>
+    <string name="sysinfo_field_accessibility">ایکسیسبیلٹی / TalkBack</string>
+    <string name="sysinfo_field_animation_scales">اینیمیشن اسکیلز</string>
+    <string name="sysinfo_field_app_storage_size">ایپ / ڈیٹا / کیش کا سائز</string>
+    <string name="sysinfo_field_audio_capabilities">آڈیو فیچرز</string>
+    <string name="sysinfo_field_audio_outputs">آڈیو آؤٹ پٹس</string>
+    <string name="sysinfo_field_audio_ringer">رنگر موڈ</string>
+    <string name="sysinfo_field_audio_sample_rate">نیٹیو سیمپل ریٹ / بفر</string>
+    <string name="sysinfo_field_auto_time">خودکار وقت / خودکار ٹائم زون</string>
+    <string name="sysinfo_field_awake_deep_sleep">بیدار / گہری نیند</string>
+    <string name="sysinfo_field_baseband">Baseband</string>
+    <string name="sysinfo_field_battery_charge_counter">چارج کاؤنٹر</string>
+    <string name="sysinfo_field_battery_charging_policy">چارجنگ موڈ</string>
+    <string name="sysinfo_field_battery_current_avg">اوسط کرنٹ</string>
+    <string name="sysinfo_field_battery_cycles">سائیکل کی تعداد</string>
+    <string name="sysinfo_field_bench_cpu_multi">CPU ملٹی تھریڈ</string>
+    <string name="sysinfo_field_bench_cpu_single">CPU سنگل تھریڈ</string>
+    <string name="sysinfo_field_board">بورڈ</string>
+    <string name="sysinfo_field_brand">برانڈ</string>
+    <string name="sysinfo_field_brightness">چمک</string>
+    <string name="sysinfo_field_camera_apertures">اپرچرز</string>
+    <string name="sysinfo_field_camera_capabilities">RAW / 10-bit</string>
+    <string name="sysinfo_field_camera_flash">فلیش</string>
+    <string name="sysinfo_field_camera_hw_level">ہارڈویئر لیول</string>
+    <string name="sysinfo_field_camera_max_video">زیادہ سے زیادہ ویڈیو</string>
+    <string name="sysinfo_field_camera_stabilization">اسٹیبلائزیشن</string>
+    <string name="sysinfo_field_cpu_frequencies">CPU فریکوئنسیز</string>
+    <string name="sysinfo_field_dev_adb">ڈیولپر آپشنز / ADB</string>
+    <string name="sysinfo_field_display_cutout">ڈسپلے کٹ آؤٹ</string>
+    <string name="sysinfo_field_display_diagonal">جسمانی سائز</string>
+    <string name="sysinfo_field_drm_widevine">Widevine DRM</string>
+    <string name="sysinfo_field_env_light">ماحولیاتی روشنی</string>
+    <string name="sysinfo_field_env_magnetic">مقناطیسی میدان</string>
+    <string name="sysinfo_field_env_pressure">فضائی دباؤ</string>
+    <string name="sysinfo_field_first_day_of_week">ہفتے کا پہلا دن</string>
+    <string name="sysinfo_field_form_factor">فارم فیکٹر</string>
+    <string name="sysinfo_field_hardware_name">ہارڈویئر</string>
+    <string name="sysinfo_field_hdr_types">HDR فارمیٹس اور لومینینس</string>
+    <string name="sysinfo_field_hw_features">ہارڈویئر فیچرز</string>
+    <string name="sysinfo_field_hw_video_codecs">ہارڈویئر ویڈیو کوڈیکس</string>
+    <string name="sysinfo_field_jvm_heap_used">Java heap (استعمال شدہ / زیادہ سے زیادہ)</string>
+    <string name="sysinfo_field_jvm_version">Java VM</string>
+    <string name="sysinfo_field_last_exit_reason">آخری بار بند ہونے کی وجہ</string>
+    <string name="sysinfo_field_measurement_system">پیمائش کا نظام</string>
+    <string name="sysinfo_field_media_perf_class">میڈیا پرفارمنس کلاس</string>
+    <string name="sysinfo_field_memory_class">میموری کلاس</string>
+    <string name="sysinfo_field_native_heap">Native heap</string>
+    <string name="sysinfo_field_navigation_mode">نیویگیشن موڈ</string>
+    <string name="sysinfo_field_net_bandwidth">لنک بینڈوڈتھ (ڈاؤن / اپ)</string>
+    <string name="sysinfo_field_net_bt_nfc">Bluetooth / NFC</string>
+    <string name="sysinfo_field_net_dns">DNS / نجی DNS</string>
+    <string name="sysinfo_field_net_ipv6">IPv6 ایڈریس</string>
+    <string name="sysinfo_field_net_validated">تصدیق شدہ / Captive portal</string>
+    <string name="sysinfo_field_net_wifi_capabilities">Wi-Fi بینڈز اور معیارات</string>
+    <string name="sysinfo_field_net_wifi_details">Wi-Fi لنک</string>
+    <string name="sysinfo_field_os_codename">کوڈ نیم</string>
+    <string name="sysinfo_field_os_incremental">انکریمنٹل بلڈ</string>
+    <string name="sysinfo_field_package_name">پیکیج</string>
+    <string name="sysinfo_field_play_services">Google Play سروسز</string>
+    <string name="sysinfo_field_ram_threshold">کم میموری کی حد</string>
+    <string name="sysinfo_field_ram_used">استعمال شدہ RAM</string>
+    <string name="sysinfo_field_refresh_rate_range">ریفریش ریٹ کی حد</string>
+    <string name="sysinfo_field_screen_timeout">اسکرین ٹائم آؤٹ</string>
+    <string name="sysinfo_field_sdk_target_min">ہدف / کم از کم SDK</string>
+    <string name="sysinfo_field_sensors_count">کل سینسرز</string>
+    <string name="sysinfo_field_sensors_key">اہم سینسرز</string>
+    <string name="sysinfo_field_sensors_list">سینسر ہارڈویئر</string>
+    <string name="sysinfo_field_sku">SKU</string>
+    <string name="sysinfo_field_standby_bucket">اسٹینڈ بائی بکٹ</string>
+    <string name="sysinfo_field_storage_data_partition">ڈیٹا پارٹیشن</string>
+    <string name="sysinfo_field_storage_encryption">فائل انکرپشن</string>
+    <string name="sysinfo_field_storage_used">استعمال شدہ</string>
+    <string name="sysinfo_field_storage_volumes">اسٹوریج والیومز</string>
+    <string name="sysinfo_field_swap_zram">Swap / ZRAM</string>
+    <string name="sysinfo_field_thermal_headroom">تھرمل ہیڈ روم</string>
+    <string name="sysinfo_field_thermal_status">تھرمل اسٹیٹس</string>
+    <string name="sysinfo_field_uptime">سسٹم اپ ٹائم</string>
+    <string name="sysinfo_field_user_system">سسٹم صارف</string>
+    <string name="sysinfo_field_user_unlocked">اسٹوریج ان لاک ہے</string>
+    <string name="sysinfo_field_user_work_profile">ورک پروفائل</string>
+    <string name="sysinfo_field_vulkan">Vulkan</string>
+    <string name="sysinfo_field_webview">WebView پرووائیڈر</string>
+    <string name="sysinfo_section_media_audio">میڈیا اور آڈیو</string>
+    <string name="sysinfo_section_sensors">سینسرز</string>
+    <string name="sysinfo_group_expanded">پھیلا ہوا</string>
+    <string name="sysinfo_group_collapsed">سمٹا ہوا</string>
+    <string name="sysinfo_search_shortcut_tooltip">تلاش (Ctrl+F)</string>
+    <string name="sysinfo_save_shortcut_tooltip">محفوظ کریں (Ctrl+S)</string>
+    <string name="sysinfo_help_shortcut_tooltip">مدد (F1)</string>
+
+    <!-- Help viewer (S0024) -->
+    <string name="help_open_on_site">سائٹ پر نئی ونڈو میں کھولیں</string>
+    <string name="help_open_site_failed">سائٹ کھولنے کے لیے کوئی ایپ دستیاب نہیں</string>
+
+    <!-- Launch splash screen (DEVINF-0061) -->
+    <string name="splash_slogan">اس ڈیوائس کی تمام معلومات..</string>
+
+    <!-- About dialog (ABOUT-PAGE 1.1, DEVINF-0076 / DEVINF-0077) -->
+    <string name="sysinfo_action_about">DeviceInfo کے بارے میں</string>
+    <string name="sysinfo_about_description">آپ کے Android فون پر مکمل ہارڈویئر، سسٹم، بیٹری، سینسر، کیمرہ اور نیٹ ورک معلومات دکھاتا ہے اور Wear OS ساتھی ایپ سے گھڑی کی رپورٹیں وصول کرتا ہے۔</string>
+    <string name="sysinfo_about_version">ورژن: %1$s (%2$d)</string>
+    <string name="sysinfo_about_author">مصنف: %1$s</string>
+    <string name="sysinfo_about_watch_app">Wear OS کے لیے DeviceInfo: Wear OS گھڑیوں کے لیے ایک ساتھی ایپ موجود ہے جو ایک نظر میں گھڑی کے ہارڈویئر، صحت، سینسر، بیٹری اور Wi-Fi حصے دکھاتی ہے، فون کو بھیجیں کے ساتھ۔</string>
+    <string name="sysinfo_about_product_page">پروڈکٹ صفحہ: %1$s</string>
+    <string name="sysinfo_about_help">مدد اور دستاویزات: %1$s</string>
+    <string name="sysinfo_about_privacy">رازداری کی پالیسی: %1$s</string>
+    <string name="sysinfo_about_license">لائسنس (MIT): %1$s</string>
+    <string name="sysinfo_about_source">سورس کوڈ: %1$s</string>
+</resources>

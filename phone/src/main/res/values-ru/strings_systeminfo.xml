@@ -135,6 +135,18 @@
     <string name="sysinfo_action_notifications">Включить уведомления</string>
     <string name="sysinfo_action_interface_size">Размер интерфейса</string>
     <string name="sysinfo_interface_size_option">%1$d %%</string>
+    <string name="sysinfo_action_color_theme">Цветовая тема</string>
+    <string-array name="sysinfo_color_theme_options">
+        <item>Авто (за устройством)</item>
+        <item>Светлая</item>
+        <item>Тёмная</item>
+        <item>Тёмно-зелёная</item>
+        <item>Тёмно-синяя</item>
+        <item>Тёмно-красная</item>
+        <item>Светло-зелёная</item>
+        <item>Светло-синяя</item>
+        <item>Светло-красная</item>
+    </string-array>
     <!-- Extended metrics of the base sections, Sensors and Media &amp; Audio -->
     <string name="sysinfo_battery_on_external_power">Питание от сети</string>
     <string name="sysinfo_field_accessibility">Спецвозможности / TalkBack</string>
@@ -229,4 +241,19 @@
     <!-- Help viewer (S0024) -->
     <string name="help_open_on_site">Открыть на сайте</string>
     <string name="help_open_site_failed">Нет приложения, чтобы открыть сайт</string>
+
+    <!-- Launch splash screen (DEVINF-0061) -->
+    <string name="splash_slogan">Всё про это устройство..</string>
+
+    <!-- About dialog (ABOUT-PAGE 1.1, DEVINF-0076 / DEVINF-0077) -->
+    <string name="sysinfo_action_about">О приложении DeviceInfo</string>
+    <string name="sysinfo_about_description">Показывает полные сведения об оборудовании, системе, батарее, датчиках, камерах и сети телефона Android и принимает отчёты от приложения-компаньона для часов Wear OS.</string>
+    <string name="sysinfo_about_version">Версия: %1$s (%2$d)</string>
+    <string name="sysinfo_about_author">Автор: %1$s</string>
+    <string name="sysinfo_about_watch_app">DeviceInfo для Wear OS: существует версия приложения для часов Wear OS - разделы оборудования, состояния, датчиков, батареи и Wi-Fi часов с отправкой отчёта на телефон.</string>
+    <string name="sysinfo_about_product_page">Страница продукта: %1$s</string>
+    <string name="sysinfo_about_help">Справка и документация: %1$s</string>
+    <string name="sysinfo_about_privacy">Политика конфиденциальности: %1$s</string>
+    <string name="sysinfo_about_license">Лицензия (MIT): %1$s</string>
+    <string name="sysinfo_about_source">Исходный код: %1$s</string>
 </resources>

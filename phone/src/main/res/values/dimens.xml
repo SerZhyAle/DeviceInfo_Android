@@ -10,11 +10,13 @@
     <dimen name="system_info_group_padding_vertical">4dp</dimen>
     <dimen name="system_info_group_leading_spacing">8dp</dimen>
     <dimen name="system_info_group_marker_size">16dp</dimen>
+    <dimen name="system_info_group_caption_min_width">56sp</dimen>
     <dimen name="system_info_group_title_text_size">14sp</dimen>
     <dimen name="collapsible_section_title_text_size">16sp</dimen>
     <dimen name="icon_tier_24">24dp</dimen>
     <dimen name="settings_help_icon_size">24dp</dimen>
     <dimen name="settings_padding_vertical">12dp</dimen>
     <dimen name="toggler_desc_text_size">12sp</dimen>
+    <dimen name="text_size_small">10sp</dimen>
     <dimen name="toolbar_title_icon_gap">8dp</dimen>
 </resources>

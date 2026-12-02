@@ -13,6 +13,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.sza.deviceinfo.R
 import com.sza.deviceinfo.databinding.ActivityHelpBinding
+import com.sza.deviceinfo.ui.common.ColorThemePrefs
 import com.sza.deviceinfo.ui.common.InterfaceScale
 import com.sza.deviceinfo.util.applySystemBarInsetPadding
 import timber.log.Timber
@@ -36,7 +37,8 @@ class HelpActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        Timber.d("S0024: HelpActivity created")
+        ColorThemePrefs.applyThemeOverlay(this)
+        Timber.d("DEVINF-0024: HelpActivity created")
         binding = ActivityHelpBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.root.applySystemBarInsetPadding()

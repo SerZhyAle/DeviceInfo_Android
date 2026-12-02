@@ -18,8 +18,10 @@ round. Limits: title 30, short description 80, full description 4000, release no
 | Icon | `docs/play/icon-512.png` |
 | Feature graphic | `docs/play/feature-graphic-1024x500.png` |
 
-Both graphics are render targets of `tools/store/render-store-assets.ps1`; never edit them by hand. Screenshots come from a
-real phone and a real watch and are uploaded from the device check of S0007.
+Both graphics are render targets of `tools/store/render-store-assets.ps1`; never edit them by hand. Repeatable
+Play listing screenshots across `en-US`, `ru-RU` and `uk` come from emulator runs of
+`tools/store/capture-play-screenshots.ps1` on the phone `store` build and the Wear OS build from controlled demo state
+(checked by `tools/store/check-play-screenshots.ps1`); store upload stays an owner-authorized release step.
 
 ## English (en-US)
 
@@ -36,6 +38,7 @@ On the phone
 - Battery: charge speed in mA and watts, power profile, nominal profile, estimated time to a full charge and estimated runtime left.
 - Copy, save or share the whole report, or copy one section. Values that identify the device in a network - the signature hash, local addresses and mount paths - are hidden in the default copy.
 - Interface size: 100, 115, 130 or 150 percent for text, pictures and touch targets together, separate from the Android text size.
+- Color theme: follow the system light or dark indigo look, lock light or dark, or choose one of six tinted themes including Dark Green.
 
 On the watch
 - Glanceable sections: Device, App, Memory, Storage, Phone connection, Health, Sensors, Wi-Fi and Environment. The watch remembers which groups you leave open.
@@ -65,6 +68,7 @@ DeviceInfo показывает всё, что Android сообщает прил
 - Батарея: скорость зарядки в мА и ваттах, профиль питания, номинальный профиль, оценка времени до полного заряда и оценка оставшейся работы.
 - Копируйте, сохраняйте или отправляйте весь отчёт либо копируйте один раздел. Значения, по которым можно опознать устройство в сети, - хеш подписи, локальные адреса и пути монтирования, - скрыты в обычной копии.
 - Размер интерфейса: 100, 115, 130 или 150 процентов для текста, значков и областей касания сразу, отдельно от размера текста Android.
+- Цветовая тема: следование системной светлой или тёмной палитре индиго, фиксация светлой или тёмной темы либо одна из шести цветных палитр, включая тёмно-зелёную.
 
 На часах
 - Разделы для беглого взгляда: Устройство, Приложение, Память, Хранилище, Телефон, Состояние, Датчики, Wi-Fi и Окружение. Часы запоминают, какие группы вы оставили открытыми.
@@ -94,6 +98,7 @@ DeviceInfo показує все, що Android повідомляє застос
 - Батарея: швидкість заряджання в мА та ватах, профіль живлення, номінальний профіль, оцінка часу до повного заряду й оцінка залишку роботи.
 - Копіюйте, зберігайте або надсилайте весь звіт чи копіюйте один розділ. Значення, за якими можна впізнати пристрій у мережі, - хеш підпису, локальні адреси й шляхи монтування, - приховані у звичайній копії.
 - Розмір інтерфейсу: 100, 115, 130 або 150 відсотків для тексту, значків і областей дотику разом, окремо від розміру тексту Android.
+- Колірна тема: наслідування системної світлої або темної палітри індиго, фіксація світлої чи темної теми або одна із шести кольорових палітр, включно з темно-зеленою.
 
 На годиннику
 - Розділи для побіжного погляду: Пристрій, Програма, Пам'ять, Сховище, Телефон, Стан, Датчики, Wi-Fi і Оточення. Годинник запам'ятовує, які групи ви залишили відкритими.

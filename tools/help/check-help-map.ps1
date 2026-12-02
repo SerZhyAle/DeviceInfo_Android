@@ -70,7 +70,8 @@ $common = Read-HelpJson (Join-Path $Root 'tools/help/source/common.json')
 $locales = $script:HelpLocales
 
 # ------------------------------------------------------------------------------------- sources
-foreach ($problem in (Test-HelpSources -Root $Root -Map $map -Pages $pages -Common $common)) { Add-Mismatch "source: $problem" }
+$glyphPaths = Get-HelpGlyphPaths -Root $Root
+foreach ($problem in (Test-HelpSources -Root $Root -Map $map -Pages $pages -Common $common -GlyphPaths $glyphPaths)) { Add-Mismatch "source: $problem" }
 
 # ------------------------------------------------------------------------------------- the map's own shape
 if ($map.schemaVersion -ne 1) { Add-Mismatch "map: schemaVersion is '$($map.schemaVersion)', the gate reads 1" }
@@ -224,7 +225,13 @@ foreach ($file in $htmlFiles) {
     }
     if ($text -match '<script\b[^>]*\bsrc=') { Add-Mismatch "$relative loads a script (rule 12)" }
     if ($text -match '<img\b[^>]*\bsrc="https?:') { Add-Mismatch "$relative loads a remote image (rule 12)" }
+    $expectedMarkAlt = if ($file.Name -eq 'index.html') { '' } else { 'DeviceInfo' }
+    if ($text -notmatch ('<h1><img\b[^>]*src="\.\./deviceinfo-mark\.svg"[^>]*alt="' + [regex]::Escape($expectedMarkAlt) + '"') -or
+        $text -notmatch '<link rel="icon" type="image/svg\+xml" href="\.\./deviceinfo-mark\.svg">') {
+        Add-Mismatch "$relative is missing its title mark (alt='$expectedMarkAlt') or favicon (item Q / 0.7)"
+    }
     foreach ($m in [regex]::Matches($text, '<link\b[^>]*\bhref="([^"]*)"')) {
+        if ($m.Value -eq '<link rel="icon" type="image/svg+xml" href="../deviceinfo-mark.svg"') { continue }
         if ($m.Groups[1].Value -notin '../sza-kit.css', '../help.css') { Add-Mismatch "$relative links $($m.Groups[1].Value), which is not one of the two shipped stylesheets (rule 12)" }
     }
     foreach ($m in [regex]::Matches($text, '<a\b[^>]*?\bhref="([^"]*)"')) {

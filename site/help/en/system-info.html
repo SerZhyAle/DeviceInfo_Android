@@ -17,6 +17,7 @@
 </script>
 <link rel="stylesheet" href="../sza-kit.css">
 <link rel="stylesheet" href="../help.css">
+<link rel="icon" type="image/svg+xml" href="../deviceinfo-mark.svg">
 </head>
 <body class="help">
 <main class="container">
@@ -26,7 +27,7 @@
   </nav>
   <header class="hero">
     <p class="kicker">Window help</p>
-    <h1>System information</h1>
+    <h1><img class="product-mark" src="../deviceinfo-mark.svg" width="40" height="40" alt="DeviceInfo" style="width:1.25em;height:1.25em;vertical-align:middle;margin-inline-end:.35em">System information</h1>
     <p class="lead">See what your phone is made of and how it is doing, in one list. Open a section to read its values, find one value with search, and copy, save or share what you need.</p>
   </header>
 
@@ -58,9 +59,9 @@
   <div class="elements">
 
     <details class="el" id="copy">
-      <summary><span class="mk">1</span><span><span class="name">Copy</span><span class="one">Puts the whole report on the clipboard.</span></span></summary>
+      <summary><span class="mk">1</span><span><span class="name"><svg class="control-glyph" data-glyph="action.copy" viewBox="0 0 24 24" width="1.1em" height="1.1em" style="vertical-align:middle;margin-inline-end:.25em" aria-hidden="true" focusable="false"><path d="M16,1L4,1C2.9,1 2,1.9 2,3L2,17L4,17L4,3L16,3L16,1ZM19,5L8,5C6.9,5 6,5.9 6,7L6,21C6,22.1 6.9,23 8,23L19,23C20.1,23 21,22.1 21,21L21,7C21,5.9 20.1,5 19,5ZM19,21L8,21L8,7L19,7L19,21Z" fill="currentColor"/></svg>Copy</span><span class="one">Puts the whole report on the clipboard.</span></span></summary>
       <div class="full">
-        <p>Copies every value of every section as plain text, with the section titles, so you can paste it into a message or a note.</p>
+        <p>Available from the overflow menu at the right end of the top bar. Copies every value of every section as plain text, with the section titles, so you can paste it into a message or a note.</p>
         <dl class="facts">
           <dt>Why</dt><dd>A question about your device is easier to answer when you paste the exact values instead of describing them.</dd>
           <dt>Next</dt><dd>A message confirms the copy, and the report stays on the clipboard until you copy something else.</dd>
@@ -70,9 +71,9 @@
     </details>
 
     <details class="el" id="save">
-      <summary><span class="mk">2</span><span><span class="name">Save</span><span class="one">Saves the whole report as a text file in Downloads.</span></span></summary>
+      <summary><span class="mk">2</span><span><span class="name"><svg class="control-glyph" data-glyph="action.save" viewBox="0 0 24 24" width="1.1em" height="1.1em" style="vertical-align:middle;margin-inline-end:.25em" aria-hidden="true" focusable="false"><path d="M17,3H5c-1.11,0 -2,0.9 -2,2v14c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2V7l-4,-4zM12,19c-1.66,0 -3,-1.34 -3,-3s1.34,-3 3,-3 3,1.34 3,3 -1.34,3 -3,3zM15,9H5V5h10v4z" fill="currentColor"/></svg>Save</span><span class="one">Saves the whole report as a text file in Downloads.</span></span></summary>
       <div class="full">
-        <p>Writes the report to a file named <b>device_info_</b> followed by the date and time, ending in <b>.txt</b>, in your Downloads folder.</p>
+        <p>Available from the overflow menu or with Ctrl+S. Writes the report to a file named <b>device_info_</b> followed by the date and time, ending in <b>.txt</b>, in your Downloads folder.</p>
         <dl class="facts">
           <dt>Why</dt><dd>A file keeps the values of today, so you can compare them later or attach them to a message.</dd>
           <dt>Next</dt><dd>A message names the file when it is saved, or says that it could not be saved.</dd>
@@ -83,21 +84,21 @@
     </details>
 
     <details class="el" id="expand-collapse">
-      <summary><span class="mk">3</span><span><span class="name">Expand all / Collapse all</span><span class="one">Opens every section, or closes every section.</span></span></summary>
+      <summary><span class="mk">3</span><span><span class="name"><svg class="control-glyph" data-glyph="nav.expand" viewBox="0 0 24 24" width="1.1em" height="1.1em" style="vertical-align:middle;margin-inline-end:.25em" aria-hidden="true" focusable="false"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" fill="currentColor"/></svg>Expand all / <svg class="control-glyph" data-glyph="nav.collapse" viewBox="0 0 24 24" width="1.1em" height="1.1em" style="vertical-align:middle;margin-inline-end:.25em" aria-hidden="true" focusable="false"><path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z" fill="currentColor"/></svg>Collapse all</span><span class="one">Opens every section, or closes every section.</span></span></summary>
       <div class="full">
-        <p>When every section is open the button closes them all; otherwise it opens them all. Its picture and name change with it.</p>
+        <p>Available from the overflow menu. When every section is open the item closes them all; otherwise it opens them all, and its name changes with it.</p>
         <dl class="facts">
           <dt>Why</dt><dd>One tap to see everything, or to get back to a short list of titles.</dd>
           <dt>Next</dt><dd>The choice is remembered the next time you start the app.</dd>
-          <dt>Undo</dt><dd>Press it again.</dd>
+          <dt>Undo</dt><dd>Choose it again.</dd>
         </dl>
       </div>
     </details>
 
     <details class="el" id="share">
-      <summary><span class="mk">4</span><span><span class="name">Share</span><span class="one">Sends the whole report to another app.</span></span></summary>
+      <summary><span class="mk">4</span><span><span class="name"><svg class="control-glyph" data-glyph="action.share" viewBox="0 0 24 24" width="1.1em" height="1.1em" style="vertical-align:middle;margin-inline-end:.25em" aria-hidden="true" focusable="false"><path d="M18,16.08c-0.76,0 -1.44,0.3 -1.96,0.77L8.91,12.7c0.05,-0.23 0.09,-0.46 0.09,-0.7s-0.04,-0.47 -0.09,-0.7l7.05,-4.11c0.54,0.5 1.25,0.81 2.04,0.81 1.66,0 3,-1.34 3,-3s-1.34,-3 -3,-3 -3,1.34 -3,3c0,0.24 0.04,0.47 0.09,0.7L8.04,9.81C7.5,9.31 6.79,9 6,9c-1.66,0 -3,1.34 -3,3s1.34,3 3,3c0.79,0 1.5,-0.31 2.04,-0.81l7.12,4.16c-0.05,0.21 -0.08,0.43 -0.08,0.65 0,1.61 1.31,2.92 2.92,2.92 1.61,0 2.92,-1.31 2.92,-2.92s-1.31,-2.92 -2.92,-2.92z" fill="currentColor"/></svg>Share</span><span class="one">Sends the whole report to another app.</span></span></summary>
       <div class="full">
-        <p>Opens the Android share sheet with the report as text, so you can send it by mail or in a chat. When no app can take text, the report is copied instead and a message says so.</p>
+        <p>Available from the overflow menu. Opens the Android share sheet with the report as text, so you can send it by mail or in a chat. When no app can take text, the report is copied instead and a message says so.</p>
         <dl class="facts">
           <dt>Why</dt><dd>The quickest way to hand your device facts to whoever is helping you.</dd>
           <dt>Next</dt><dd>The app you pick takes over; this window stays as it was.</dd>
@@ -107,7 +108,7 @@
     </details>
 
     <details class="el" id="help">
-      <summary><span class="mk">5</span><span><span class="name">Help</span><span class="one">Opens this page.</span></span></summary>
+      <summary><span class="mk">5</span><span><span class="name"><svg class="control-glyph" data-glyph="app.help" viewBox="0 0 24 24" width="1.1em" height="1.1em" style="vertical-align:middle;margin-inline-end:.25em" aria-hidden="true" focusable="false"><path d="M11,18h2v-2h-2v2zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zM12,6c-2.21,0 -4,1.79 -4,4h2c0,-1.1 0.9,-2 2,-2s2,0.9 2,2c0,2 -3,1.75 -3,5h2c0,-2.25 3,-2.5 3,-5 0,-2.21 -1.79,-4 -4,-4z" fill="currentColor"/></svg>Help</span><span class="one">Opens this page.</span></span></summary>
       <div class="full">
         <p>The Help button stands at the right end of the top bar, before the overflow menu. It opens this page from its beginning.</p>
         <p>With a hardware keyboard, F1 does the same, and F1 pressed while the focus is on one of the elements of this window opens the entry of that element.</p>
@@ -135,7 +136,8 @@
     <details class="el" id="interface-size">
       <summary><span class="mk">7</span><span><span class="name">Interface size</span><span class="one">Makes the whole app larger, or back to its normal size.</span></span></summary>
       <div class="full">
-        <p>The Interface size entry is in the overflow menu. It offers 100, 115, 130 and 150 percent. The size you choose scales text, pictures, spacing and touch targets together, and applies to this window and to the help pages. It is separate from the text size in the Android settings, which still applies on top of it.</p>
+        <p>The Interface size entry is in the overflow menu, alongside Color theme and About DeviceInfo (which shows what the app does, the running version, the author and the author's site address, the Wear OS watch app link, and links to the product page, help, privacy policy, license and source code). Interface size offers 100, 115, 130 and 150 percent. The size you choose scales text, pictures, spacing and touch targets together, and applies to this window and to the help pages. It is separate from the text size in the Android settings, which still applies on top of it.</p>
+        <p>Color theme in the same overflow menu offers Auto (follow device) for the default indigo system palette, Light, Dark, and six tinted palettes (Dark Green, Dark Blue, Dark Red, Light Green, Light Blue and Light Red) applied across the report and help windows and remembered across launches.</p>
         <dl class="facts">
           <dt>Why</dt><dd>A larger interface is easier to read and easier to hit, without changing the size of anything else on the phone.</dd>
           <dt>Next</dt><dd>The window opens again at the new size, with your sections open or closed as you left them. The choice is remembered the next time you start the app.</dd>
@@ -145,7 +147,7 @@
     </details>
 
     <details class="el" id="search">
-      <summary><span class="mk">8</span><span><span class="name">Search</span><span class="one">Finds a value among all sections.</span></span></summary>
+      <summary><span class="mk">8</span><span><span class="name"><svg class="control-glyph" data-glyph="action.search" viewBox="0 0 24 24" width="1.1em" height="1.1em" style="vertical-align:middle;margin-inline-end:.25em" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor"/></svg>Search</span><span class="one">Finds a value among all sections.</span></span></summary>
       <div class="full">
         <p>Type any part of a parameter name, of its value or of a section title. Capital letters do not matter. Rows that do not match are hidden, and every section with a match opens while you search. When nothing matches, the list says so.</p>
         <dl class="facts">
@@ -160,7 +162,7 @@
     <details class="el" id="groups">
       <summary><span class="mk">9</span><span><span class="name">Section titles</span><span class="one">Opens or closes a section.</span></span></summary>
       <div class="full">
-        <p>Each title shows its picture, its name and the number of rows in brackets. Tap it, or focus it with a keyboard and press Enter, to open or close the section. Closed sections sit side by side to save space; an open section takes the full width.</p>
+        <p>Each title shows its picture, its name and the number of rows in brackets. Tap it, or focus it with a keyboard and press Enter, to open or close the section. Closed sections sit in an equal-column grid (two columns in portrait, four in landscape, or fewer when the screen is narrow or text is enlarged); an open section takes the full width.</p>
         <dl class="facts">
           <dt>Why</dt><dd>You see only what you are interested in, and the list stays short.</dd>
           <dt>Next</dt><dd>The app remembers which sections are open. During a search, a title opens or closes its section for that search only.</dd>
@@ -170,7 +172,7 @@
     </details>
 
     <details class="el" id="copy-section">
-      <summary><span class="mk">10</span><span><span class="name">Copy section</span><span class="one">Copies one section.</span></span></summary>
+      <summary><span class="mk">10</span><span><span class="name"><svg class="control-glyph" data-glyph="action.copy" viewBox="0 0 24 24" width="1.1em" height="1.1em" style="vertical-align:middle;margin-inline-end:.25em" aria-hidden="true" focusable="false"><path d="M16,1L4,1C2.9,1 2,1.9 2,3L2,17L4,17L4,3L16,3L16,1ZM19,5L8,5C6.9,5 6,5.9 6,7L6,21C6,22.1 6.9,23 8,23L19,23C20.1,23 21,22.1 21,21L21,7C21,5.9 20.1,5 19,5ZM19,21L8,21L8,7L19,7L19,21Z" fill="currentColor"/></svg>Copy section</span><span class="one">Copies one section.</span></span></summary>
       <div class="full">
         <p>The button at the end of each section title copies the rows of that section as text.</p>
         <dl class="facts">
@@ -202,7 +204,7 @@
   </ul>
 
 <footer class="help-foot">
-  <span>Revised 2026-11-14.</span>
+  <span>Revised 2026-12-01.</span>
   <span>Captured against DeviceInfo 2.61.1151.340, 2026-11-15.</span>
   <a href="index.html">Help index</a>
   <a href="https://github.com/SerZhyAle/DeviceInfo_Android/issues" rel="noopener">Ask a question or report a problem</a>

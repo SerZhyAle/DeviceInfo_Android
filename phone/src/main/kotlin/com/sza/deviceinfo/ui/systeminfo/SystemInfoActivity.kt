@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.sza.deviceinfo.R
 import com.sza.deviceinfo.databinding.ActivitySystemInfoBinding
+import com.sza.deviceinfo.ui.common.ColorThemePrefs
 import com.sza.deviceinfo.ui.common.InterfaceScale
 import com.sza.deviceinfo.ui.help.HelpLauncher
 import com.sza.deviceinfo.ui.help.HelpSurfaces
@@ -23,6 +24,10 @@ import javax.inject.Inject
  *
  * S0024 deliberate difference from upstream: F1 and the Help action open the in-app help through [HelpLauncher]
  * (CONTEXT-HELP rules 1 and 3). Upstream reserved F1 for a help viewer that was never written and swallowed the key.
+ * S0023 deliberate difference from upstream: [attachBaseContext] applies [InterfaceScale.wrap], [dispatchKeyShortcutEvent]
+ * supports Ctrl+F/Ctrl+S, and [onPause] saves the viewport anchor.
+ * DEVINF-0069: matches upstream unfocused initial search while preserving Ctrl+F/Ctrl+S/F1, [InterfaceScale], and
+ * the optional phone color theme overlay.
  */
 @AndroidEntryPoint
 class SystemInfoActivity : AppCompatActivity() {
@@ -38,7 +43,8 @@ class SystemInfoActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        Timber.d("S0004: SystemInfoActivity created")
+        ColorThemePrefs.applyThemeOverlay(this)
+        Timber.d("DEVINF-0004: SystemInfoActivity created")
         binding = ActivitySystemInfoBinding.inflate(layoutInflater)
         setContentView(binding.root)
         systemInfoWindowManager.bind(this, binding)
@@ -46,7 +52,6 @@ class SystemInfoActivity : AppCompatActivity() {
             val report = systemInfoWindowManager.gather(this@SystemInfoActivity)
             if (isFinishing || isDestroyed) return@launch
             systemInfoWindowManager.render(binding, report)
-            binding.systemInfoSearchView.requestFocus()
             systemInfoWindowManager.onScreenShown(this@SystemInfoActivity)
         }
     }

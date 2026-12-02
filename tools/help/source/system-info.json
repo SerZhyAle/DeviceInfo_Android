@@ -2,19 +2,19 @@
   "id": "system-info",
   "surface": "system-info",
   "module": "phone",
-  "revised": "2026-11-14",
+  "revised": "2026-12-01",
   "titleRef": "settings_system_info_title",
   "elements": [
-    { "id": "copy", "nameRef": "copy" },
-    { "id": "save", "nameRef": "save", "shortcut": "Ctrl+S" },
-    { "id": "expand-collapse", "nameRefs": ["sysinfo_action_expand_all", "sysinfo_action_collapse_all"] },
-    { "id": "share", "nameRef": "share" },
-    { "id": "help", "nameRef": "help", "shortcut": "F1" },
+    { "id": "copy", "glyph": "action.copy", "nameRef": "copy" },
+    { "id": "save", "glyph": "action.save", "nameRef": "save", "shortcut": "Ctrl+S" },
+    { "id": "expand-collapse", "glyph": ["nav.expand", "nav.collapse"], "nameRefs": ["sysinfo_action_expand_all", "sysinfo_action_collapse_all"] },
+    { "id": "share", "glyph": "action.share", "nameRef": "share" },
+    { "id": "help", "glyph": "app.help", "nameRef": "help", "shortcut": "F1" },
     { "id": "notifications", "nameRef": "sysinfo_action_notifications" },
     { "id": "interface-size", "nameRef": "sysinfo_action_interface_size" },
-    { "id": "search", "shortcut": "Ctrl+F" },
+    { "id": "search", "glyph": "action.search", "shortcut": "Ctrl+F" },
     { "id": "groups" },
-    { "id": "copy-section", "nameRef": "sysinfo_action_copy_section" },
+    { "id": "copy-section", "glyph": "action.copy", "nameRef": "sysinfo_action_copy_section" },
     { "id": "field" }
   ],
   "related": [
@@ -35,28 +35,28 @@
       "elements": {
         "copy": {
           "one": "Puts the whole report on the clipboard.",
-          "full": ["Copies every value of every section as plain text, with the section titles, so you can paste it into a message or a note."],
+          "full": ["Available from the overflow menu at the right end of the top bar. Copies every value of every section as plain text, with the section titles, so you can paste it into a message or a note."],
           "why": "A question about your device is easier to answer when you paste the exact values instead of describing them.",
           "next": "A message confirms the copy, and the report stays on the clipboard until you copy something else.",
           "undo": "Copying changes nothing in the app."
         },
         "save": {
           "one": "Saves the whole report as a text file in Downloads.",
-          "full": ["Writes the report to a file named **device_info_** followed by the date and time, ending in **.txt**, in your Downloads folder."],
+          "full": ["Available from the overflow menu or with Ctrl+S. Writes the report to a file named **device_info_** followed by the date and time, ending in **.txt**, in your Downloads folder."],
           "why": "A file keeps the values of today, so you can compare them later or attach them to a message.",
           "next": "A message names the file when it is saved, or says that it could not be saved.",
           "undo": "The file stays until you delete it in your file manager."
         },
         "expand-collapse": {
           "one": "Opens every section, or closes every section.",
-          "full": ["When every section is open the button closes them all; otherwise it opens them all. Its picture and name change with it."],
+          "full": ["Available from the overflow menu. When every section is open the item closes them all; otherwise it opens them all, and its name changes with it."],
           "why": "One tap to see everything, or to get back to a short list of titles.",
           "next": "The choice is remembered the next time you start the app.",
-          "undo": "Press it again."
+          "undo": "Choose it again."
         },
         "share": {
           "one": "Sends the whole report to another app.",
-          "full": ["Opens the Android share sheet with the report as text, so you can send it by mail or in a chat. When no app can take text, the report is copied instead and a message says so."],
+          "full": ["Available from the overflow menu. Opens the Android share sheet with the report as text, so you can send it by mail or in a chat. When no app can take text, the report is copied instead and a message says so."],
           "why": "The quickest way to hand your device facts to whoever is helping you.",
           "next": "The app you pick takes over; this window stays as it was.",
           "undo": "Sharing is done in the other app; cancel it there before sending."
@@ -77,7 +77,10 @@
         },
         "interface-size": {
           "one": "Makes the whole app larger, or back to its normal size.",
-          "full": ["The Interface size entry is in the overflow menu. It offers 100, 115, 130 and 150 percent. The size you choose scales text, pictures, spacing and touch targets together, and applies to this window and to the help pages. It is separate from the text size in the Android settings, which still applies on top of it."],
+          "full": [
+            "The Interface size entry is in the overflow menu, alongside Color theme and About DeviceInfo (which shows what the app does, the running version, the author and the author's site address, the Wear OS watch app link, and links to the product page, help, privacy policy, license and source code). Interface size offers 100, 115, 130 and 150 percent. The size you choose scales text, pictures, spacing and touch targets together, and applies to this window and to the help pages. It is separate from the text size in the Android settings, which still applies on top of it.",
+            "Color theme in the same overflow menu offers Auto (follow device) for the default indigo system palette, Light, Dark, and six tinted palettes (Dark Green, Dark Blue, Dark Red, Light Green, Light Blue and Light Red) applied across the report and help windows and remembered across launches."
+          ],
           "why": "A larger interface is easier to read and easier to hit, without changing the size of anything else on the phone.",
           "next": "The window opens again at the new size, with your sections open or closed as you left them. The choice is remembered the next time you start the app.",
           "undo": "Choose 100 percent to return to the normal size."
@@ -93,7 +96,7 @@
         "groups": {
           "name": "Section titles",
           "one": "Opens or closes a section.",
-          "full": ["Each title shows its picture, its name and the number of rows in brackets. Tap it, or focus it with a keyboard and press Enter, to open or close the section. Closed sections sit side by side to save space; an open section takes the full width."],
+          "full": ["Each title shows its picture, its name and the number of rows in brackets. Tap it, or focus it with a keyboard and press Enter, to open or close the section. Closed sections sit in an equal-column grid (two columns in portrait, four in landscape, or fewer when the screen is narrow or text is enlarged); an open section takes the full width."],
           "why": "You see only what you are interested in, and the list stays short.",
           "next": "The app remembers which sections are open. During a search, a title opens or closes its section for that search only.",
           "undo": "Tap the title again."
@@ -130,28 +133,28 @@
       "elements": {
         "copy": {
           "one": "Кладёт весь отчёт в буфер обмена.",
-          "full": ["Копирует все значения всех блоков простым текстом, вместе с заголовками блоков, чтобы вставить их в сообщение или заметку."],
+          "full": ["Находится в меню дополнительных действий у правого края верхней панели. Копирует все значения всех блоков простым текстом, вместе с заголовками блоков, чтобы вставить их в сообщение или заметку."],
           "why": "На вопрос об устройстве проще ответить, когда вставляешь точные значения, а не пересказываешь их.",
           "next": "Сообщение подтверждает копирование, а отчёт лежит в буфере, пока вы не скопируете что-то другое.",
           "undo": "Копирование ничего не меняет в приложении."
         },
         "save": {
           "one": "Сохраняет весь отчёт текстовым файлом в Загрузки.",
-          "full": ["Записывает отчёт в файл, имя которого начинается с **device_info_**, затем идут дата и время, а заканчивается оно на **.txt**, в папку «Загрузки»."],
+          "full": ["Находится в меню дополнительных действий или вызывается по Ctrl+S. Записывает отчёт в файл, имя которого начинается с **device_info_**, затем идут дата и время, а заканчивается оно на **.txt**, в папку «Загрузки»."],
           "why": "Файл хранит сегодняшние значения: их можно сравнить позже или приложить к сообщению.",
           "next": "Сообщение называет файл, когда он сохранён, или говорит, что сохранить не удалось.",
           "undo": "Файл лежит, пока вы не удалите его в файловом менеджере."
         },
         "expand-collapse": {
           "one": "Раскрывает все блоки или сворачивает все блоки.",
-          "full": ["Если все блоки раскрыты, кнопка сворачивает их все, иначе - раскрывает все. Её значок и название меняются вместе с этим."],
+          "full": ["Находится в меню дополнительных действий. Если все блоки раскрыты, пункт сворачивает их все, иначе - раскрывает все, и его название меняется вместе с этим."],
           "why": "Одно касание, чтобы увидеть всё или вернуться к короткому списку заголовков.",
           "next": "Выбор запоминается до следующего запуска приложения.",
-          "undo": "Нажмите кнопку ещё раз."
+          "undo": "Выберите пункт ещё раз."
         },
         "share": {
           "one": "Отправляет весь отчёт в другое приложение.",
-          "full": ["Открывает системное меню «Поделиться» с отчётом в виде текста, чтобы отправить его почтой или в чате. Если ни одно приложение не принимает текст, отчёт копируется, и сообщение об этом говорит."],
+          "full": ["Находится в меню дополнительных действий. Открывает системное меню «Поделиться» с отчётом в виде текста, чтобы отправить его почтой или в чате. Если ни одно приложение не принимает текст, отчёт копируется, и сообщение об этом говорит."],
           "why": "Самый быстрый способ передать сведения об устройстве тому, кто вам помогает.",
           "next": "Дальше работает выбранное приложение; это окно остаётся как было.",
           "undo": "Отправка выполняется в другом приложении; отмените её там до отправки."
@@ -172,7 +175,10 @@
         },
         "interface-size": {
           "one": "Делает всё приложение крупнее или возвращает обычный размер.",
-          "full": ["Пункт «Размер интерфейса» находится в меню дополнительных действий. Он предлагает 100, 115, 130 и 150 процентов. Выбранный размер одновременно увеличивает текст, значки, отступы и области касания и действует в этом окне и на страницах справки. Он не зависит от размера текста в настройках Android, который по-прежнему применяется поверх него."],
+          "full": [
+            "Пункт «Размер интерфейса» находится в меню дополнительных действий, рядом с «Цветовая тема» и «О приложении DeviceInfo» (который показывает описание приложения, текущую версию, автора и адрес сайта автора, ссылку на версию для часов Wear OS, а также ссылки на страницу продукта, справку, политику конфиденциальности, лицензию и исходный код). Он предлагает 100, 115, 130 и 150 процентов. Выбранный размер одновременно увеличивает текст, значки, отступы и области касания и действует в этом окне и на страницах справки. Он не зависит от размера текста в настройках Android, который по-прежнему применяется поверх него.",
+            "Пункт «Цветовая тема» в том же меню предлагает «Авто (за устройством)» с базовой палитрой индиго по теме системы, «Светлая», «Тёмная» и шесть цветных палитр (Тёмно-зелёная, Тёмно-синяя, Тёмно-красная, Светло-зелёная, Светло-синяя и Светло-красная), действующих в окне отчёта и справки и запоминаемых между запусками."
+          ],
           "why": "Крупный интерфейс легче читать и легче попадать по нему пальцем, а всё остальное на телефоне остаётся прежним.",
           "next": "Окно открывается заново в новом размере, а блоки остаются открытыми или закрытыми, как вы их оставили. Выбор запоминается до следующего запуска приложения.",
           "undo": "Выберите 100 процентов, чтобы вернуть обычный размер."
@@ -188,7 +194,7 @@
         "groups": {
           "name": "Заголовки блоков",
           "one": "Раскрывает или сворачивает блок.",
-          "full": ["В заголовке есть значок, название и число строк в скобках. Коснитесь его или выберите с клавиатуры и нажмите Enter, чтобы раскрыть или свернуть блок. Свёрнутые блоки стоят рядом друг с другом, чтобы экономить место; раскрытый блок занимает всю ширину."],
+          "full": ["В заголовке есть значок, название и число строк в скобках. Коснитесь его или выберите с клавиатуры и нажмите Enter, чтобы раскрыть или свернуть блок. Свёрнутые блоки стоят в сетке равных столбцов (два столбца в портретной ориентации, четыре в альбомной, или меньше на узком экране и при крупном тексте); раскрытый блок занимает всю ширину."],
           "why": "Вы видите только то, что вам интересно, и список остаётся коротким.",
           "next": "Приложение помнит, какие блоки раскрыты. Во время поиска заголовок раскрывает или сворачивает блок только на время этого поиска.",
           "undo": "Коснитесь заголовка ещё раз."
@@ -225,28 +231,28 @@
       "elements": {
         "copy": {
           "one": "Кладе весь звіт у буфер обміну.",
-          "full": ["Копіює всі значення всіх блоків простим текстом, разом із заголовками блоків, щоб вставити їх у повідомлення або нотатку."],
+          "full": ["Міститься в меню додаткових дій біля правого краю верхньої панелі. Копіює всі значення всіх блоків простим текстом, разом із заголовками блоків, щоб вставити їх у повідомлення або нотатку."],
           "why": "На запитання про пристрій простіше відповісти, коли вставляєш точні значення, а не переказуєш їх.",
           "next": "Повідомлення підтверджує копіювання, а звіт лежить у буфері, доки ви не скопіюєте щось інше.",
           "undo": "Копіювання нічого не змінює в застосунку."
         },
         "save": {
           "one": "Зберігає весь звіт текстовим файлом у Завантаження.",
-          "full": ["Записує звіт у файл, ім'я якого починається з **device_info_**, далі йдуть дата й час, а закінчується воно на **.txt**, у теку «Завантаження»."],
+          "full": ["Міститься в меню додаткових дій або викликається через Ctrl+S. Записує звіт у файл, ім'я якого починається з **device_info_**, далі йдуть дата й час, а закінчується воно на **.txt**, у теку «Завантаження»."],
           "why": "Файл зберігає сьогоднішні значення: їх можна порівняти пізніше або додати до повідомлення.",
           "next": "Повідомлення називає файл, коли його збережено, або каже, що зберегти не вдалося.",
           "undo": "Файл лежить, доки ви не видалите його у файловому менеджері."
         },
         "expand-collapse": {
           "one": "Розгортає всі блоки або згортає всі блоки.",
-          "full": ["Якщо всі блоки розгорнуто, кнопка згортає їх усі, інакше - розгортає всі. Її значок і назва змінюються разом із цим."],
+          "full": ["Міститься в меню додаткових дій. Якщо всі блоки розгорнуто, пункт згортає їх усі, інакше - розгортає всі, і його назва змінюється разом із цим."],
           "why": "Один дотик, щоб побачити все або повернутися до короткого списку заголовків.",
           "next": "Вибір запам'ятовується до наступного запуску застосунку.",
-          "undo": "Натисніть кнопку ще раз."
+          "undo": "Оберіть пункт ще раз."
         },
         "share": {
           "one": "Надсилає весь звіт в інший застосунок.",
-          "full": ["Відкриває системне меню «Поділитися» зі звітом у вигляді тексту, щоб надіслати його поштою або в чаті. Якщо жоден застосунок не приймає текст, звіт копіюється, і повідомлення про це каже."],
+          "full": ["Міститься в меню додаткових дій. Відкриває системне меню «Поділитися» зі звітом у вигляді тексту, щоб надіслати його поштою або в чаті. Якщо жоден застосунок не приймає текст, звіт копіюється, і повідомлення про це каже."],
           "why": "Найшвидший спосіб передати відомості про пристрій тому, хто вам допомагає.",
           "next": "Далі працює вибраний застосунок; це вікно лишається як було.",
           "undo": "Надсилання виконується в іншому застосунку; скасуйте його там до надсилання."
@@ -267,7 +273,10 @@
         },
         "interface-size": {
           "one": "Робить увесь застосунок більшим або повертає звичайний розмір.",
-          "full": ["Пункт «Розмір інтерфейсу» міститься в меню додаткових дій. Він пропонує 100, 115, 130 і 150 відсотків. Обраний розмір одночасно збільшує текст, значки, відступи та області дотику й діє в цьому вікні та на сторінках довідки. Він не залежить від розміру тексту в налаштуваннях Android, який і далі застосовується поверх нього."],
+          "full": [
+            "Пункт «Розмір інтерфейсу» міститься в меню додаткових дій, поруч із «Колірна тема» та «Про застосунок DeviceInfo» (який показує опис застосунку, поточну версію, автора й адресу сайту автора, посилання на версію для годинників Wear OS, а також посилання на сторінку продукту, довідку, політику конфіденційності, ліцензію та початковий код). Він пропонує 100, 115, 130 і 150 відсотків. Обраний розмір одночасно збільшує текст, значки, відступи та області дотику й діє в цьому вікні та на сторінках довідки. Він не залежить від розміру тексту в налаштуваннях Android, який і далі застосовується поверх нього.",
+            "Пункт «Колірна тема» в тому самому меню пропонує «Авто (за пристроєм)» із базовою палітрою індиго за темою системи, «Світла», «Темна» і шість кольорових палітр (Темно-зелена, Темно-синя, Темно-червона, Світло-зелена, Світло-синя та Світло-червона), що діють у вікні звіту й довідки та зберігаються між запусками."
+          ],
           "why": "Більший інтерфейс легше читати і легше влучати по ньому пальцем, а решта на телефоні залишається як була.",
           "next": "Вікно відкривається знову в новому розмірі, а блоки лишаються відкритими або закритими, як ви їх залишили. Вибір зберігається до наступного запуску застосунку.",
           "undo": "Оберіть 100 відсотків, щоб повернути звичайний розмір."
@@ -283,7 +292,7 @@
         "groups": {
           "name": "Заголовки блоків",
           "one": "Розгортає або згортає блок.",
-          "full": ["У заголовку є значок, назва і кількість рядків у дужках. Торкніться його або виберіть з клавіатури й натисніть Enter, щоб розгорнути або згорнути блок. Згорнуті блоки стоять поруч один з одним, щоб заощаджувати місце; розгорнутий блок займає всю ширину."],
+          "full": ["У заголовку є значок, назва і кількість рядків у дужках. Торкніться його або виберіть з клавіатури й натисніть Enter, щоб розгорнути або згорнути блок. Згорнуті блоки стоять у сітці рівних стовпців (два стовпці в портретній орієнтації, чотири в альбомній, або менше на вузькому екрані чи за великого тексту); розгорнутий блок займає всю ширину."],
           "why": "Ви бачите тільки те, що вас цікавить, і список лишається коротким.",
           "next": "Застосунок пам'ятає, які блоки розгорнуто. Під час пошуку заголовок розгортає або згортає блок лише на час цього пошуку.",
           "undo": "Торкніться заголовка ще раз."

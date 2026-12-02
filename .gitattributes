@@ -4,3 +4,15 @@ site/assets/sza-kit.css -text
 phone/src/main/assets/help/** -text
 site/help/** -text
 tools/help/vendor/help.css -text
+
+# PRODUCT-IDENTITY records raw SHA-256 for its master, glyph pin and generated renditions.
+assets/identity/glyphs/*.svg -text
+assets/identity/master/*.svg -text
+assets/identity/identity-manifest.json -text
+site/assets/favicon.svg -text
+phone/src/main/res/drawable/ic_launcher_foreground.xml -text
+wear/src/main/res/drawable/ic_launcher_foreground.xml -text
+phone/src/main/res/values/ic_launcher_background.xml -text
+wear/src/main/res/values/ic_launcher_background.xml -text
+phone/src/main/res/drawable/ic_notification.xml -text
+phone/src/main/res/drawable*/ic_splash_app_brand.xml -text

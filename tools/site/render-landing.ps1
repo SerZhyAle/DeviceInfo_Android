@@ -19,8 +19,8 @@
     Before it renders, the script refuses a dictionary set that cannot give three equivalent pages: different keys,
     a different count of list items, a title over 60 characters or a description outside 50..155, the character
     sequence of three dots, a typographic long dash, a key the template never uses, or a page whose tag sequence
-    differs from the English one. SITE-FAMILY-MAP rows are held in this script (nine entries; the product itself has
-    no row yet), their Type cell is the dictionary's `types` list, in the order of the map.
+    differs from the English one. SITE-FAMILY-MAP rows are held in this script (twelve sibling entries; DeviceInfo
+    itself is omitted per section 2), their Type cell is the dictionary's `types` list, in the order of the map.
 
     Template tokens: {{key}} a dictionary string; {{cards:key}}, {{li:key}}, {{pills:key}}, {{faq:key}} a dictionary
     list rendered as cards, list items, pills or question blocks; {{@name}} a value the script computes per locale.
@@ -46,16 +46,19 @@ $site = 'https://serzhyale.github.io/DeviceInfo_Android/'
 $playUrl = 'https://play.google.com/store/apps/details?id=com.sza.deviceinfo'
 $socialImage = $site + 'assets/social-card-1200x630.png'
 
-# SITE-FAMILY-MAP section 2, in the order of the map. The product itself has no row, so every row is a sibling.
+# SITE-FAMILY-MAP 1.18 section 2, in the order of the map (DeviceInfo itself is omitted).
 $family = @(
     @{ Name = 'Fast Media Sorter & Organizer'; Url = 'https://serzhyale.github.io/FastMediaSorter_mob_v2/' },
     @{ Name = 'Fast Media Sorter & Sharing for Windows'; Url = 'https://serzhyale.github.io/FastMediaSorter_Lite/' },
+    @{ Name = 'FastMediaSorter for Web'; Url = 'https://serzhyale.github.io/FastMediaSorter_WEB/' },
     @{ Name = 'CyrFlip'; Url = 'https://serzhyale.github.io/CyrFlip/' },
     @{ Name = 'doc-html-translate'; Url = 'https://serzhyale.github.io/doc-html-translate/' },
     @{ Name = 'FileDO'; Url = 'https://serzhyale.github.io/FileDO/' },
     @{ Name = 'STREAMS Player'; Url = 'https://serzhyale.github.io/StreamsPlayer/' },
     @{ Name = 'OneClickRunner'; Url = 'https://serzhyale.github.io/OneClickRunner/' },
     @{ Name = 'Universal Agent Kit'; Url = 'https://serzhyale.github.io/universal-agent-kit/' },
+    @{ Name = 'Tourist'; Url = 'https://serzhyale.github.io/Tourist_Android/' },
+    @{ Name = 'Filler'; Url = 'https://serzhyale.github.io/Filler_Android/' },
     @{ Name = 'SZA (hub)'; Url = 'https://sza.od.ua' }
 )
 

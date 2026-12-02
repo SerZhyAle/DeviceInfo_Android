@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- DEVINF-0069: optional phone color theme overlays (FMS_A S0569/S0611).
+         Kept outside values/themes.xml so check-tokens.ps1 reads only the DEVINF-0058 identity_* mapping. -->
+
+    <style name="ThemeOverlay.DeviceInfo.DarkGreen" parent="">
+        <item name="colorPrimary">@color/theme_dark_green_primary</item>
+        <item name="colorPrimaryVariant">@color/theme_dark_green_primary_variant</item>
+        <item name="colorOnPrimary">@color/theme_dark_green_on_primary</item>
+        <item name="colorSecondary">@color/theme_dark_green_primary</item>
+        <item name="colorOnSecondary">@color/theme_dark_green_on_primary</item>
+        <item name="android:colorBackground">@color/theme_dark_green_background</item>
+        <item name="colorSurface">@color/theme_dark_green_surface</item>
+        <item name="colorOnSurface">@color/theme_dark_green_on_surface</item>
+        <item name="colorOnBackground">@color/theme_dark_green_on_surface</item>
+        <item name="android:windowBackground">@color/theme_dark_green_background</item>
+        <item name="colorSurfaceContainerLowest">@color/theme_dark_green_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/theme_dark_green_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/theme_dark_green_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/theme_dark_green_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/theme_dark_green_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/theme_dark_green_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/theme_dark_green_on_surface_variant</item>
+        <item name="android:textColorSecondary">@color/theme_dark_green_on_surface_variant</item>
+        <item name="colorOutline">@color/theme_dark_green_outline</item>
+        <item name="colorOutlineVariant">@color/theme_dark_green_outline_variant</item>
+        <item name="colorPrimaryContainer">@color/theme_dark_green_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/theme_dark_green_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/theme_dark_green_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/theme_dark_green_on_secondary_container</item>
+    </style>
+
+    <style name="ThemeOverlay.DeviceInfo.DarkBlue" parent="">
+        <item name="colorPrimary">@color/theme_dark_blue_primary</item>
+        <item name="colorPrimaryVariant">@color/theme_dark_blue_primary_variant</item>
+        <item name="colorOnPrimary">@color/theme_dark_blue_on_primary</item>
+        <item name="colorSecondary">@color/theme_dark_blue_primary</item>
+        <item name="colorOnSecondary">@color/theme_dark_blue_on_primary</item>
+        <item name="android:colorBackground">@color/theme_dark_blue_background</item>
+        <item name="colorSurface">@color/theme_dark_blue_surface</item>
+        <item name="colorOnSurface">@color/theme_dark_blue_on_surface</item>
+        <item name="colorOnBackground">@color/theme_dark_blue_on_surface</item>
+        <item name="android:windowBackground">@color/theme_dark_blue_background</item>
+        <item name="colorSurfaceContainerLowest">@color/theme_dark_blue_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/theme_dark_blue_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/theme_dark_blue_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/theme_dark_blue_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/theme_dark_blue_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/theme_dark_blue_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/theme_dark_blue_on_surface_variant</item>
+        <item name="android:textColorSecondary">@color/theme_dark_blue_on_surface_variant</item>
+        <item name="colorOutline">@color/theme_dark_blue_outline</item>
+        <item name="colorOutlineVariant">@color/theme_dark_blue_outline_variant</item>
+        <item name="colorPrimaryContainer">@color/theme_dark_blue_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/theme_dark_blue_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/theme_dark_blue_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/theme_dark_blue_on_secondary_container</item>
+    </style>
+
+    <style name="ThemeOverlay.DeviceInfo.DarkRed" parent="">
+        <item name="colorPrimary">@color/theme_dark_red_primary</item>
+        <item name="colorPrimaryVariant">@color/theme_dark_red_primary_variant</item>
+        <item name="colorOnPrimary">@color/theme_dark_red_on_primary</item>
+        <item name="colorSecondary">@color/theme_dark_red_primary</item>
+        <item name="colorOnSecondary">@color/theme_dark_red_on_primary</item>
+        <item name="android:colorBackground">@color/theme_dark_red_background</item>
+        <item name="colorSurface">@color/theme_dark_red_surface</item>
+        <item name="colorOnSurface">@color/theme_dark_red_on_surface</item>
+        <item name="colorOnBackground">@color/theme_dark_red_on_surface</item>
+        <item name="android:windowBackground">@color/theme_dark_red_background</item>
+        <item name="colorSurfaceContainerLowest">@color/theme_dark_red_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/theme_dark_red_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/theme_dark_red_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/theme_dark_red_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/theme_dark_red_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/theme_dark_red_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/theme_dark_red_on_surface_variant</item>
+        <item name="android:textColorSecondary">@color/theme_dark_red_on_surface_variant</item>
+        <item name="colorOutline">@color/theme_dark_red_outline</item>
+        <item name="colorOutlineVariant">@color/theme_dark_red_outline_variant</item>
+        <item name="colorPrimaryContainer">@color/theme_dark_red_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/theme_dark_red_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/theme_dark_red_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/theme_dark_red_on_secondary_container</item>
+    </style>
+
+    <style name="ThemeOverlay.DeviceInfo.LightGreen" parent="">
+        <item name="colorPrimary">@color/theme_light_green_primary</item>
+        <item name="colorPrimaryVariant">@color/theme_light_green_primary_variant</item>
+        <item name="colorOnPrimary">@color/theme_light_green_on_primary</item>
+        <item name="colorSecondary">@color/theme_light_green_primary</item>
+        <item name="colorOnSecondary">@color/theme_light_green_on_primary</item>
+        <item name="android:colorBackground">@color/theme_light_green_background</item>
+        <item name="colorSurface">@color/theme_light_green_surface</item>
+        <item name="colorOnSurface">@color/theme_light_green_on_surface</item>
+        <item name="colorOnBackground">@color/theme_light_green_on_surface</item>
+        <item name="android:windowBackground">@color/theme_light_green_background</item>
+        <item name="colorSurfaceContainerLowest">@color/theme_light_green_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/theme_light_green_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/theme_light_green_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/theme_light_green_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/theme_light_green_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/theme_light_green_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/theme_light_green_on_surface_variant</item>
+        <item name="android:textColorSecondary">@color/theme_light_green_on_surface_variant</item>
+        <item name="colorOutline">@color/theme_light_green_outline</item>
+        <item name="colorOutlineVariant">@color/theme_light_green_outline_variant</item>
+        <item name="colorPrimaryContainer">@color/theme_light_green_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/theme_light_green_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/theme_light_green_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/theme_light_green_on_secondary_container</item>
+    </style>
+
+    <style name="ThemeOverlay.DeviceInfo.LightBlue" parent="">
+        <item name="colorPrimary">@color/theme_light_blue_primary</item>
+        <item name="colorPrimaryVariant">@color/theme_light_blue_primary_variant</item>
+        <item name="colorOnPrimary">@color/theme_light_blue_on_primary</item>
+        <item name="colorSecondary">@color/theme_light_blue_primary</item>
+        <item name="colorOnSecondary">@color/theme_light_blue_on_primary</item>
+        <item name="android:colorBackground">@color/theme_light_blue_background</item>
+        <item name="colorSurface">@color/theme_light_blue_surface</item>
+        <item name="colorOnSurface">@color/theme_light_blue_on_surface</item>
+        <item name="colorOnBackground">@color/theme_light_blue_on_surface</item>
+        <item name="android:windowBackground">@color/theme_light_blue_background</item>
+        <item name="colorSurfaceContainerLowest">@color/theme_light_blue_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/theme_light_blue_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/theme_light_blue_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/theme_light_blue_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/theme_light_blue_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/theme_light_blue_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/theme_light_blue_on_surface_variant</item>
+        <item name="android:textColorSecondary">@color/theme_light_blue_on_surface_variant</item>
+        <item name="colorOutline">@color/theme_light_blue_outline</item>
+        <item name="colorOutlineVariant">@color/theme_light_blue_outline_variant</item>
+        <item name="colorPrimaryContainer">@color/theme_light_blue_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/theme_light_blue_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/theme_light_blue_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/theme_light_blue_on_secondary_container</item>
+    </style>
+
+    <style name="ThemeOverlay.DeviceInfo.LightRed" parent="">
+        <item name="colorPrimary">@color/theme_light_red_primary</item>
+        <item name="colorPrimaryVariant">@color/theme_light_red_primary_variant</item>
+        <item name="colorOnPrimary">@color/theme_light_red_on_primary</item>
+        <item name="colorSecondary">@color/theme_light_red_primary</item>
+        <item name="colorOnSecondary">@color/theme_light_red_on_primary</item>
+        <item name="android:colorBackground">@color/theme_light_red_background</item>
+        <item name="colorSurface">@color/theme_light_red_surface</item>
+        <item name="colorOnSurface">@color/theme_light_red_on_surface</item>
+        <item name="colorOnBackground">@color/theme_light_red_on_surface</item>
+        <item name="android:windowBackground">@color/theme_light_red_background</item>
+        <item name="colorSurfaceContainerLowest">@color/theme_light_red_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/theme_light_red_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/theme_light_red_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/theme_light_red_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/theme_light_red_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/theme_light_red_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/theme_light_red_on_surface_variant</item>
+        <item name="android:textColorSecondary">@color/theme_light_red_on_surface_variant</item>
+        <item name="colorOutline">@color/theme_light_red_outline</item>
+        <item name="colorOutlineVariant">@color/theme_light_red_outline_variant</item>
+        <item name="colorPrimaryContainer">@color/theme_light_red_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/theme_light_red_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/theme_light_red_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/theme_light_red_on_secondary_container</item>
+    </style>
+</resources>

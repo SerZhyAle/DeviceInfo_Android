@@ -7,6 +7,7 @@
   <title>{{title}}</title>
   <meta name="description" content="{{description}}">
   <meta name="theme-color" content="#0a0f1a">
+  <link rel="icon" type="image/svg+xml" href="{{@base}}assets/favicon.svg">
   <link rel="canonical" href="{{@canonical}}">
 {{@alternates}}
   <meta property="og:type" content="website">
@@ -46,7 +47,7 @@
     <button type="button" data-lang="en" aria-pressed="{{@pressedEn}}">EN</button>
     <button type="button" data-lang="ua" aria-pressed="{{@pressedUa}}">UA</button>
   </div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="{{themeToLight}}"><span class="gi gi-theme" aria-hidden="true"></span><span>{{themeLabel}}</span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="{{themeToLight}}" title="{{themeToLight}}"><span class="gi gi-theme" aria-hidden="true"></span></button>
   <a class="btn btn-primary" href="#get">{{getLabel}}</a>
 </header>
 <main class="container" id="main">
@@ -139,7 +140,7 @@
 (function(){
   var h=document.documentElement,urls={{@urls}},labels={{@themeLabels}};
   var tb=document.getElementById('themeBtn');
-  function sync(){tb.setAttribute('aria-label',labels[h.getAttribute('data-theme')==='light'?'light':'dark'])}
+  function sync(){var l=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',l);tb.setAttribute('title',l)}
   sync();
   tb.addEventListener('click',function(){
     var n=h.getAttribute('data-theme')==='light'?'dark':'light';

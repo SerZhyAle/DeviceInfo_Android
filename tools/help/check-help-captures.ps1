@@ -130,8 +130,8 @@ foreach ($pageId in $pages.Keys) {
         if ($current.Hash -ne [string]$record.inputsHash) {
             Add-Mismatch "stale: $tag was captured on $($record.date) and an input has changed since ($($current.Count) inputs: layouts, menus, drawables, colors, dimensions, themes and strings of the screen's module, or the recipe); run tools/help/capture-help.ps1 on a device"
         }
-        if ($sentinel -ne '' -and [string]$record.version -eq $sentinel) {
-            Add-Mismatch "version: $tag carries the build sentinel $sentinel; capture against the pinned version with -ProductVersion"
+        if ($sentinel -ne '' -and ([string]$record.version -replace '-DEBUG$', '') -eq $sentinel) {
+            Add-Mismatch "version: $tag carries the build sentinel $($record.version); capture against the pinned version with -ProductVersion"
         }
         if ($ExpectVersion -ne '' -and [string]$record.version -ne $ExpectVersion) {
             Add-Mismatch "version: $tag was captured against $($record.version), expected $ExpectVersion"

@@ -1,7 +1,7 @@
 #requires -Version 7.0
 <#
 .SYNOPSIS
-    The ship-together surfaces check (S0020): string-key parity en/ru/uk per module, and permission parity across
+    The ship-together surfaces check (S0020): string-key parity per module (en/ru/uk, plus the ten further locales of src/main), and permission parity across
     the AndroidManifest.xml files, docs/SECURITY_INVENTORY.md, the three privacy pages and the Data safety answers.
 
 .DESCRIPTION
@@ -63,14 +63,21 @@ $moduleResRoots = [ordered]@{
     phone = @('phone/src/main/res', 'phone/src/restricted/res')
     wear  = @('wear/src/main/res')
 }
+# DEVINF-0085: the ten further portfolio locales of locales_config.xml are authored for src/main only; the
+# restricted flavor never ships, so its strings stay en/ru/uk and these locales are checked against the base keys
+# of src/main.
+$mainOnlyLocales = @('values-ar', 'values-b+zh+Hans', 'values-bn', 'values-de', 'values-es', 'values-fr', 'values-hi',
+    'values-it', 'values-pt', 'values-ur')
 $stringCounts = @{}
 foreach ($moduleName in $moduleResRoots.Keys) {
     $keys = @{}
-    foreach ($locale in 'values', 'values-ru', 'values-uk') {
+    foreach ($locale in @('values', 'values-ru', 'values-uk', 'values-main') + $mainOnlyLocales) {
         $set = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
         $exempt = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-        foreach ($resRoot in $moduleResRoots[$moduleName]) {
-            $localeDir = Join-Path (Join-Path $RepoRoot $resRoot) $locale
+        $roots = if ($locale -eq 'values' -or $locale -eq 'values-ru' -or $locale -eq 'values-uk') { $moduleResRoots[$moduleName] } else { @($moduleResRoots[$moduleName][0]) }
+        $dirName = if ($locale -eq 'values-main') { 'values' } else { $locale }
+        foreach ($resRoot in $roots) {
+            $localeDir = Join-Path (Join-Path $RepoRoot $resRoot) $dirName
             if (-not (Test-Path $localeDir)) { continue }
             foreach ($file in (Get-ChildItem -Path $localeDir -Filter '*.xml' -File)) {
                 $text = Get-Content -Path $file.FullName -Raw
@@ -86,6 +93,7 @@ foreach ($moduleName in $moduleResRoots.Keys) {
         }
         $keys[$locale] = $set
         if ($locale -eq 'values') { $keys['exempt'] = $exempt }
+        if ($locale -eq 'values-main') { $keys['exempt-main'] = $exempt }
     }
     $stringCounts[$moduleName] = @{
         values    = $keys['values'].Count
@@ -109,6 +117,20 @@ foreach ($moduleName in $moduleResRoots.Keys) {
             }
         }
     }
+    foreach ($locale in $mainOnlyLocales) {
+        foreach ($key in $keys['values-main']) {
+            if ($keys['exempt-main'].Contains($key)) { continue }
+            if (-not $keys[$locale].Contains($key)) {
+                $mismatches.Add("strings $moduleName`: key '$key' of values is missing from $locale")
+            }
+        }
+        foreach ($key in $keys[$locale]) {
+            if (-not $keys['values-main'].Contains($key)) {
+                $mismatches.Add("strings $moduleName`: $locale carries key '$key' that values does not declare")
+            }
+        }
+    }
+    $stringCounts[$moduleName]['further'] = $mainOnlyLocales.Count
 }
 
 # ---------------------------------------------------------------- permission parity
@@ -268,8 +290,8 @@ if ($Json) {
 Write-Host "Surfaces check: $RepoRoot"
 foreach ($moduleName in $stringCounts.Keys) {
     $c = $stringCounts[$moduleName]
-    Write-Host ("Strings {0}: values {1} (exempt translatable=""false"" {2}), values-ru {3}, values-uk {4}" -f `
-        $moduleName, $c['values'], $c['exempt'], $c['ru'], $c['uk'])
+    Write-Host ("Strings {0}: values {1} (exempt translatable=""false"" {2}), values-ru {3}, values-uk {4}, further src/main locales {5}" -f `
+        $moduleName, $c['values'], $c['exempt'], $c['ru'], $c['uk'], $c['further'])
 }
 $phoneList = (@($declared['phone'] | Sort-Object) -join ', ')
 $wearList = (@($declared['wear'] | Sort-Object) -join ', ')
@@ -279,7 +301,7 @@ foreach ($mismatch in $mismatches) {
     Write-Host "  MISMATCH $mismatch" -ForegroundColor Yellow
 }
 if ($mismatches.Count -eq 0) {
-    Write-Host "OK: string keys agree across en/ru/uk per module, and the manifests, the inventory, the privacy pages and the Data safety answers name the same permissions."
+    Write-Host "OK: string keys agree across en/ru/uk per module and the ten further locales of src/main, and the manifests, the inventory, the privacy pages and the Data safety answers name the same permissions."
     exit 0
 }
 Write-Host "OPEN: $($mismatches.Count) surface mismatch(es) - land the missing surface or record why beside the claim."

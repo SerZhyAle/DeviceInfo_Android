@@ -3,9 +3,15 @@ package com.sza.deviceinfo.ui.systeminfo.helpers
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
+import android.content.res.Resources
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.text.TextPaint
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
@@ -23,11 +29,14 @@ import com.sza.deviceinfo.core.util.rethrowIfCancellation
 import com.sza.deviceinfo.databinding.ActivitySystemInfoBinding
 import com.sza.deviceinfo.di.IoDispatcher
 import com.sza.deviceinfo.domain.repository.SystemInfoGroupStateRepository
+import com.sza.deviceinfo.ui.common.ColorThemePrefs
 import com.sza.deviceinfo.ui.help.HelpLauncher
 import com.sza.deviceinfo.ui.help.HelpSurfaces
 import com.sza.deviceinfo.ui.systeminfo.adapter.SystemInfoAdapter
 import com.sza.deviceinfo.ui.systeminfo.model.SystemInfoListItem
 import com.sza.deviceinfo.util.applySystemBarInsetPadding
+import com.sza.deviceinfo.util.dimenIgnoringFontScale
+import com.sza.deviceinfo.util.keepHintOnOneLine
 import com.sza.deviceinfo.util.queryIntentActivitiesCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
@@ -39,12 +48,19 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
+import kotlin.math.ceil
 
 /**
  * Keeps report gathering, rendering and export behaviour out of the screen host.
  *
  * S0024 deliberate difference from upstream: the Help action opens the in-app help through [HelpLauncher] and carries
  * the accessible name and tooltip "Help (F1)"; upstream left its branch empty.
+ * DEVINF-0077 deliberate difference from upstream: the overflow menu offers About DeviceInfo ([AboutDialog.show],
+ * `ABOUT-PAGE` 1.1 rules 1 to 7).
+ * DEVINF-0069 deliberate differences: uses the responsive equal-width collapsed grid under `CANONR-0181` (two columns
+ * portrait, four landscape, stepping down when width or text/interface scale cannot fit both 48 dp controls and a
+ * readable caption), adds the phone [ColorThemePicker] in overflow, and keeps viewport restoration, search-collapse
+ * state, notification recovery, and [InterfaceScalePicker].
  */
 class SystemInfoWindowManager @Inject constructor(
     private val systemInfoDialogManager: SystemInfoDialogManager,
@@ -61,6 +77,7 @@ class SystemInfoWindowManager @Inject constructor(
 
     private var recyclerView: RecyclerView? = null
     private var gridLayoutManager: GridLayoutManager? = null
+    private var longestCaptionWordPx: Int = 0
 
     /**
      * Groups the user closed while a search is showing (COLLAPSIBLE-GROUP 1.2 section 4 rule 2: a search expands the
@@ -87,6 +104,11 @@ class SystemInfoWindowManager @Inject constructor(
         binding.root.applySystemBarInsetPadding()
         binding.systemInfoToolbar.setUpNavigation(activity)
         binding.systemInfoToolbar.setOnMenuItemClickListener { item -> onAction(activity, binding, item.itemId) }
+        // FMS_A S5045: at a large font scale the title wraps and the search hint shrinks, so neither is cut.
+        val fitFloorPx = activity.resources.dimenIgnoringFontScale(R.dimen.text_size_small)
+        binding.systemInfoToolbar.wrapTitle(maxLines = 2)
+        binding.systemInfoSearchView.findViewById<TextView>(androidx.appcompat.R.id.search_src_text)
+            ?.keepHintOnOneLine(fitFloorPx)
         binding.systemInfoToolbar.menu.findItem(R.id.action_system_info_save)?.let {
             MenuItemCompat.setTooltipText(it, activity.getString(R.string.sysinfo_save_shortcut_tooltip))
         }
@@ -105,33 +127,31 @@ class SystemInfoWindowManager @Inject constructor(
         )
 
         val list = binding.systemInfoRecyclerView
-        val density = activity.resources.displayMetrics.density
-        // Content-sized packing: one span per dp of usable width; see SystemInfoHeaderPacking.
-        val manager = GridLayoutManager(activity, 1)
+        val resources = activity.resources
+        val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val initialMinTileWidthPx = minCollapsedTileWidthPx(resources, longestCaptionWordPx)
+        val initialUsableWidth = (resources.configuration.screenWidthDp * resources.displayMetrics.density).toInt()
+        val initialSpans = SystemInfoGridColumns.spanCountFor(initialUsableWidth, initialMinTileWidthPx, isLandscape)
+        Timber.d("DEVINF-0069: bind colorTheme=%s gridSpans=%d", ColorThemePrefs.getMode(activity), initialSpans)
+        val manager = GridLayoutManager(activity, initialSpans)
         manager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
             override fun getSpanSize(position: Int): Int {
                 val spanCount = manager.spanCount
                 val item = systemInfoAdapter?.currentList?.getOrNull(position) ?: return spanCount
                 return when (item) {
-                    is SystemInfoListItem.SectionHeader ->
-                        if (item.isExpanded) {
-                            spanCount
-                        } else {
-                            val natural = systemInfoAdapter?.collapsedHeaderCellWidthPx(list.context, item) ?: 0
-                            SystemInfoHeaderPacking.spanSize(
-                                naturalWidthPx = natural + (SPAN_SLACK_DP * density).toInt(),
-                                usableWidthPx = usableWidthPx(list),
-                                spanCount = spanCount,
-                            )
-                        }
+                    is SystemInfoListItem.SectionHeader -> if (item.isExpanded) spanCount else 1
                     is SystemInfoListItem.Field -> spanCount
                     is SystemInfoListItem.EmptyState -> spanCount
                 }
             }
         }
         list.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            val count = SystemInfoHeaderPacking.spanCountFor(usableWidthPx(list), density)
-            if (manager.spanCount != count) manager.spanCount = count
+            val width = usableWidthPx(list)
+            if (width > 0) {
+                val minWidth = minCollapsedTileWidthPx(resources, longestCaptionWordPx)
+                val count = SystemInfoGridColumns.spanCountFor(width, minWidth, isLandscape)
+                if (manager.spanCount != count) manager.spanCount = count
+            }
         }
         recyclerView = list
         gridLayoutManager = manager
@@ -160,11 +180,17 @@ class SystemInfoWindowManager @Inject constructor(
         val report = currentReport
         when (itemId) {
             R.id.action_system_info_copy -> report?.let(::copyReport)
+            R.id.action_system_info_copy_full ->
+                report?.takeIf { it.hasSensitive }?.let {
+                    systemInfoDialogManager.confirmAndCopyFullReport(activity, it.fullText)
+                }
             R.id.action_system_info_save -> report?.let { activity.lifecycleScope.launch { saveReport(it) } }
-            R.id.action_system_info_share -> report?.let { share(activity, it.fullText) }
+            R.id.action_system_info_share -> report?.let { share(activity, it.maskedText) }
             R.id.action_system_info_expand_collapse -> toggleExpandCollapseAll(binding)
             R.id.action_system_info_notifications -> notificationPermission.onMenuAction(activity)
             R.id.action_system_info_interface_size -> InterfaceScalePicker.show(activity)
+            R.id.action_system_info_color_theme -> ColorThemePicker.show(activity)
+            R.id.action_system_info_about -> AboutDialog.show(activity)
             R.id.action_help -> HelpLauncher.open(activity, HelpSurfaces.SYSTEM_INFO)
             else -> return false
         }
@@ -173,6 +199,9 @@ class SystemInfoWindowManager @Inject constructor(
 
     fun render(binding: ActivitySystemInfoBinding, report: SystemInfoReport) {
         currentReport = report
+        applySpanCount(binding.root.resources, report)
+        binding.systemInfoToolbar.menu.findItem(R.id.action_system_info_copy_full)?.isVisible = report.hasSensitive
+        Timber.d("DEVINF-0083: render hasSensitive=%s", report.hasSensitive)
         updateExpandCollapseIcon(binding)
         filterAndSubmit(currentQuery)
     }
@@ -342,7 +371,8 @@ class SystemInfoWindowManager @Inject constructor(
         Toast.makeText(appContext, textToCopy, Toast.LENGTH_SHORT).show()
     }
 
-    private fun copyReport(report: SystemInfoReport) = appContext.copyTextToClipboard("System info", report.fullText)
+    private fun copyReport(report: SystemInfoReport) =
+        appContext.copyTextToClipboard("System info", report.maskedText)
 
     private fun share(activity: AppCompatActivity, text: String) {
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
@@ -365,7 +395,7 @@ class SystemInfoWindowManager @Inject constructor(
     private suspend fun saveReport(report: SystemInfoReport) {
         val name = "device_info_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())}.txt"
         try {
-            withContext(ioDispatcher) { writeReport(name, report.fullText) }
+            withContext(ioDispatcher) { writeReport(name, report.maskedText) }
             val message = appContext.getString(R.string.s0116_toast_saved_to_downloads, name)
             Toast.makeText(appContext, message, Toast.LENGTH_SHORT).show()
         } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
@@ -394,8 +424,50 @@ class SystemInfoWindowManager @Inject constructor(
         }
     }
 
+    private fun applySpanCount(resources: Resources, report: SystemInfoReport) {
+        longestCaptionWordPx = longestCaptionWordPx(resources, report)
+        val grid = gridLayoutManager ?: return
+        val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val listWidth = recyclerView?.let(::usableWidthPx)?.takeIf { it > 0 }
+            ?: (resources.configuration.screenWidthDp * resources.displayMetrics.density).toInt()
+        val minWidth = minCollapsedTileWidthPx(resources, longestCaptionWordPx)
+        val spanCount = SystemInfoGridColumns.spanCountFor(listWidth, minWidth, isLandscape)
+        if (grid.spanCount != spanCount) grid.spanCount = spanCount
+        Timber.d("DEVINF-0088: render longestCaptionWordPx=%d gridSpans=%d", longestCaptionWordPx, grid.spanCount)
+    }
+
+    /**
+     * The caption column cannot be a fixed width: the system text scale is non-linear above the default, so
+     * a dimension in sp stops tracking the 14 sp caption and words broke mid-word at the largest scale. The
+     * longest word of the real titles, measured at the caption's own size and weight, is the column's floor
+     * (carried from FMS_A S5045).
+     */
+    private fun longestCaptionWordPx(resources: Resources, report: SystemInfoReport): Int {
+        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = resources.getDimension(R.dimen.system_info_group_title_text_size)
+            typeface = Typeface.DEFAULT_BOLD
+        }
+        val longest = report.sections
+            .filter { it.fields.isNotEmpty() }
+            .flatMap { it.title.split(WHITESPACE) }
+            .maxOfOrNull { paint.measureText(it) } ?: 0f
+        return ceil(longest).toInt()
+    }
+
+    private fun minCollapsedTileWidthPx(resources: Resources, longestWordPx: Int): Int =
+        2 * resources.getDimensionPixelSize(R.dimen.margin_tiny) +
+            2 * resources.getDimensionPixelSize(R.dimen.system_info_group_padding_horizontal) +
+            resources.getDimensionPixelSize(R.dimen.system_info_group_marker_size) +
+            resources.getDimensionPixelSize(R.dimen.system_info_group_leading_spacing) +
+            resources.getDimensionPixelSize(R.dimen.settings_help_icon_size) +
+            resources.getDimensionPixelSize(R.dimen.system_info_group_leading_spacing) +
+            resources.getDimensionPixelSize(R.dimen.system_info_group_copy_button_width) +
+            maxOf(
+                resources.getDimensionPixelSize(R.dimen.system_info_group_caption_min_width),
+                longestWordPx,
+            )
+
     private companion object {
-        /** Absorbs rounding between the measured header and the span grid so a header's title does not wrap by a hair. */
-        const val SPAN_SLACK_DP = 2
+        val WHITESPACE = Regex("\\s+")
     }
 }

@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 1,
+  "packageId": "com.sza.deviceinfo",
+  "sentinelVersions": [
+    "2.61.1100.000"
+  ],
+  "sentinelVersionCodes": [
+    261110000,
+    261110006
+  ],
+  "output": {
+    "manifestRelative": "tools/store/captures/screenshots-manifest.json",
+    "capturesRootRelative": "tools/store/captures"
+  },
+  "locales": [
+    {
+      "listingLocale": "en-US",
+      "appLocale": "en"
+    },
+    {
+      "listingLocale": "ru-RU",
+      "appLocale": "ru"
+    },
+    {
+      "listingLocale": "uk",
+      "appLocale": "uk"
+    }
+  ],
+  "inputs": {
+    "roots": [
+      "tools/store/play-capture-recipes.json",
+      "phone/src/main/kotlin/com/sza/deviceinfo/ui/systeminfo",
+      "phone/src/main/kotlin/com/sza/deviceinfo/domain/systeminfo",
+      "phone/src/main/res/layout",
+      "phone/src/main/res/menu/menu_system_info.xml",
+      "wear/src/main/kotlin/com/sza/deviceinfo/wear/ui/apps/systeminfo",
+      "wear/src/main/kotlin/com/sza/deviceinfo/wear/domain/systeminfo"
+    ],
+    "include": [
+      "phone/src/main/res/values/strings*.xml",
+      "phone/src/main/res/values-{locale}/strings*.xml",
+      "wear/src/main/res/values/strings*.xml",
+      "wear/src/main/res/values-{locale}/strings*.xml"
+    ]
+  },
+  "security": {
+    "forbidTexts": [
+      "Extended diagnostics",
+      "Android ID",
+      "ranchu",
+      "goldfish",
+      "sdk_gphone",
+      "sdk_gwear",
+      "userdebug",
+      "test-keys"
+    ],
+    "forbidPatterns": [
+      {
+        "name": "email",
+        "regex": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
+      },
+      {
+        "name": "macAddress",
+        "regex": "\\b(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}\\b"
+      },
+      {
+        "name": "ipv4Address",
+        "regex": "(?<![\\d.])(?:(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)(?![\\d.])"
+      },
+      {
+        "name": "ipv6LinkLocal",
+        "regex": "\\bfe80:[0-9A-Fa-f:]+\\b"
+      },
+      {
+        "name": "buildFingerprint",
+        "regex": "[a-z0-9_-]+/[a-z0-9_-]+/[a-z0-9_-]+:\\d+(?:\\.\\d+)?/[A-Za-z0-9._-]+/"
+      },
+      {
+        "name": "emulatorSerial",
+        "regex": "\\bemulator-\\d{4}\\b"
+      }
+    ]
+  },
+  "surfaces": {
+    "phone": {
+      "module": "phone",
+      "flavor": "store",
+      "forbiddenFlavors": [
+        "restricted"
+      ],
+      "apkRelative": {
+        "debug": "phone/build/outputs/apk/store/debug/phone-store-debug.apk",
+        "release": "phone/build/outputs/apk/store/release/phone-store-release-universal.apk"
+      },
+      "launchComponent": "com.sza.deviceinfo/.ui.systeminfo.SystemInfoActivity",
+      "theme": "light",
+      "recommendedAvd": "Pixel_9",
+      "displaySize": "1080x1920",
+      "sysuiDemo": {
+        "hhmm": "1000",
+        "batteryLevel": 100,
+        "batteryPlugged": false,
+        "wifiLevel": 4
+      },
+      "demoBattery": {
+        "ac": 1,
+        "level": 74,
+        "status": 2
+      },
+      "playRules": {
+        "minCountPerLocale": 2,
+        "maxCountPerLocale": 8,
+        "minSidePx": 320,
+        "maxSidePx": 3840,
+        "maxAspectRatio": 2.0,
+        "preferredAspectRatio": 1.7777778,
+        "aspectTolerance": 0.03,
+        "maxBytes": 8388608,
+        "requireNoAlpha": true,
+        "expectedPixelFormat": "24bppRgb",
+        "requireUiOnly": false
+      },
+      "shots": [
+        {
+          "id": "01-groups",
+          "title": "System info collapsible groups overview",
+          "fileName": "01-groups.png",
+          "sectionKey": "groups",
+          "relaunchClean": true,
+          "settleMs": 900,
+          "steps": [],
+          "languageProof": [
+            { "module": "phone", "ref": "sysinfo_section_battery" },
+            { "module": "phone", "ref": "sysinfo_section_display" },
+            { "module": "phone", "ref": "sysinfo_section_memory" }
+          ]
+        },
+        {
+          "id": "02-battery",
+          "title": "Battery details expanded",
+          "fileName": "02-battery.png",
+          "sectionKey": "battery",
+          "relaunchClean": true,
+          "settleMs": 900,
+          "steps": [
+            {
+              "action": "scrollToTextRef",
+              "locator": { "by": "textRef", "module": "phone", "value": "sysinfo_section_battery" },
+              "maxSwipes": 2
+            },
+            {
+              "action": "tapTextRef",
+              "locator": { "by": "textRef", "module": "phone", "value": "sysinfo_section_battery" },
+              "waitMs": 600
+            },
+            {
+              "action": "scrollHeaderUp",
+              "locator": { "by": "textRef", "module": "phone", "value": "sysinfo_section_battery" },
+              "waitMs": 500
+            }
+          ],
+          "languageProof": [
+            { "module": "phone", "ref": "sysinfo_section_battery" },
+            { "module": "phone", "ref": "sysinfo_field_battery_level" }
+          ]
+        },
+        {
+          "id": "03-display",
+          "title": "Display properties expanded",
+          "fileName": "03-display.png",
+          "sectionKey": "display",
+          "relaunchClean": true,
+          "settleMs": 900,
+          "steps": [
+            {
+              "action": "scrollToTextRef",
+              "locator": { "by": "textRef", "module": "phone", "value": "sysinfo_section_display" },
+              "maxSwipes": 2
+            },
+            {
+              "action": "tapTextRef",
+              "locator": { "by": "textRef", "module": "phone", "value": "sysinfo_section_display" },
+              "waitMs": 600
+            },
+            {
+              "action": "scrollHeaderUp",
+              "locator": { "by": "textRef", "module": "phone", "value": "sysinfo_section_display" },
+              "waitMs": 500
+            }
+          ],
+          "languageProof": [
+            { "module": "phone", "ref": "sysinfo_section_display" }
+          ]
+        },
+        {
+          "id": "04-memory",
+          "title": "Memory breakdown expanded",
+          "fileName": "04-memory.png",
+          "sectionKey": "memory",
+          "relaunchClean": true,
+          "settleMs": 900,
+          "steps": [
+            {
+              "action": "scrollToTextRef",
+              "locator": { "by": "textRef", "module": "phone", "value": "sysinfo_section_memory" },
+              "maxSwipes": 2
+            },
+            {
+              "action": "tapTextRef",
+              "locator": { "by": "textRef", "module": "phone", "value": "sysinfo_section_memory" },
+              "waitMs": 600
+            },
+            {
+              "action": "scrollHeaderUp",
+              "locator": { "by": "textRef", "module": "phone", "value": "sysinfo_section_memory" },
+              "waitMs": 500
+            }
+          ],
+          "languageProof": [
+            { "module": "phone", "ref": "sysinfo_section_memory" }
+          ]
+        }
+      ]
+    },
+    "wear": {
+      "module": "wear",
+      "flavor": "standard",
+      "forbiddenFlavors": [
+        "noLegal"
+      ],
+      "apkRelative": {
+        "debug": "wear/build/outputs/apk/debug/wear-debug.apk",
+        "release": "wear/build/outputs/apk/release/wear-release.apk"
+      },
+      "launchComponent": "com.sza.deviceinfo/.MainActivity",
+      "theme": "dark",
+      "recommendedAvd": "Wear_OS_Large_Round",
+      "displaySize": null,
+      "sysuiDemo": null,
+      "demoBattery": {
+        "ac": 1,
+        "level": 82,
+        "status": 2
+      },
+      "playRules": {
+        "minCountPerLocale": 1,
+        "maxCountPerLocale": 8,
+        "minSidePx": 384,
+        "maxSidePx": 3840,
+        "maxAspectRatio": 1.0,
+        "preferredAspectRatio": 1.0,
+        "aspectTolerance": 0.0,
+        "maxBytes": 8388608,
+        "requireNoAlpha": true,
+        "expectedPixelFormat": "24bppRgb",
+        "requireUiOnly": true
+      },
+      "shots": [
+        {
+          "id": "01-groups",
+          "title": "Watch overview with action bar and collapsed sections",
+          "fileName": "01-groups.png",
+          "sectionKey": "groups",
+          "relaunchClean": true,
+          "settleMs": 1100,
+          "steps": [],
+          "languageProof": [
+            { "module": "wear", "ref": "system_info_section_device" },
+            { "module": "wear", "ref": "system_info_section_app" }
+          ]
+        },
+        {
+          "id": "02-health",
+          "title": "Watch health and battery metrics expanded",
+          "fileName": "02-health.png",
+          "sectionKey": "health",
+          "relaunchClean": true,
+          "settleMs": 1100,
+          "steps": [
+            {
+              "action": "scrollToTextRef",
+              "locator": { "by": "textRef", "module": "wear", "value": "system_info_section_health" },
+              "maxSwipes": 4
+            },
+            {
+              "action": "tapTextRef",
+              "locator": { "by": "textRef", "module": "wear", "value": "system_info_section_health" },
+              "waitMs": 600
+            },
+            {
+              "action": "scrollHeaderUp",
+              "locator": { "by": "textRef", "module": "wear", "value": "system_info_section_health" },
+              "waitMs": 500
+            }
+          ],
+          "languageProof": [
+            { "module": "wear", "ref": "system_info_section_health" }
+          ]
+        },
+        {
+          "id": "03-memory",
+          "title": "Watch memory breakdown expanded",
+          "fileName": "03-memory.png",
+          "sectionKey": "memory",
+          "relaunchClean": true,
+          "settleMs": 1100,
+          "steps": [
+            {
+              "action": "scrollToTextRef",
+              "locator": { "by": "textRef", "module": "wear", "value": "system_info_section_memory" },
+              "maxSwipes": 5
+            },
+            {
+              "action": "tapTextRef",
+              "locator": { "by": "textRef", "module": "wear", "value": "system_info_section_memory" },
+              "waitMs": 600
+            },
+            {
+              "action": "scrollHeaderUp",
+              "locator": { "by": "textRef", "module": "wear", "value": "system_info_section_memory" },
+              "waitMs": 500
+            }
+          ],
+          "languageProof": [
+            { "module": "wear", "ref": "system_info_section_memory" }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -7,7 +7,7 @@
 .DESCRIPTION
     Expectations:
     1 the committed tree is current: exit 0 and the PASS verdict is the last line;
-    2 one pixel of a copy is changed: exit 1, the feature graphic is named as differing, one of four failed;
+    2 one pixel of a copy is changed: exit 1, the feature graphic is named as differing, one of five failed;
     3 a copy without one target: exit 1, the target is named as missing;
     4 a copy whose target is not a PNG: exit 1, the target is named as not decodable;
     5 the committed targets keep their write times through the four runs.
@@ -25,7 +25,8 @@ $targets = @(
     'docs\play\icon-512.png',
     'docs\play\feature-graphic-1024x500.png',
     'site\assets\social-card-1200x630.png',
-    'site\assets\icon-512.png'
+    'site\assets\icon-512.png',
+    'docs\github\social-preview-1280x640.png'
 )
 $feature = 'docs\play\feature-graphic-1024x500.png'
 $work = Join-Path ([System.IO.Path]::GetTempPath()) ('deviceinfo-store-selftest-' + [guid]::NewGuid().ToString('N'))
@@ -66,7 +67,7 @@ function Write-AlteredFeature {
 try {
     # Copies of the committed targets for the cases that alter them.
     foreach ($name in 'altered', 'missing', 'corrupt') {
-        foreach ($target in $targets) {
+        foreach ($target in ($targets + 'assets/identity/master/mark.svg')) {
             $dst = Join-Path $work (Join-Path $name $target)
             New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null
             Copy-Item -LiteralPath (Join-Path $repo $target) -Destination $dst
@@ -99,22 +100,22 @@ try {
 
     $c = $byName['committed']
     Add-Expectation '1 the committed tree is current: exit 0, the PASS verdict last' `
-        ($c.Code -eq 0 -and $c.Text[-1] -match '^store-graphics-check: PASS \(4 targets') `
+        ($c.Code -eq 0 -and $c.Text[-1] -match '^store-graphics-check: PASS \(5 targets') `
         "exit $($c.Code), last line: $($c.Text[-1])"
 
     $a = $byName['altered']
-    Add-Expectation '2 one altered pixel: exit 1, the feature graphic named as differing, 1 of 4' `
-        ($a.Code -eq 1 -and ($a.Text -match 'feature-graphic-1024x500\.png differs from its render').Count -eq 1 -and $a.Text[-1] -match '^store-graphics-check: FAIL \(1 of 4 ') `
+    Add-Expectation '2 one altered pixel: exit 1, the feature graphic named as differing, 1 of 5' `
+        ($a.Code -eq 1 -and ($a.Text -match 'feature-graphic-1024x500\.png differs from its render').Count -eq 1 -and $a.Text[-1] -match '^store-graphics-check: FAIL \(1 of 5 ') `
         "exit $($a.Code), last line: $($a.Text[-1])"
 
     $m = $byName['missing']
-    Add-Expectation '3 one target missing: exit 1, the feature graphic named as missing, 1 of 4' `
-        ($m.Code -eq 1 -and ($m.Text -match 'feature-graphic-1024x500\.png is missing').Count -eq 1 -and $m.Text[-1] -match '^store-graphics-check: FAIL \(1 of 4 ') `
+    Add-Expectation '3 one target missing: exit 1, the feature graphic named as missing, 1 of 5' `
+        ($m.Code -eq 1 -and ($m.Text -match 'feature-graphic-1024x500\.png is missing').Count -eq 1 -and $m.Text[-1] -match '^store-graphics-check: FAIL \(1 of 5 ') `
         "exit $($m.Code), last line: $($m.Text[-1])"
 
     $k = $byName['corrupt']
-    Add-Expectation '4 one target not a PNG: exit 1, the feature graphic named as not decodable, 1 of 4' `
-        ($k.Code -eq 1 -and ($k.Text -match 'feature-graphic-1024x500\.png cannot be decoded').Count -eq 1 -and $k.Text[-1] -match '^store-graphics-check: FAIL \(1 of 4 ') `
+    Add-Expectation '4 one target not a PNG: exit 1, the feature graphic named as not decodable, 1 of 5' `
+        ($k.Code -eq 1 -and ($k.Text -match 'feature-graphic-1024x500\.png cannot be decoded').Count -eq 1 -and $k.Text[-1] -match '^store-graphics-check: FAIL \(1 of 5 ') `
         "exit $($k.Code), last line: $($k.Text[-1])"
 
     Add-Expectation '5 the committed targets keep their write times through the runs' `

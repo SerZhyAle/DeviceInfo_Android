@@ -114,6 +114,7 @@ class WearSystemInfoReportReceiver @Inject constructor(
 
     @SuppressLint("MissingPermission")
     private fun postNotification(payload: WearSystemInfoReportPayload, written: File) {
+        Timber.d("DEVINF-0059: posting Wear report with the DeviceInfo notification icon")
         ensureChannel()
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(NotificationIcons.STATUS_BAR)

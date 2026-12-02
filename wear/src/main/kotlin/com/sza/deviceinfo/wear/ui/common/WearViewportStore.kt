@@ -20,9 +20,12 @@ class WearViewportStore(context: Context) {
 
     private fun offsetName(screenKey: String) = "${screenKey.length}:$screenKey:offset"
 
+    /** True when a viewport anchor is stored for [screenKey]; reads without emitting the load probe. */
+    fun hasSaved(screenKey: String): Boolean = preferences.getString(keyName(screenKey), null) != null
+
     fun load(screenKey: String): WearViewportAnchor? {
         val key = preferences.getString(keyName(screenKey), null) ?: return null
-        Timber.d("S0023: wear viewport load, anchor=%s", key)
+        Timber.d("DEVINF-0023: wear viewport load, anchor=%s", key)
         return WearViewportAnchor(key, preferences.getInt(offsetName(screenKey), 0))
     }
 

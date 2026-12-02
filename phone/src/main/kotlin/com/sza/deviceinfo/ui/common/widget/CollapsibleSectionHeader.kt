@@ -1,5 +1,6 @@
 package com.sza.deviceinfo.ui.common.widget
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.os.Build
@@ -15,15 +16,22 @@ import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.content.res.use
+import androidx.core.view.ViewCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
-import androidx.core.view.ViewCompat
 import com.sza.deviceinfo.R
+import timber.log.Timber
 
 /**
  * Reusable header for collapsible sections and group tiles.
  *
  * Owns only its visual expanded state and notifies callers when clicked.
+ *
+ * DEVINF-0084 deliberate differences from upstream: omits inline HelpableRow/HelpRowDelegate
+ * (DeviceInfo uses HelpLauncher + toolbar/F1 help), guards the 150 ms chevron rotation with
+ * ValueAnimator.areAnimatorsEnabled() instead of FMS_A's AnimationPolicy, keeps marker rotation
+ * angles inline without CollapsibleMarker, and keeps csh_toggleRow separate from csh_trailingSlot
+ * per COLLAPSIBLE-GROUP 1.3 and PhoneUiSizingResources.
  */
 class CollapsibleSectionHeader @JvmOverloads constructor(
     context: Context,
@@ -34,6 +42,7 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
     private val headerRow: LinearLayout
     private val chevronView: ImageView
     private val iconView: ImageView
+    private val prefixView: TextView
     private val titleView: TextView
     private val summaryView: TextView
     private val trailingSlot: FrameLayout
@@ -41,6 +50,8 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
     private var expanded = false
     private var titleText: CharSequence = ""
     private var summaryText: CharSequence? = null
+    private var expandContentDescriptionText: CharSequence? = null
+    private var collapseContentDescriptionText: CharSequence? = null
     private var expandedChangeListener: ((Boolean) -> Unit)? = null
 
     init {
@@ -50,9 +61,11 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
         headerRow = findViewById(R.id.csh_toggleRow)
         chevronView = findViewById(R.id.csh_chevron)
         iconView = findViewById(R.id.csh_icon)
+        prefixView = findViewById(R.id.csh_prefix)
         titleView = findViewById(R.id.csh_title)
         summaryView = findViewById(R.id.csh_summary)
         trailingSlot = findViewById(R.id.csh_trailingSlot)
+        forwardNextFocusIds()
 
         headerRow.setOnClickListener {
             setExpanded(!expanded, notify = true)
@@ -60,7 +73,7 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
         ViewCompat.setAccessibilityHeading(headerRow, true)
 
         attrs?.let { applyAttributes(it, defStyleAttr) }
-        updateChevron()
+        updateChevron(animate = false)
         updateStateDescription()
     }
 
@@ -114,21 +127,46 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
     fun setExpanded(expanded: Boolean, notify: Boolean = true) {
         if (this.expanded == expanded) return
         this.expanded = expanded
-        updateChevron()
+        updateChevron(animate = notify)
         updateStateDescription()
         if (notify) {
+            Timber.d("DEVINF-0084: header toggled expanded=%s animatorsEnabled=%s", expanded, ValueAnimator.areAnimatorsEnabled())
             expandedChangeListener?.invoke(expanded)
         }
     }
 
     fun isExpanded(): Boolean = expanded
 
-    fun setOnExpandedChangeListener(listener: (Boolean) -> Unit) {
+    fun setOnExpandedChangeListener(listener: ((Boolean) -> Unit)?) {
         this.expandedChangeListener = listener
     }
 
-    fun setTrailingControl(view: View) {
+    fun setExpandCollapseContentDescriptions(
+        expandDescription: CharSequence?,
+        collapseDescription: CharSequence?,
+    ) {
+        expandContentDescriptionText = expandDescription
+        collapseContentDescriptionText = collapseDescription
+        updateStateDescription()
+    }
+
+    fun setExpandCollapseContentDescriptions(
+        @StringRes expandResId: Int,
+        @StringRes collapseResId: Int,
+    ) {
+        setExpandCollapseContentDescriptions(
+            context.getText(expandResId),
+            context.getText(collapseResId),
+        )
+    }
+
+    fun setTrailingControl(view: View?) {
         trailingSlot.removeAllViews()
+        if (view == null) {
+            trailingSlot.visibility = View.GONE
+            return
+        }
+        (view.parent as? ViewGroup)?.removeView(view)
         trailingSlot.addView(view)
         trailingSlot.visibility = View.VISIBLE
     }
@@ -137,26 +175,64 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
         headerRow.updatePadding(left = horizontal, right = horizontal, top = vertical, bottom = vertical)
     }
 
+    fun setHeaderNextFocusUpId(id: Int) {
+        headerRow.nextFocusUpId = id
+    }
+
+    fun setHeaderNextFocusDownId(id: Int) {
+        headerRow.nextFocusDownId = id
+    }
+
+    /**
+     * Sets where D-pad right leaves the header. Explicit focus wiring keeps keyboard/D-pad
+     * navigation predictable between the toggle row and a trailing control.
+     */
+    fun setHeaderNextFocusRightId(id: Int) {
+        headerRow.nextFocusRightId = id
+    }
+
+    private fun forwardNextFocusIds() {
+        if (nextFocusUpId != NO_ID) headerRow.nextFocusUpId = nextFocusUpId
+        if (nextFocusDownId != NO_ID) headerRow.nextFocusDownId = nextFocusDownId
+        if (nextFocusLeftId != NO_ID) headerRow.nextFocusLeftId = nextFocusLeftId
+        if (nextFocusRightId != NO_ID) headerRow.nextFocusRightId = nextFocusRightId
+        if (nextFocusForwardId != NO_ID) headerRow.nextFocusForwardId = nextFocusForwardId
+    }
+
     fun setLeadingSpacing(spacing: Int) {
         chevronView.updateLayoutParams<MarginLayoutParams> {
+            marginEnd = spacing
+        }
+        iconView.updateLayoutParams<MarginLayoutParams> {
             marginEnd = spacing
         }
     }
 
     fun setTitleTextSizePx(sizePx: Float) {
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx)
+        prefixView.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx)
     }
 
     fun setTitleBreakStrategy(strategy: Int) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            titleView.breakStrategy = strategy
-        }
+        titleView.breakStrategy = strategy
     }
 
-    private fun updateChevron() {
+    fun setTitleUnbounded() {
+        titleView.maxLines = Int.MAX_VALUE
+        titleView.ellipsize = null
+    }
+
+    private fun updateChevron(animate: Boolean) {
         val targetRotation = if (expanded) 0f else if (layoutDirection == View.LAYOUT_DIRECTION_RTL) 90f else -90f
-        chevronView.animate().cancel()
-        chevronView.rotation = targetRotation
+        if (animate && ValueAnimator.areAnimatorsEnabled()) {
+            chevronView.animate()
+                .rotation(targetRotation)
+                .setDuration(ROTATION_ANIMATION_DURATION_MS)
+                .start()
+        } else {
+            chevronView.animate().cancel()
+            chevronView.rotation = targetRotation
+        }
     }
 
     override fun onRtlPropertiesChanged(layoutDirection: Int) {
@@ -168,14 +244,27 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
     }
 
     private fun updateStateDescription() {
+        val baseDescription = if (expanded) {
+            collapseContentDescriptionText ?: titleText
+        } else {
+            expandContentDescriptionText ?: titleText
+        }
         val state = context.getString(if (expanded) R.string.sysinfo_group_expanded else R.string.sysinfo_group_collapsed)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            headerRow.contentDescription = listOfNotNull(baseDescription, summaryText)
+                .filter { it.isNotBlank() }
+                .joinToString(", ")
+                .ifEmpty { null }
             ViewCompat.setStateDescription(headerRow, state)
         } else {
             // TalkBack on older Android versions does not consistently announce stateDescription.
-            headerRow.contentDescription = listOfNotNull(titleText, summaryText, state)
+            headerRow.contentDescription = listOfNotNull(baseDescription, summaryText, state)
                 .filter { it.isNotBlank() }
                 .joinToString(", ")
         }
+    }
+
+    companion object {
+        private const val ROTATION_ANIMATION_DURATION_MS = 150L
     }
 }

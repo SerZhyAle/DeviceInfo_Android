@@ -261,9 +261,10 @@ try {
         $dumpsys = Invoke-Adb $serial @('shell', 'dumpsys', 'package', $package)
         $installed = [regex]::Match($dumpsys, 'versionName=(\S+)').Groups[1].Value
         if ($installed -eq '') { throw "Package $package is not installed on '$serial'" }
-        if ($installed -eq $sentinel -and $ProductVersion -eq '') { throw "The installed build carries the sentinel version $sentinel, which is never recorded: pass -ProductVersion with the version name of the pin" }
-        if ($ProductVersion -ne '' -and $installed -ne $sentinel -and $installed -ne $ProductVersion) { throw "The installed build is $installed, not $ProductVersion" }
-        $version = if ($ProductVersion -ne '') { $ProductVersion } else { $installed }
+        $installedBase = $installed -replace '-DEBUG$', ''
+        if ($installedBase -eq $sentinel -and $ProductVersion -eq '') { throw "The installed build carries the sentinel version $installed, which is never recorded: pass -ProductVersion with the version name of the pin" }
+        if ($ProductVersion -ne '' -and $installedBase -ne $sentinel -and $installedBase -ne $ProductVersion) { throw "The installed build is $installed, not $ProductVersion" }
+        $version = if ($ProductVersion -ne '') { $ProductVersion } else { $installedBase }
 
         $size = [regex]::Matches((Invoke-Adb $serial @('shell', 'wm', 'size')), '(\d+)x(\d+)') | Select-Object -Last 1
         $screenW = [int]$size.Groups[1].Value; $screenH = [int]$size.Groups[2].Value

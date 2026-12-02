@@ -84,7 +84,7 @@ class WearInterfaceScaleStore @Inject constructor(@ApplicationContext context: C
 
     fun select(requested: Int) {
         val chosen = WearInterfaceScale.normalize(requested)
-        Timber.d("S0023: wear interface scale selected=%d", chosen)
+        Timber.d("DEVINF-0023: wear interface scale selected=%d", chosen)
         percent = chosen
         preferences.edit().putInt(KEY_PERCENT, chosen).apply()
     }

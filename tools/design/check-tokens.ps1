@@ -20,7 +20,8 @@
                 the same path data, one meaning has one glyph, and every title string the watch draws as a header
                 has a glyph (the headers are one sibling set, ICON-RENDER 0.25 section 25 rule 1, S0035); and
                 against the ICON-SET vocabulary of the shared contracts catalog, every mapped meaning exists with
-                that drawable as its Android (or watch) reference, and every provisional meaning is named by the
+                that drawable as its Android (or watch) reference, or its single-path SVG glyph has the same path
+                data as the drawable; every provisional meaning is named by the
                 proposal file and is not yet in the vocabulary (a folded one is reported, so the table moves to the
                 real id).
 
@@ -97,6 +98,27 @@ function Get-ContrastRatio {
 function Get-PathData {
     param([string] $Text)
     return @([regex]::Matches($Text, 'android:pathData="([^"]*)"') | ForEach-Object { $_.Groups[1].Value })
+}
+
+function Test-VocabularyGlyph {
+    param($Record, [string] $Id, [string] $Drawable, [string] $Module, [string] $Context)
+    # ICON-SET records carry either a reference drawable or a glyph. Compare only the supported
+    # single-path form; an absent glyph or a different SVG structure must never pass silently.
+    $svg = [string]$Record.glyph.svg
+    $match = [regex]::Match($svg, '^\s*<path\s+d="([^"]+)"\s+fill="currentColor"\s*/>\s*$')
+    if (-not $match.Success) {
+        Add-Mismatch 'vocabulary' "$Context : '$Id' has no supported single-path SVG glyph or drawable reference"
+        return
+    }
+    $file = Join-Path $repoRoot "$Module/src/main/res/drawable/$Drawable.xml"
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
+        Add-Mismatch 'vocabulary' "$Context : drawable '$Drawable.xml' is missing"
+        return
+    }
+    $paths = @(Get-PathData (Get-Content -LiteralPath $file -Raw -Encoding UTF8))
+    if ($paths.Count -ne 1 -or $paths[0] -cne $match.Groups[1].Value) {
+        Add-Mismatch 'vocabulary' "$Context : '$Id' glyph path data differs from drawable '$Drawable.xml'"
+    } else { Add-Ok }
 }
 
 $tokensPath = if ($Tokens) { $Tokens } else { Join-Path $repoRoot 'docs/design/tokens.json' }
@@ -279,7 +301,7 @@ if ($headerTitles.Count -eq 0) { Add-Mismatch 'glyphs' 'no watch header title st
 foreach ($t in $headerTitles) {
     if ($wearIcons.ContainsKey($t)) { Add-Ok } else { Add-Mismatch 'glyphs' "watch header title '$t' is drawn by SectionDisclosure and has no glyph in WearSectionIcons: a sibling set draws a glyph on every member or on none (ICON-RENDER 0.25 section 25 rule 1)" }
 }
-$expectedWearFiles = @($expectedWear.Values) + 'ic_launcher_foreground'
+$expectedWearFiles = @($expectedWear.Values) + @('ic_launcher_foreground', 'ic_launcher_monochrome')
 foreach ($f in Get-ChildItem -LiteralPath (Join-Path $repoRoot 'wear/src/main/res/drawable') -Filter '*.xml') {
     if ($f.BaseName -notin $expectedWearFiles) { Add-Mismatch 'glyphs' "watch drawable '$($f.Name)' is not declared by the source" }
 }
@@ -308,7 +330,11 @@ if ($SkipCatalog) {
         if ($g.meaning) {
             $r = $records[$g.meaning]
             if (-not $r) { Add-Mismatch 'vocabulary' "group $($g.group): meaning '$($g.meaning)' is not in the vocabulary"; continue }
-            if ($r.ref.android -ne $g.drawable) { Add-Mismatch 'vocabulary' "group $($g.group): '$($g.meaning)' has Android reference '$($r.ref.android)', the product draws '$($g.drawable)'" } else { Add-Ok }
+            if ($r.ref.android) {
+                if ($r.ref.android -ne $g.drawable) { Add-Mismatch 'vocabulary' "group $($g.group): '$($g.meaning)' has Android reference '$($r.ref.android)', the product draws '$($g.drawable)'" } else { Add-Ok }
+            } else {
+                Test-VocabularyGlyph $r $g.meaning $g.drawable 'phone' "group $($g.group)"
+            }
         } elseif ($g.provisional) {
             if ($records.ContainsKey($g.provisional)) { Add-Mismatch 'vocabulary' "group $($g.group): '$($g.provisional)' is now in the vocabulary - switch the source row from 'provisional' to 'meaning' and check its reference" }
             elseif (-not $proposalText) { Add-Mismatch 'vocabulary' "group $($g.group): the proposal file '$($src.glyphs.provisionalProposal)' is not in the catalog" }
@@ -326,6 +352,7 @@ if ($SkipCatalog) {
         } elseif ($x.meaning) {
             $r = $records[$x.meaning]
             if (-not $r) { Add-Mismatch 'vocabulary' "watch section $($x.section): meaning '$($x.meaning)' is not in the vocabulary" }
+            elseif (-not $r.ref.android -and -not $r.ref.wear) { Test-VocabularyGlyph $r $x.meaning $x.drawable 'wear' "watch section $($x.section)" }
             elseif ($r.ref.android -ne $x.drawable -and $r.ref.wear -ne $x.drawable) { Add-Mismatch 'vocabulary' "watch section $($x.section): '$($x.meaning)' has Android reference '$($r.ref.android)', the product draws '$($x.drawable)'" }
             elseif ($r.ref.wear -and $r.ref.wear -ne $x.drawable) { Add-Mismatch 'vocabulary' "watch section $($x.section): '$($x.meaning)' has watch reference '$($r.ref.wear)', the product draws '$($x.drawable)'" }
             else { Add-Ok }

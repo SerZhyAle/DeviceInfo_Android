@@ -76,6 +76,9 @@
     <string name="system_info_environment_magnetic">Магнітне поле</string>
     <string name="system_info_environment_silent">Датчик не відповів</string>
     <string name="system_info_environment_unreliable">Показання недостовірне</string>
+    <string name="system_info_environment_value_lux">%1$.0f лк</string>
+    <string name="system_info_environment_value_pressure">%1$.1f гПа</string>
+    <string name="system_info_environment_value_magnetic">%1$.1f мкТл</string>
     <string name="system_info_copied">Скопійовано</string>
     <string name="system_info_send_to_phone">Надіслати на телефон</string>
     <string name="system_info_send_sending">Надсилання..</string>
@@ -87,6 +90,24 @@
     <string name="sysinfo_group_expanded">Розгорнуто</string>
     <string name="sysinfo_group_collapsed">Згорнуто</string>
     <string name="system_info_interface_scale">Розмір інтерфейсу: %1$d %%</string>
+    <string name="system_info_color_theme">Колірна тема: %1$s</string>
+    <string name="system_info_color_theme_default">За замовчуванням (індиго)</string>
+    <string name="system_info_color_theme_light">Світла</string>
+    <string name="system_info_color_theme_dark">Темна</string>
+    <string name="system_info_color_theme_dark_green">Темно-зелена</string>
+    <string name="system_info_color_theme_dark_blue">Темно-синя</string>
+    <string name="system_info_color_theme_dark_red">Темно-червона</string>
+    <string name="system_info_color_theme_light_green">Світло-зелена</string>
+    <string name="system_info_color_theme_light_blue">Світло-синя</string>
+    <string name="system_info_color_theme_light_red">Світло-червона</string>
     <string name="system_info_help_title">Довідка</string>
-    <string name="system_info_help_text">Торкніться заголовка блоку, щоб розгорнути його, і рядка, щоб скопіювати його. «Надіслати на телефон» передає весь звіт. Повна довідка є в застосунку DeviceInfo на телефоні та на serzhyale.github.io/DeviceInfo_Android/help/</string>
+    <string name="system_info_help_text">Торкніться заголовка блоку, щоб розгорнути його, і рядка, щоб скопіювати його. «Надіслати на телефон» передає весь звіт. «Про застосунок DeviceInfo» показує версію, автора та адресу застосунку для телефона. Повна довідка є в застосунку DeviceInfo на телефоні та на serzhyale.github.io/DeviceInfo_Android/help/</string>
+    <string name="system_info_about_title">Про застосунок DeviceInfo</string>
+    <string name="system_info_about_description">Розділи обладнання, стану, датчиків, памʼяті, сховища та Wi-Fi цього годинника Wear OS із надсиланням звіту на телефон.</string>
+    <string name="system_info_about_version">Версія: %1$s (%2$d)</string>
+    <string name="system_info_about_author">Автор: %1$s</string>
+    <string name="system_info_about_phone_app">DeviceInfo для Android (застосунок для телефона): повний звіт про обладнання, батарею, датчики, камери та мережу телефона і приймання звітів із годинника. %1$s</string>
+    <string name="system_info_about_product_page">Сторінка продукту: %1$s</string>
+    <string name="system_info_about_help">Довідка: %1$s</string>
+    <string name="system_info_about_privacy">Політика конфіденційності: %1$s</string>
 </resources>

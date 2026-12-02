@@ -3,7 +3,9 @@ package com.sza.deviceinfo.wear.ui.common
 import android.app.Application
 import android.content.Context
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,6 +31,17 @@ class WearViewportStoreTest {
         val restored = WearViewportStore(context)
         assertEquals(WearViewportAnchor("section:sysinfo_group_hardware", 12), restored.load("apps/systeminfo"))
         assertNull(restored.load("apps/other"))
+    }
+
+    @Test
+    fun `hasSaved reports whether an anchor is stored per screen key`() {
+        val store = WearViewportStore(context)
+        assertFalse(store.hasSaved("apps/systeminfo"))
+
+        store.save("apps/systeminfo", WearViewportAnchor("section:sysinfo_group_hardware", 12))
+
+        assertTrue(WearViewportStore(context).hasSaved("apps/systeminfo"))
+        assertFalse(WearViewportStore(context).hasSaved("apps/other"))
     }
 
     @Test

@@ -1,8 +1,8 @@
 {
-  "$comment": "Configuration of tools/docs/check-docs.ps1 (DOC-INTERNAL-QUALITY, S0034). corpus: what reverse coverage walks - whole folders, plus files matched by pattern; only files git tracks or could track (not git-ignored) are in it. registry: the one document registry. ignore: files of the corpus consciously left out of every record, each {path, reason}; empty means every file is declared. baseline: the set baseline of accepted findings, which may only fall. Outside the corpus by declaration: site/ and phone/src/main/assets/help/ (published pages and help renders, held by render-landing.ps1 -Check and render-help.ps1 -Check), .claude/commands/ (forwarders rendered by the harness scaffold), CHANGELOG.md and LICENSE (the release ledger and the licence), temp/ and build/.",
+  "$comment": "Configuration of tools/docs/check-docs.ps1 (DOC-INTERNAL-QUALITY 0.14 item AA, S0034, DEVINF-0079). corpus: what reverse coverage walks - public tracked folders and files only (local-only agent/portfolio files under REPO-LAYOUT 0.12 rule 8 - CLAUDE.md, AGENTS.md, .claude/rules/, .claude/commands/, docs/contracts/, docs/DOCUMENT_REGISTRY.jsonl, docs/releases/ - are gitignored and outside the published corpus). registry: the local document registry of the published corpus (exits 2 when absent on a fresh clone). ignore: files of the corpus consciously left out of every record, each {path, reason}; empty means every file is declared. baseline: the set baseline of accepted findings, which may only fall. Outside the corpus by declaration: site/ and phone/src/main/assets/help/ (published pages and help renders, held by render-landing.ps1 -Check and render-help.ps1 -Check), CHANGELOG.md and LICENSE (the release ledger and the licence), temp/ and build/.",
   "corpus": {
-    "folders": ["docs", "PLAN"],
-    "files": ["AGENTS.md", "CLAUDE.md", "README.md", "tools/**/*.md"]
+    "folders": ["docs"],
+    "files": ["README.md", "assets/identity/README.md", "assets/identity/identity-manifest.json", "tools/**/*.md"]
   },
   "registry": "docs/DOCUMENT_REGISTRY.jsonl",
   "ignore": [],

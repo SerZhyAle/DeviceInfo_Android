@@ -21,8 +21,9 @@ A cell is exactly one of:
   `since <version or date>` stamp; no release exists yet (the version properties carry the
   non-releasable sentinels, S0008), so the cells carry no stamp; the first release tags it.
 - `planned <repo-key>:<ticket>` - an open ticket owns bringing it. This private matrix carries only
-  this repository's tickets (`deviceinfo-mob:<Sxxxx>`); a capture into another product's queue belongs
-  in the family register, not here.
+  this repository's tickets (`deviceinfo-mob:<DEVINF-NNNN>`, or the pre-migration `deviceinfo-mob:<SNNNN>`
+  name of the same ticket, resolved through the store's `formerIds`); a capture into another product's
+  queue belongs in the family register, not here.
 - `not offered: <reason class>` - a deliberate absence. The reason classes:
   - `os-only` - the platform does not provide it on that form factor: a hardware or OS capability the
     device class lacks (a camera on a watch).
@@ -80,20 +81,24 @@ charter.
 | PM-026 | Doze exemption and background limiting | Health | none | not offered: owner-declined (2026-11-13) | offered |
 | PM-027 | Locale, time and timezone | Time | none | offered | not offered: subset |
 | PM-028 | Benchmarks (memory and storage throughput, CPU single and multi thread) | Benchmarks | none | offered | not offered: subset |
-| PM-029 | The seven extended diagnostics sections (OS security, permissions, installer signature, runtimes, mounts, network diagnostics, process resources) | Extended diagnostics | none | not offered: owner-declined (2026-11-13) | not offered: subset |
+| PM-029 | The seven extended diagnostics sections (OS security, permissions, installer signature, runtimes, mounts, network diagnostics, process resources) | Extended diagnostics | SYSTEM-INFO-REPORT | not offered: owner-declined (2026-11-13) | not offered: subset |
 | PM-030 | Watch-to-phone system info report with acknowledgement | Data layer | DATA-LAYER-PAIR | offered | offered |
 | PM-031 | Phone link (paired node name and id, this watch) | Phone link | none | not offered: subset | offered |
 | PM-032 | Report notification on the phone | Notifications | none | offered | not offered: subset |
 | PM-033 | Run-time notification permission request | Notifications | none | offered | not offered: subset |
-| PM-034 | Sensitive-value masking (masked view until revealed) | Report | none | offered | not offered: subset |
-| PM-035 | Copy to clipboard (phone: the whole report; watch: one row) | Report | none | offered | offered |
-| PM-036 | Save report to file | Report | none | offered | not offered: subset |
-| PM-037 | Share report | Report | none | offered | not offered: form-factor |
+| PM-034 | Sensitive-value masking (masked view until revealed) | Report | SYSTEM-INFO-REPORT | offered | not offered: subset |
+| PM-035 | Copy to clipboard (phone: the whole report; watch: one row) | Report | SYSTEM-INFO-REPORT | offered | offered |
+| PM-036 | Save report to file | Report | SYSTEM-INFO-REPORT | offered | not offered: subset |
+| PM-037 | Share report | Report | SYSTEM-INFO-REPORT | offered | not offered: form-factor |
 | PM-038 | Collapsible sections with persisted expansion | UI | UNIFIED-UI | offered | offered |
-| PM-039 | In-app help (phone: the Help action and F1 open a help page; watch: a Help row at the end of the list shows a short text, and the phone page names the watch screen) | Help | CONTEXT-HELP | offered | offered |
-| PM-040 | Product identity: color tokens, section header treatment (S0022; `docs/design/IDENTITY.md`) | UI | ICON-RENDER | offered | offered |
+| PM-039 | In-app help (phone: the Help action and F1 open a help page; watch: a Help row at the end of the list shows a short text, and the phone page names the watch screen. Both help pages show the product mark and control glyphs) | Help | CONTEXT-HELP | offered | offered |
+| PM-040 | Product identity: color tokens, section header treatment, launcher icon (both), splash and small notification icon (phone) | UI | PRODUCT-IDENTITY | offered | offered |
 | PM-041 | Group glyphs before section titles (S0022; the watch carries the glyphs of the groups it shares with the phone and, S0035, its own glyph on Device, Health, Environment and the Help row, so every header has one) | UI | ICON-SET | offered | offered |
 | PM-042 | Interface size: one app-wide scale of 100, 115, 130 and 150 percent, independent of the system text size (S0023; phone: a choice in the overflow menu that re-creates the screen; watch: a button at the end of the list that steps to the next size) | UI | UI-SIZING | offered | offered |
+| PM-043 | Launch splash screen with app mark, wordmark and localized slogan across all 13 phone locales (DEVINF-0061, DEVINF-0089) | UI | none | offered | not offered: form-factor |
+| PM-044 | About surface: product description, running version from build metadata, author block (Serhii Zhyhunenko and https://sza.od.ua), product/help/privacy links and reciprocal phone/watch companion mention and link (DEVINF-0077; phone: an About DeviceInfo dialog from the overflow menu; watch: an About DeviceInfo button and inline panel at the end of the list) | UI | ABOUT-PAGE | offered | offered |
+| PM-045 | Color theme selector: phone `ColorThemePicker` (Auto indigo default, Light, Dark, and six tinted light/dark themes, `DEVINF-0069`) and watch `ColorSchemeEntry` (`DEVINF-0058` indigo default plus eight `FMS_A` light and dark palettes, `DEVINF-0082`) | UI | PRODUCT-IDENTITY | offered | offered |
+| PM-046 | Watch screen chrome and rotary navigation: curved top clock with scroll hiding, live battery charge bar, round-display proportional insets, edge scaling, opening anchor and crown/bezel rotary scroll (`DEVINF-0080`) | UI | UI-SIZING | not offered: form-factor | offered |
 
 Where a row's two sides read the same category with different data, the difference is named in the row
 (PM-014, PM-021, PM-035); the sections behind each cell are named in the notes below. The contract
@@ -154,6 +159,46 @@ four one-sided tickets this product already had, applied to the matrix:
   flowed collapsed headings at their own widths and has no search; the viewport memory and the activated-header
   anchor (E3) are on both sides. PM-038 is unchanged: its function, collapsible sections with persisted expansion, is
   unchanged on both.
+- **S0050** (launcher inherits the block symbol, 2026-11-16) - both. The launcher glyph of the phone and the watch
+  is one drawing, the `ic_info` symbol of FastMediaSorter's Device Information block carried verbatim, and the plate
+  is the block's indigo; one identity, two modules, no side left behind. The row: PM-040.
+- **DEVINF-0058** (the sub-program identity on every surface, 2026-11-19) - both. The accent token of both apps moves
+  to the sub-program's indigo (the watch carries its night member, as for every token), and the launcher drawing of
+  both modules takes the decorated proportion of `ICON-RENDER` section 10 item E; no side keeps the old look. The
+  row: PM-040.
+- **DEVINF-0061** (launch splash slogan under app mark, 2026-11-22) - phone. On Android 12+ the phone splash screen
+  displays the product mark, `"DeviceInfo"` wordmark and localized `splash_slogan` inside `ic_splash_animated`. Wear OS
+  keeps the platform default splash (`@android:style/Theme.DeviceDefault`) without a custom `windowSplashScreenAnimatedIcon`
+  because Play Wear OS requirement WO-V15 requires the platform to draw the launcher icon itself. The row: PM-043.
+- **DEVINF-0059** (shared product artwork, 2026-11-23) - both. PM-039 carries the help title mark and control glyphs.
+  PM-040 carries the shared launcher artwork. The phone receiver posts the report notification, and Wear OS sends the
+  report without a corresponding status-bar notification surface.
+- **DEVINF-0075** (debug build launcher icon and side-by-side install, 2026-11-28) - both. Both phone and watch debug
+  builds carry the generated corner-badged foreground (`#F3821D` disc at `(36.5, 36.5)` dp, radius `4` dp) and badged
+  monochrome layer in `src/debug/res/`, together with symmetric `applicationIdSuffix = ".debug"` and
+  `versionNameSuffix = "-DEBUG"` on `buildTypes.debug` so phone-debug and wear-debug stay paired on the Data Layer while
+  coexisting beside Google Play builds (`com.sza.deviceinfo`). The row: PM-040 stays `offered` on both sides.
+- **DEVINF-0074** (layered launcher and Play Store product mark redesign, 2026-12-01) - both. Both phone and watch
+  adaptive launchers, plus Play Store graphics, site icon/favicon/OG card, help marks and phone splash brand carry the
+  layered hardware/telemetry `app.info` emblem on `#303F9F`, while `ic_notification.xml` (phone) and the dedicated
+  `ic_launcher_monochrome.xml` layers (both modules) keep the pinned flat `app.info` silhouette. The row: PM-040 stays
+  `offered` on both sides.
+- **DEVINF-0069** (FMS_A System information UI reproduction and phone color theme selector, 2026-12-01) - phone. Restores the phone toolbar localized title (`app:title`), moves Copy, Save, Expand/Collapse all and Share into the overflow menu (keeping Help in the bar and `Ctrl+S`/`F1` shortcuts), opens search unfocused (`Ctrl+F` focuses it), switches collapsed group headers to the `CANONR-0181` equal-width responsive grid (2 columns portrait, 4 landscape, stepping down when narrow or enlarged, keeping 48 dp copy targets and 16 dp accent markers/glyphs), and adds the 9-mode `ColorThemePicker` in the overflow menu (Auto indigo default, Light, Dark, and six tinted presets including Dark Green). Wear OS has no top app bar, search field or overflow menu and keeps its round-watch dark black-glass palette (`IDENTITY.md` section 6, `UI-SIZING` section 6), so PM-045 reads `not offered: form-factor` on the watch and PM-036 through PM-042 remain `offered` where applicable.
+- **DEVINF-0077** (About surfaces and companion links, `ABOUT-PAGE` 1.1 rules 1 to 7, 2026-11-28) - both. The phone app
+  opens `AboutDialog` from the overflow menu (`About DeviceInfo`), showing the product description, running version,
+  author block (`Serhii Zhyhunenko` and `https://sza.od.ua`), the Wear OS companion watch app mention and link (Google
+  Play listing for Play installs, localized product page otherwise), and links to the product page, online help, privacy
+  policy, MIT license and source code, plus an in-app Help button. The watch app offers an `About DeviceInfo` button at
+  the end of `SystemInfoScreen` that expands an inline panel with the watch description, running version, author block,
+  the parent phone app mention and store-or-site address as readable text, and the localized product page, help and
+  privacy policy addresses as readable text. The row: PM-044 (`offered` on both sides).
+- **DEVINF-0080** (Wear OS screen scaffold, curved clock with WO-V16 scroll hiding, live battery bar, round insets, edge scaling, opening anchor, and crown/bezel rotary scroll, 2026-12-01) - watch. Restores `WearScreenScaffold` (`TimeText`, `rememberClockAtRest`, `WearBatteryBar`, `wearScreenInsets`, `LocalContentColor`, `HierarchicalFocusCoordinator`), `WearListColumn` (`WearGridScalingParams` `0.55f..0.65f`, `wearListDefaultContentPadding`, `autoCentering = null`, `WEAR_LIST_ANCHOR` skipped when `WearViewportStore.hasSaved` is true), `WearRotaryFocusStack`, and `WearRotaryScroll` (`rotaryActionScroll`, with `ScalingLazyColumn` `rotaryScrollableBehavior = null`), while keeping `MainActivity`'s `LocalWearRotaryFocusStack` and all existing DeviceInfo additions intact. The phone app uses Android Views (`SystemInfoActivity`, `StandardToolbar`, `RecyclerView`) and the Android system status bar, with no Wear `Scaffold`, `TimeText`, `WearBatteryBar` or rotary crown. The row: PM-046 (`not offered: form-factor` on phone, `offered` on watch).
+- **DEVINF-0081** (Wear OS information row S4738 8 dp column gap and word-width auto-stacking, plus open `SectionTitle` vs collapsed `SectionChip` visual hierarchy, 2026-12-01) - watch. Carries `FMS_A` S4738 word-width auto-stacking (`INFORMATION_ROW_COLUMN_GAP = 8.dp`, `BoxWithConstraints`, `pairNeedsFullWidth`, `longestWordWidth`) in `WearInformationRow` and restores the visual separation between clean full-width accent `SectionTitle` headers and compact `surface` `SectionChip`s inside `SectionChipCloud` (`GroupStateMarker`, `title3` bold vs `caption2`), while keeping DeviceInfo's 48 dp touch targets, `stateDescription`, `WearSectionIcons` glyphs, `WearActionButton`, `WearViewportStore`, `InterfaceScaleEntry`, `WearHelpEntry`, and `WearAboutEntry`. The phone app already renders key-value rows via XML `item_system_info_field.xml` and section headers via `CollapsibleSectionHeader` (`DEVINF-0069`). Rows PM-038, PM-040, and PM-041 remain `offered` on both sides.
+- **DEVINF-0082** (Wear OS color theme palettes parity and persisted watch theme selector, 2026-12-01) - watch (`wear/`) plus shared identity, parity, and help surfaces. Ports all 8 `FMS_A` Wear color palettes (`DARK`, `LIGHT`, `DARK_GREEN`, `DARK_BLUE`, `DARK_RED`, `LIGHT_GREEN`, `LIGHT_BLUE`, `LIGHT_RED`) with explicit 13-role `Colors(...)` definitions, `LocalContentColor provides palette.onBackground`, and `WearAppTypography` alongside the `DEVINF-0058` indigo dark default (`WearColorScheme.DEFAULT`), adds `WearColorSchemeStore` persistence and the `ColorSchemeEntry` button beside `InterfaceScaleEntry` on `SystemInfoScreen`, and adapts `WearScreenScaffold` `TimeText` shadow and `WearBatteryBar` contrast on light palettes. The phone already gained its 9-mode `ColorThemePicker` in `DEVINF-0069`. Row `PM-045` moves Watch from `not offered: form-factor` to `offered`.
+- **DEVINF-0083** (phone sensitive-value masking default and confirmed Copy full report parity, 2026-12-01) - phone (`phone/`). Restores `FMS_A` default masking of sensitive extended-diagnostics fields in `SystemInfoReport.sections` and in normal Copy, Save, and Share outputs (`report.maskedText`), restores the overflow `Copy full report` action (`action_system_info_copy_full`, hidden when `report.hasSensitive` is false, so still hidden in the public `store` build and shown in the `restricted` build) backed by public `SystemInfoDialogManager.confirmAndCopyFullReport` with finishing/destroyed `Activity` and `LifecycleOwner` `ON_DESTROY` guards, and removes the unused `SystemInfoDialogManager.show` dialog and its dead `help-map.json` entry. Watch carries no extended diagnostics (`PM-029` `not offered: subset`) and no sensitive-value masking (`PM-034` `not offered: subset`). Row `PM-034` (Phone `offered`) now matches code behavior; `PM-035` to `PM-037` remain `offered` on Phone.
+- **DEVINF-0084** (phone `CollapsibleSectionHeader` spacing/animation/APIs, theme-aware row shade, tablet dimens, `SENSOR_DELAY_GAME`, and port-ledger sync, 2026-12-01) - phone (`phone/`) and port-ledger metadata. Restores `FMS_A` `CollapsibleSectionHeader` icon-gap `setLeadingSpacing` (aligning `SystemInfoWindowManager.minCollapsedTileWidthPx`), 150 ms `ValueAnimator.areAnimatorsEnabled()`-guarded chevron rotation animation, `setTitleUnbounded()` (called from `SystemInfoAdapter`), nullable `setTrailingControl(View?)`, `setExpandCollapseContentDescriptions()`, and D-pad focus forwarding while preserving sibling `csh_toggleRow`/`csh_trailingSlot`, `DEVINF-0069` Q3 accent styling, and `HelpLauncher`; replaces static `system_info_row_shade` hex values with `color/system_info_row_shade.xml` (`alpha=0.06` over `?attr/colorOnSurface`) so row shading follows tinted color themes; adds `values-sw{480,600,720}dp/dimens.xml` (`margin_tiny`, `margin_small`); updates `SensorsDiagnosticsCollector` to `SENSOR_DELAY_GAME` while preserving `TYPE_STEP_COUNTER` (`RP-0001`); and resolves open port-ledger drift, scope, and local-divergence entries. Watch has no `CollapsibleSectionHeader`, XML `system_info_row_shade`, `values-sw*dp` dimens, or `SensorsDiagnosticsCollector`. Rows `PM-021`, `PM-038`, `PM-040`, and `PM-045` remain `offered` on both sides.
+- **DEVINF-0088** (upstream `FMS_A` System Info drift carry and port-ledger sync, 2026-12-02) - both (`phone/` and `wear/`). On phone, carries `S5042`/`S5045` `StandardToolbar` `barIconTint` and 2-line wrapping title (`wrapTitle`, backed by `keepLongestWordOnOneLine`, `keepHintOnOneLine`, `dimenIgnoringFontScale`, and `text_size_small`), single-line shrinking search hint and measured `longestCaptionWordPx` collapsed-grid span calculation in `SystemInfoWindowManager`, and explicit D-pad right/left focus wiring between `CollapsibleSectionHeader` (`csh_toggleRow`) and the section copy button in `SystemInfoAdapter`. On watch, carries `S5035` localized environment measurement formatting (`WearSystemInfoValue.Formatted` across `EnvironmentInfoContributor`, `WearSystemInfoReportRenderer`, `SystemInfoScreen`, `EnvironmentInfoContributorTest`, and all 13 `wear/src/main/res/values*/strings_systeminfo.xml` locales), while pinning non-applicable decisions for `WearInformationRow` (upstream removed closed `S4738` probe; DeviceInfo retains active `DEVINF-0081` probe), `WearListColumn` (upstream `S4986` floating edge-button clearance absent in standalone single-screen DeviceInfo Wear), and the three upstream help HTML files (footer date bump only). Rows `PM-022` (Watch `offered`), `PM-038`, and `PM-042` (both `offered`) remain unchanged.
+- **DEVINF-0089** (13-locale splash brand shaping, slogans, and manifest sync, 2026-12-02) - phone (`phone/`). Updates `splash_slogan` across the 10 new phone locales (`ar`, `b+zh+Hans`, `bn`, `de`, `es`, `fr`, `hi`, `it`, `pt`, `ur`) to DeviceInfo translations, generates `ic_splash_app_brand.xml` across all 13 phone locales (`fontTools` + `georgiai.ttf` for Latin/Cyrillic and WPF DirectWrite shaping for `ar`/`b+zh+Hans`/`bn`/`hi`/`ur`, failing on missing glyphs), and records all 13 `app.splash` rows in `assets/identity/identity-manifest.json`. Wear OS keeps the platform default splash (`not offered: form-factor`, Play requirement WO-V15). Row `PM-043` stays `offered` on Phone.
 
 ## 4. The S0006 battery details, one by one
 

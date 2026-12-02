@@ -10,6 +10,8 @@
       tools/help/source/<help id>.json           one page: its elements, order steps and en/ru/uk text in one file
       tools/help/vendor/help.css                 the contract's reference layer, byte for byte (see PROVENANCE.txt)
       site/assets/sza-kit.css                    the family kit, byte for byte (see site/assets/PROVENANCE.txt)
+      site/assets/favicon.svg                   generated product mark, copied to both help roots
+      assets/identity/glyphs/*.svg                vendored ICON-SET glyphs for element names
       <module>/src/main/res/values*/strings*.xml the UI strings: an element named by `nameRef` takes its name from
                                                  here, so a renamed button is renamed in its help by the same edit (rule 13)
 

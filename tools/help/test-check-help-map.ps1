@@ -25,13 +25,13 @@ $tree = Join-Path $Root 'temp/S0024/selftest'
 if (Test-Path -LiteralPath $tree) { Remove-Item -LiteralPath $tree -Recurse -Force }
 [void](New-Item -ItemType Directory -Path $tree -Force)
 
-foreach ($relative in @('phone/src', 'wear/src', 'site/help', 'tools/help')) {
+foreach ($relative in @('phone/src', 'wear/src', 'site/help', 'tools/help', 'assets/identity/glyphs')) {
     $target = Join-Path $tree $relative
     [void](New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force)
     Copy-Item -LiteralPath (Join-Path $Root $relative) -Destination $target -Recurse
 }
 [void](New-Item -ItemType Directory -Path (Join-Path $tree 'site/assets') -Force)
-foreach ($relative in @('site/assets/sza-kit.css', 'site/index.html', 'site/privacy.html', 'site/privacy-ru.html', 'site/privacy-uk.html', 'site/sitemap.xml', 'site/robots.txt')) {
+foreach ($relative in @('site/assets/sza-kit.css', 'site/assets/favicon.svg', 'site/index.html', 'site/privacy.html', 'site/privacy-ru.html', 'site/privacy-uk.html', 'site/sitemap.xml', 'site/robots.txt')) {
     Copy-Item -LiteralPath (Join-Path $Root $relative) -Destination (Join-Path $tree $relative)
 }
 foreach ($loc in 'ru', 'uk') {

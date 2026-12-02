@@ -30,7 +30,7 @@ object HelpLauncher {
         }
         val language = ConfigurationCompat.getLocales(activity.resources.configuration)[0]?.language.orEmpty()
         val locale = HelpPages.localeFor(language, map.locales)
-        Timber.d("S0024: help opened for %s at %s#%s in %s", surfaceId, target.helpId, target.anchor, locale)
+        Timber.d("DEVINF-0024: help opened for %s at %s#%s in %s", surfaceId, target.helpId, target.anchor, locale)
         activity.startActivity(
             HelpActivity.createIntent(
                 context = activity,

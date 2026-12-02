@@ -58,7 +58,9 @@ $gates = @(
     @{ Name = 'surfaces';           Kind = 'ps';   File = 'tools/docs/check-surfaces.ps1';                     Args = @() }
     @{ Name = 'docs';               Kind = 'ps';   File = 'tools/docs/check-docs.ps1';                         Args = @() }
     @{ Name = 'version-parity';     Kind = 'ps';   File = 'tools/release/check-version-parity.ps1';            Args = @() }
+    @{ Name = 'release-ledger';     Kind = 'ps';   File = 'tools/harness.ps1';                                 Args = @('releases/release-ledger', 'show') }
     @{ Name = 'store-graphics';     Kind = 'ps';   File = 'tools/store/render-store-assets.ps1';               Args = @('-Check') }
+    @{ Name = 'play-captures';      Kind = 'ps';   File = 'tools/store/check-play-screenshots.ps1';            Args = @() }
     @{ Name = 'landing';            Kind = 'ps';   File = 'tools/site/render-landing.ps1';                     Args = @('-Check') }
     @{ Name = 'parity-matrix';      Kind = 'ps';   File = 'tools/parity/check-matrix.ps1';                     Args = @() }
     @{ Name = 'identity-tokens';    Kind = 'ps';   File = 'tools/design/check-tokens.ps1';                     Args = @() }

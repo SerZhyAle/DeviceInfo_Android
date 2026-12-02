@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "product": "DeviceInfo",
+  "family": null,
+  "master": {
+    "svg": "assets/identity/master/mark.svg",
+    "small": "assets/identity/glyphs/app.info.svg",
+    "mono": "assets/identity/glyphs/app.info.svg",
+    "background": "#303F9F",
+    "sha256": "3c192fff355ec65fe731bc82d0ce88bf2b40a6b515157cf54116b7747bfabb4b"
+  },
+  "generator": "pwsh -NoProfile -File tools/identity/build-identity.ps1",
+  "renditions": [
+    {
+      "surface": "app.launcher",
+      "path": "phone/src/main/res/drawable/ic_launcher_foreground.xml",
+      "format": "xml",
+      "sha256": "36eef139d7c40a81de0c14a138b15e72cad7a06f6c4bfb440973723a534c9941"
+    },
+    {
+      "surface": "app.launcher",
+      "path": "phone/src/main/res/drawable/ic_launcher_monochrome.xml",
+      "format": "xml",
+      "sha256": "d4c7b4606b33d7dac6989458ec62495b6a34c61376a04a585225aa1108218e8b"
+    },
+    {
+      "surface": "app.launcher",
+      "path": "phone/src/main/res/values/ic_launcher_background.xml",
+      "format": "xml",
+      "sha256": "03ad431f599d7bd5da6eda25e12a1def5680e90b1c688d82bc0a2333806f5288"
+    },
+    {
+      "surface": "app.launcher",
+      "path": "phone/src/debug/res/drawable/ic_launcher_foreground.xml",
+      "format": "xml",
+      "sha256": "5458e03530d17863074eec05c9f69e716022898a3a7eb4685a229cf9813d998d"
+    },
+    {
+      "surface": "app.launcher",
+      "path": "phone/src/debug/res/drawable/ic_launcher_monochrome.xml",
+      "format": "xml",
+      "sha256": "c278804fcf9590865f86e491b680d3b3695eedccb66d17c5042c0d79a32f1678"
+    },
+    {
+      "surface": "app.wear",
+      "path": "wear/src/main/res/drawable/ic_launcher_foreground.xml",
+      "format": "xml",
+      "sha256": "36eef139d7c40a81de0c14a138b15e72cad7a06f6c4bfb440973723a534c9941"
+    },
+    {
+      "surface": "app.wear",
+      "path": "wear/src/main/res/drawable/ic_launcher_monochrome.xml",
+      "format": "xml",
+      "sha256": "d4c7b4606b33d7dac6989458ec62495b6a34c61376a04a585225aa1108218e8b"
+    },
+    {
+      "surface": "app.wear",
+      "path": "wear/src/main/res/values/ic_launcher_background.xml",
+      "format": "xml",
+      "sha256": "03ad431f599d7bd5da6eda25e12a1def5680e90b1c688d82bc0a2333806f5288"
+    },
+    {
+      "surface": "app.wear",
+      "path": "wear/src/debug/res/drawable/ic_launcher_foreground.xml",
+      "format": "xml",
+      "sha256": "5458e03530d17863074eec05c9f69e716022898a3a7eb4685a229cf9813d998d"
+    },
+    {
+      "surface": "app.wear",
+      "path": "wear/src/debug/res/drawable/ic_launcher_monochrome.xml",
+      "format": "xml",
+      "sha256": "c278804fcf9590865f86e491b680d3b3695eedccb66d17c5042c0d79a32f1678"
+    },
+    {
+      "surface": "app.notification",
+      "path": "phone/src/main/res/drawable/ic_notification.xml",
+      "format": "xml",
+      "sha256": "e9052c325f682bf825b23625e228c7932e422dd114d91977a56218513db31cee"
+    },
+    {
+      "surface": "app.splash",
+      "path": "phone/src/main/res/drawable/ic_splash_app_brand.xml",
+      "format": "xml",
+      "sha256": "ab59b67077e7ce9b920d08d05ccf9e74d42b0807694f22176900d3b5f3629d71"
+    },
+    {
+      "surface": "app.splash",
+      "path": "phone/src/main/res/drawable-ar/ic_splash_app_brand.xml",
+      "format": "xml",
+      "sha256": "2a5deee10e0577caafe1daa3f770631888407926a570e42d0a8054d2a7151d60"
+    },
+    {
+      "surface": "app.splash",
+      "path": "phone/src/main/res/drawable-b+zh+Hans/ic_splash_app_brand.xml",
+      "format": "xml",
+      "sha256": "60c37809eac5ef995c940ab81c69f5f98ce8299a0111059d57317497a8053d51"
+    },
+    {
+      "surface": "app.splash",
+      "path": "phone/src/main/res/drawable-bn/ic_splash_app_brand.xml",
+      "format": "xml",
+      "sha256": "8704f8188cdbd84d64aaa0793b790688a85420a48419ae01a098a2b105e0027f"
+    },
+    {
+      "surface": "app.splash",
+      "path": "phone/src/main/res/drawable-de/ic_splash_app_brand.xml",
+      "format": "xml",
+      "sha256": "1c05d51a902e1b23c06c0fac0200c0d7a4d9e64f9af7f24a07297d977cc04743"
+    },
+    {
+      "surface": "app.splash",
+      "path": "phone/src/main/res/drawable-es/ic_splash_app_brand.xml",
+      "format": "xml",
+      "sha256": "f7351bd3e578e476af34d31e483388ab3be104794ea76f72a50445fc37801de2"
+    },
+    {
+      "surface": "app.splash",
+      "path": "phone/src/main/res/drawable-fr/ic_splash_app_brand.xml",
+      "format": "xml",
+      "sha256": "092389c5956831c8834d302e7f43b2828121643b42a0569cbf2d6e9c1149bc20"
+    },
+    {
+      "surface": "app.splash",
+      "path": "phone/src/main/res/drawable-hi/ic_splash_app_brand.xml",
+      "format": "xml",
+      "sha256": "01ff0fada19755063fd1cdcf07d402f3a9f623f393ed2b87a20199b1b50ee89b"
+    },
+    {
+      "surface": "app.splash",
+      "path": "phone/src/main/res/drawable-it/ic_splash_app_brand.xml",
+      "format": "xml",
+      "sha256": "87e915f8223f5e72944ffaab7db8e71a7122d42759e1e737263f4fbebb1ba4d2"
+    },
+    {
+      "surface": "app.splash",
+      "path": "phone/src/main/res/drawable-pt/ic_splash_app_brand.xml",
+      "format": "xml",
+      "sha256": "074fae54758ec22d289862fafe470f4ee366d5dd4f014b10b542124a263f1549"
+    },
+    {
+      "surface": "app.splash",
+      "path": "phone/src/main/res/drawable-ru/ic_splash_app_brand.xml",
+      "format": "xml",
+      "sha256": "b5ea5d6eca8eaee81759717d4254cc593ecbfc946819b06cd809d4d899b8b9e4"
+    },
+    {
+      "surface": "app.splash",
+      "path": "phone/src/main/res/drawable-uk/ic_splash_app_brand.xml",
+      "format": "xml",
+      "sha256": "59cc5d3b485033275d5a559632e62ad851edefbab55882f3e004e44071ba6664"
+    },
+    {
+      "surface": "app.splash",
+      "path": "phone/src/main/res/drawable-ur/ic_splash_app_brand.xml",
+      "format": "xml",
+      "sha256": "42586875fc7af47839dfa3162919a73a03bed38f832278123e333d82891e27e1"
+    },
+    {
+      "surface": "play.icon",
+      "path": "docs/play/icon-512.png",
+      "format": "png",
+      "width": 512,
+      "height": 512,
+      "sha256": "7e0b2dbde4c4ab1b573cb7900b1386e83a425c7f77ade0622f41177bee912636"
+    },
+    {
+      "surface": "play.feature-graphic",
+      "path": "docs/play/feature-graphic-1024x500.png",
+      "format": "png",
+      "width": 1024,
+      "height": 500,
+      "sha256": "7eeae630d678653f3a82843ca8898b17638ac9fbb44d17bca990905cd3f8365c"
+    },
+    {
+      "surface": "github.social-preview",
+      "path": "docs/github/social-preview-1280x640.png",
+      "format": "png",
+      "width": 1280,
+      "height": 640,
+      "sha256": "08f66592ab52d322427200f11f44bbd550482ad138ffbc9e2456f32936f4d194"
+    },
+    {
+      "surface": "site.identity",
+      "path": "site/assets/icon-512.png",
+      "format": "png",
+      "width": 512,
+      "height": 512,
+      "sha256": "7e0b2dbde4c4ab1b573cb7900b1386e83a425c7f77ade0622f41177bee912636"
+    },
+    {
+      "surface": "hub.card",
+      "path": "site/assets/icon-512.png",
+      "format": "png",
+      "width": 512,
+      "height": 512,
+      "sha256": "7e0b2dbde4c4ab1b573cb7900b1386e83a425c7f77ade0622f41177bee912636"
+    },
+    {
+      "surface": "web.og-image",
+      "path": "site/assets/social-card-1200x630.png",
+      "format": "png",
+      "width": 1200,
+      "height": 630,
+      "sha256": "01f7d3e41ae2c7f8495f29e84f2df3a8d64adda68940c306132fbacf4130a364"
+    },
+    {
+      "surface": "web.favicon-svg",
+      "path": "site/assets/favicon.svg",
+      "format": "svg",
+      "sha256": "b168e88eb1d7eac35c9edd0ac522fd1bf646cf4123be31144633a7e22a5338fc"
+    },
+    {
+      "surface": "web.favicon-svg",
+      "path": "site/help/deviceinfo-mark.svg",
+      "format": "svg",
+      "sha256": "b168e88eb1d7eac35c9edd0ac522fd1bf646cf4123be31144633a7e22a5338fc"
+    },
+    {
+      "surface": "web.favicon-svg",
+      "path": "phone/src/main/assets/help/deviceinfo-mark.svg",
+      "format": "svg",
+      "sha256": "b168e88eb1d7eac35c9edd0ac522fd1bf646cf4123be31144633a7e22a5338fc"
+    },
+    {
+      "surface": "help.head",
+      "path": "site/help/deviceinfo-mark.svg",
+      "format": "svg",
+      "sha256": "b168e88eb1d7eac35c9edd0ac522fd1bf646cf4123be31144633a7e22a5338fc"
+    },
+    {
+      "surface": "help.head",
+      "path": "phone/src/main/assets/help/deviceinfo-mark.svg",
+      "format": "svg",
+      "sha256": "b168e88eb1d7eac35c9edd0ac522fd1bf646cf4123be31144633a7e22a5338fc"
+    }
+  ]
+}

@@ -2,10 +2,10 @@
 <resources>
     <!-- Product identity tokens, day members (S0022). The source is docs/design/tokens.json; the night members are in
          values-night/colors.xml and tools/design/check-tokens.ps1 holds both equal to the source and to the watch theme. -->
-    <color name="identity_accent">#FF1976D2</color>
+    <color name="identity_accent">#FF303F9F</color>
     <color name="identity_on_accent">#FFFFFFFF</color>
-    <color name="identity_accent_container">#FFD3E3FD</color>
-    <color name="identity_on_accent_container">#FF0D2F5C</color>
+    <color name="identity_accent_container">#FFC5CAE9</color>
+    <color name="identity_on_accent_container">#FF1A237E</color>
     <color name="identity_surface">#FFFDFCFF</color>
     <color name="identity_on_surface">#FF1A1C1E</color>
     <color name="identity_surface_variant">#FFE1E6EE</color>
@@ -17,7 +17,11 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <color name="system_info_row_shade">#0A000000</color>
     <color name="focus_button_stroke">@color/identity_accent</color>
     <color name="text_color_secondary">#99000000</color>
+
+    <!-- Launch splash screen (DEVINF-0061) -->
+    <color name="splash_background">@color/identity_surface</color>
+    <color name="splash_content">@color/identity_on_surface</color>
+    <color name="splash_slogan">@color/identity_accent</color>
 </resources>

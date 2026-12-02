@@ -14,15 +14,21 @@ holds the three equal.
 ## 1. Basis
 
 The identity follows the **Android family look** (FastMediaSorter Android), by the owner's decision of 2026-11-13: the
-accent is the blue of FastMediaSorter Android and of the `accent` hue of `ICON-RENDER`'s `palette.json`, the launcher
-plate is its deep blue, and the glyphs come from the shared vocabulary (`docs/contracts/ICONOGRAPHY.md`). The product
+accent - since DEVINF-0058, the owner's order of 2026-11-19 that the product inherit the idea of FastMediaSorter's
+Device Information sub-program on every surface - is that sub-program's indigo (`color_program_accent_indigo`: day
+`#303F9F`, night `#9FA8DA`; it replaces the family blue of 2026-11-13; `ICON-RENDER` section 10 item D leaves `accent`
+to the product), and the
+glyphs come from the shared vocabulary (`docs/contracts/ICONOGRAPHY.md`). The launcher (S0050, the owner's order of
+2026-11-16: the main icon resembles FastMediaSorter's Device Information block) is the block's own inheritance: the
+glyph is the `ic_info` drawing carried verbatim and the plate is the block's indigo (`color_program_accent_indigo`,
+`#303F9F`), which replaces the deep blue of 2026-11-13. The product
 site keeps the web family kit of `PAGE-STYLE` (Pine and Gold); that difference between the apps and the site is
 deliberate and is recorded here, not removed.
 
 ## 2. Color tokens
 
 Every token has a day and a night member in `tokens.json`. The phone carries both; the watch carries the night member
-only (section 6).
+as its default palette (section 6).
 
 | Token | Role | Phone resource | Phone theme attributes | Watch constant | Watch role |
 | --- | --- | --- | --- | --- | --- |
@@ -43,6 +49,18 @@ The phone resources are `phone/src/main/res/values/colors.xml` (day) and `values
 `tokens.json` (3:1 for a marker or glyph on its surface, 4.5:1 for text) in both themes, and the watch's accent and
 text roles on its black background.
 
+On the phone (`DEVINF-0069`), `ColorThemePicker` in the System information overflow menu lets the user keep the
+default indigo palette (`AUTO`, `LIGHT`, `DARK`) or layer one of six FastMediaSorter tinted `ThemeOverlay` palettes
+(`color_themes.xml` and `theme_overlays.xml`: `DARK_GREEN`, `DARK_BLUE`, `DARK_RED`, `LIGHT_GREEN`, `LIGHT_BLUE`,
+`LIGHT_RED`) onto the phone System information and Help screens. On the watch (`DEVINF-0082`), `ColorSchemeEntry` at the
+end of `SystemInfoScreen` (`WearColorSchemeStore`) defaults to the `DEVINF-0058` indigo dark palette on black glass
+(`WearColorScheme.DEFAULT`, verified against `tokens.json` by `check-tokens.ps1`) and lets the user cycle through the
+eight optional `FMS_A` Wear palettes (`LIGHT`, `DARK`, `DARK_GREEN`, `DARK_BLUE`, `DARK_RED`, `LIGHT_GREEN`,
+`LIGHT_BLUE`, `LIGHT_RED` in `WearColorSchemePalettes.kt`, with all 13 `Colors` roles explicit and
+`LocalContentColor provides palette.onBackground` in `DeviceInfoWearTheme.kt`). Those optional palettes leave
+`tokens.json`, the default `identity_*` resources, `DeviceInfoWearColors`, launcher artwork, and Play graphics
+unchanged.
+
 ## 3. Type roles
 
 Typography is shared as roles; each side names its own style. The check holds every name to code that uses it.
@@ -58,11 +76,14 @@ Typography is shared as roles; each side names its own style. The check holds ev
 
 ## 4. Section header treatment
 
-One treatment on both sides: a header band in `surfaceVariant`; the disclosure marker (a solid triangle, pointing down
-open and to the reading-start side collapsed) and the group glyph in `accent`; the title in `onSurface`. The phone's
-band, marker and glyph are `CollapsibleSectionHeader` (`view_collapsible_section_header.xml`); the watch's are
-`SectionDisclosure` in `SystemInfoScreen.kt`. The marker is the one of `COLLAPSIBLE-GROUP`; the touch targets and the
-remembered expansion are `UNIFIED-UI` matters and are not repeated here.
+Phone: a header band in `surfaceVariant`; the disclosure marker (a solid triangle, pointing down open and to the
+reading-start side collapsed) and the group glyph in `accent`; the title in `onSurface` (`CollapsibleSectionHeader`,
+`view_collapsible_section_header.xml`). Watch (`DEVINF-0081`): collapsed section chips (`SectionChip` inside
+`SectionChipCloud`) use the `surfaceVariant` (`surface`) chip fill with `GroupStateMarker`, the group glyph and
+`caption2` title in `accent`, while open headers (`SectionTitle`) sit directly on the watch background as clean
+full-width `title3` bold `accent` headings with `GroupStateMarker` and the group glyph so open sections stand apart
+from collapsed chips. The marker is the one of `COLLAPSIBLE-GROUP`; the touch targets and the remembered expansion are
+`UNIFIED-UI` matters and are not repeated here.
 
 ## 5. Group glyphs
 
@@ -73,28 +94,43 @@ one sibling set, so every one has a glyph (`ICON-RENDER` 0.25 section 25 rule 1,
 (`device.watch`, proposed), Health a pulse trace (`ic_sysinfo_health`, `system.health`, proposed), Environment a leaf
 (`ic_sysinfo_environment`, `system.environment`, proposed) and the Help row the question mark of `app.help`
 (`ic_help_outline`, the phone's drawing). `check-tokens.ps1` fails when a title string the watch draws as a header has
-no glyph. Two phone glyphs (`ic_sysinfo_hardware`, `ic_sysinfo_memory`) are provisional meanings filed by proposal;
-three belong to the restricted build only. Adoption of the contract, the proposal and what is not yet measured:
+no glyph. Two phone glyphs (`ic_sysinfo_hardware`, `ic_sysinfo_memory`) map to the entered `system.hardware` and
+`system.memory` records, which remain `proposed` in the vocabulary; three belong to the restricted build only. Adoption
+of the contract, the proposal and what is not yet measured:
 `docs/contracts/ICONOGRAPHY.md`.
 
-## 6. The watch's one dark palette
+## 6. The watch's default dark palette and optional themes
 
-Compose for Wear has no light palette and the display is black glass, so the watch carries the night member of every
-token and nothing else; the day member is a phone-only value. The watch background role is pure black (`#000000`, in
-`tokens.json` under `watchOverrides`) and is deliberately not a token, because the phone's night surface is a dark grey,
-lighter than the black glass the watch is built for. Upstream FastMediaSorter records the same ruling for its watch app.
+By default, the watch carries the night member of every token on pure black glass (`#000000`, in `tokens.json` under
+`watchOverrides`), which is deliberately not a token because the phone's night surface is a dark grey, lighter than
+the black glass the watch is built for. `DeviceInfoWearColors` keeps that `DEVINF-0058` indigo dark palette as
+`WearColorScheme.DEFAULT`, while `DEVINF-0082` adds eight optional `FMS_A` light and dark palettes (`LIGHT`, `DARK`,
+`DARK_GREEN`, `DARK_BLUE`, `DARK_RED`, `LIGHT_GREEN`, `LIGHT_BLUE`, `LIGHT_RED`) via `WearColorSchemePalettes.kt`
+and `LocalContentColor` propagation in `DeviceInfoWearTheme.kt`.
 
-## 7. The launcher glyph
+## 7. The product mark
 
-An information mark - a ring, a dot and a stem - inside the 66 dp safe zone of the adaptive icon, on the deep-blue
-plate (`launcherPlate` in `tokens.json`, `ic_launcher_background` in both modules), with a monochrome layer for themed
-icons. The Play listing icon and graphic and the landing's social card are render targets of the same geometry
-(`tools/store/render-store-assets.ps1`); they move on a brand change only.
+The [master and renditions](../../assets/identity/README.md) preserve the decorated `app.info` heredity
+(`ICON-RENDER` section 10 items B and E) while elevating full-color launcher, splash, store, site, and help
+surfaces (`DEVINF-0074`) with a layered hardware and telemetry emblem (`0..100` master generated from code per
+`PRODUCT-IDENTITY` rule 33) on the shared `#303F9F` indigo plate. The phone and watch adaptive launchers draw
+the layered master at `0.78x` inside the 108 dp adaptive canvas safe circle. Release builds use dedicated
+`ic_launcher_monochrome.xml` layers carrying the clean 44 dp `app.info` silhouette (`master.small` /
+`master.mono`); debug builds overlay generated foreground (`#F3821D` corner badge disc at `(36.5, 36.5)` dp,
+radius `4` dp) and badged monochrome layers in `src/debug/res/` (`PRODUCT-IDENTITY` rules 5 and 23) so
+side-by-side debug installs (`com.sza.deviceinfo.debug`) stand apart from Google Play builds. The phone
+status bar notification icon (`ic_notification.xml`) keeps the clean 24 dp white `app.info` silhouette so
+Android can tint it.
+
+`tools/identity/build-identity.ps1` generates the master SVG, the Android artwork, the Play graphics, the site
+icons and favicon, the GitHub social preview and the help title picture. The help generator shows the
+vocabulary glyphs beside the control names.
 
 ## 8. Changing the identity
 
 Change a value in `tokens.json`, then in the phone colors (day and night) and in `DeviceInfoWearTheme.kt`, in one edit,
-and run the check (0.2 s). Changing a glyph means changing the drawable in both modules and the row in `tokens.json`.
+and run the check (0.2 s). After a product mark or launcher plate change, run `tools/identity/build-identity.ps1` and its `-Check`.
+Changing an in-app glyph means changing the drawable in both modules and the row in `tokens.json`.
 A new glyph picks an existing meaning of the vocabulary or is proposed first (`docs/contracts/ICONOGRAPHY.md`).
 Both apps change in the same ticket; a one-sided change records why in `docs/PARITY_MATRIX.md` (rows PM-040 and PM-041).
 

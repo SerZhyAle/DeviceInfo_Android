@@ -57,7 +57,10 @@ class SystemInfoReportContractTest {
     @Test
     fun `masked text hides a sensitive value that full text shows`() {
         val report = useCaseWith(FakeContributor(listOf(secretSection))).invoke()
+        val sectionFields = report.sections.last().fields.toMap()
 
+        assertEquals("visible-value", sectionFields["Open field"])
+        assertEquals(REDACTED, sectionFields["Secret field"])
         assertTrue("full text must carry the real value", report.fullText.contains("secret-value"))
         assertFalse("masked text must not carry the real value", report.maskedText.contains("secret-value"))
         assertTrue("masked text must carry the placeholder", report.maskedText.contains(REDACTED))

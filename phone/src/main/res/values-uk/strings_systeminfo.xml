@@ -135,6 +135,18 @@
     <string name="sysinfo_action_notifications">Увімкнути сповіщення</string>
     <string name="sysinfo_action_interface_size">Розмір інтерфейсу</string>
     <string name="sysinfo_interface_size_option">%1$d %%</string>
+    <string name="sysinfo_action_color_theme">Колірна тема</string>
+    <string-array name="sysinfo_color_theme_options">
+        <item>Авто (за пристроєм)</item>
+        <item>Світла</item>
+        <item>Темна</item>
+        <item>Темно-зелена</item>
+        <item>Темно-синя</item>
+        <item>Темно-червона</item>
+        <item>Світло-зелена</item>
+        <item>Світло-синя</item>
+        <item>Світло-червона</item>
+    </string-array>
     <!-- Extended metrics of the base sections, Sensors and Media &amp; Audio -->
     <string name="sysinfo_battery_on_external_power">Живлення від мережі</string>
     <string name="sysinfo_field_accessibility">Спецможливості / TalkBack</string>
@@ -229,4 +241,19 @@
     <!-- Help viewer (S0024) -->
     <string name="help_open_on_site">Відкрити на сайті</string>
     <string name="help_open_site_failed">Немає застосунку, щоб відкрити сайт</string>
+
+    <!-- Launch splash screen (DEVINF-0061) -->
+    <string name="splash_slogan">Усе про цей пристрій..</string>
+
+    <!-- About dialog (ABOUT-PAGE 1.1, DEVINF-0076 / DEVINF-0077) -->
+    <string name="sysinfo_action_about">Про застосунок DeviceInfo</string>
+    <string name="sysinfo_about_description">Показує повні відомості про обладнання, систему, батарею, датчики, камери та мережу телефона Android і приймає звіти від застосунку-компаньйона для годинника Wear OS.</string>
+    <string name="sysinfo_about_version">Версія: %1$s (%2$d)</string>
+    <string name="sysinfo_about_author">Автор: %1$s</string>
+    <string name="sysinfo_about_watch_app">DeviceInfo для Wear OS: існує версія застосунку для годинників Wear OS - розділи обладнання, стану, датчиків, батареї та Wi-Fi годинника з надсиланням звіту на телефон.</string>
+    <string name="sysinfo_about_product_page">Сторінка продукту: %1$s</string>
+    <string name="sysinfo_about_help">Довідка й документація: %1$s</string>
+    <string name="sysinfo_about_privacy">Політика конфіденційності: %1$s</string>
+    <string name="sysinfo_about_license">Ліцензія (MIT): %1$s</string>
+    <string name="sysinfo_about_source">Початковий код: %1$s</string>
 </resources>

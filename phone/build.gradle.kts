@@ -41,7 +41,8 @@ android {
     defaultConfig {
         // FROZEN since the Play Console app was created with it (2026-11-13). MUST stay identical to the watch app's
         // applicationId: the Data Layer drops messages whose package name differs across the two devices.
-        // Declared once in gradle.properties; no applicationIdSuffix on any build type.
+        // Declared once in gradle.properties; release keeps the bare id, while buildTypes.debug appends ".debug"
+        // symmetrically on both phone and wear (DEVINF-0075).
         applicationId = providers.gradleProperty("deviceinfo.applicationId").get()
         minSdk = libs.versions.min.sdk.phone.get().toInt()
         targetSdk = libs.versions.target.sdk.get().toInt()
@@ -61,6 +62,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // DEVINF-0075: phone-debug and wear-debug share com.sza.deviceinfo.debug for Wear Data Layer
+            // routing while installing side by side with the Google Play release build.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-DEBUG"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -71,7 +78,8 @@ android {
 
     // S0009 (owner decision, option 1): the seven extended diagnostics sections exist only in the `restricted`
     // flavor (src/restricted); `store` is the public build and the only one that is ever released. Neither flavor
-    // sets an applicationIdSuffix or a version suffix: the id is one for phone and watch (see defaultConfig).
+    // sets an applicationIdSuffix or a version suffix: the base id stays shared by phone and watch (only
+    // buildTypes.debug adds ".debug" / "-DEBUG" symmetrically across both modules).
     flavorDimensions += "distribution"
     productFlavors {
         create("store") { dimension = "distribution" }

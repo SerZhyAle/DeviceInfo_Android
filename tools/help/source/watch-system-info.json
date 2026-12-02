@@ -2,15 +2,15 @@
   "id": "watch-system-info",
   "surface": "watch-system-info",
   "module": "wear",
-  "revised": "2026-11-14",
+  "revised": "2026-12-01",
   "titleRef": "system_info_title",
   "elements": [
-    { "id": "refresh", "nameRef": "system_info_refresh" },
-    { "id": "send", "nameRef": "system_info_send_to_phone" },
+    { "id": "refresh", "glyph": "action.refresh", "nameRef": "system_info_refresh" },
+    { "id": "send", "glyph": "action.send-to", "nameRef": "system_info_send_to_phone" },
     { "id": "groups" },
     { "id": "row" },
     { "id": "interface-size" },
-    { "id": "help-row", "nameRef": "system_info_help_title" }
+    { "id": "help-row", "glyph": "app.help", "nameRef": "system_info_help_title" }
   ],
   "related": [
     { "page": "system-info", "kind": "window" },
@@ -62,14 +62,17 @@
         "interface-size": {
           "name": "Interface size",
           "one": "Makes the whole screen larger, step by step.",
-          "full": ["The Interface size button sits at the end of the list, above the Help row. Each tap moves to the next size: 100, 115, 130 and 150 percent, and then back to 100. The size scales text, pictures, spacing and touch targets together. It is separate from the text size in the watch settings, which still applies on top of it."],
+          "full": [
+            "The Interface size button sits at the end of the list, followed by Color theme, the Help row and About DeviceInfo. Each tap moves to the next size: 100, 115, 130 and 150 percent, and then back to 100. The size scales text, pictures, spacing and touch targets together. It is separate from the text size in the watch settings, which still applies on top of it.",
+            "Color theme sits right below Interface size and steps through the default indigo dark palette and eight optional light and dark palettes (Light, Dark, Dark Green, Dark Blue, Dark Red, Light Green, Light Blue and Light Red). The chosen theme applies at once and is remembered the next time you open the app."
+          ],
           "why": "On a small display a larger interface is easier to read and easier to tap.",
           "next": "The screen changes at once, and the button shows the current size. The choice is remembered the next time you open the app.",
           "undo": "Keep tapping until the button shows 100 percent."
         },
         "help-row": {
           "one": "Shows a short note and says where the full help is.",
-          "full": ["The Help row is the last row of the list. Tap it to read a short note; tap it again to hide the note. The full help, with a page for every screen of the watch, is in the DeviceInfo app on the phone and on the site."],
+          "full": ["The Help row sits at the end of the list, right above the About DeviceInfo button (which shows the watch app description, the running version, the author and the author's site address, the phone companion app and its address, and the product page, help and privacy policy addresses). Tap Help to read a short note; tap it again to hide the note. The full help, with a page for every screen of the watch, is in the DeviceInfo app on the phone and on the site."],
           "why": "The watch has no keyboard and no top bar, so its help sits at the end of the list instead of in a corner.",
           "next": "The note stays open until you tap the row again.",
           "undo": "Tap the row again to hide the note."
@@ -123,14 +126,17 @@
         "interface-size": {
           "name": "Размер интерфейса",
           "one": "Делает весь экран крупнее, шаг за шагом.",
-          "full": ["Кнопка «Размер интерфейса» стоит в конце списка, над строкой «Справка». Каждое касание переходит к следующему размеру: 100, 115, 130 и 150 процентов, а затем снова к 100. Размер одновременно увеличивает текст, значки, отступы и области касания. Он не зависит от размера текста в настройках часов, который по-прежнему применяется поверх него."],
+          "full": [
+            "Кнопка «Размер интерфейса» стоит в конце списка, рядом с «Цветовая тема», строкой «Справка» и «О приложении DeviceInfo». Каждое касание переходит к следующему размеру: 100, 115, 130 и 150 процентов, а затем снова к 100. Размер одновременно увеличивает текст, значки, отступы и области касания. Он не зависит от размера текста в настройках часов, который по-прежнему применяется поверх него.",
+            "Кнопка «Цветовая тема» переключает стандартную тёмную палитру индиго и восемь дополнительных светлых и тёмных палитр (Светлая, Тёмная, Тёмно-зелёная, Тёмно-синяя, Тёмно-красная, Светло-зелёная, Светло-синяя и Светло-красная). Выбранная тема применяется сразу и запоминается до следующего открытия приложения."
+          ],
           "why": "На маленьком экране крупный интерфейс легче читать и легче нажимать.",
           "next": "Экран меняется сразу, а на кнопке написан текущий размер. Выбор запоминается до следующего открытия приложения.",
           "undo": "Продолжайте касаться, пока на кнопке не появится 100 процентов."
         },
         "help-row": {
           "one": "Показывает короткую подсказку и говорит, где полная справка.",
-          "full": ["Строка «Справка» - последняя в списке. Коснитесь её, чтобы прочитать короткую подсказку, и ещё раз, чтобы скрыть её. Полная справка, со страницей для каждого экрана часов, есть в приложении DeviceInfo на телефоне и на сайте."],
+          "full": ["Строка «Справка» стоит в конце списка, прямо над кнопкой «О приложении DeviceInfo» (которая показывает описание приложения для часов, текущую версию, автора и адрес сайта автора, сведения о приложении для телефона и его адрес, а также адреса страницы продукта, справки и политики конфиденциальности). Коснитесь её, чтобы прочитать короткую подсказку, и ещё раз, чтобы скрыть её. Полная справка, со страницей для каждого экрана часов, есть в приложении DeviceInfo на телефоне и на сайте."],
           "why": "У часов нет клавиатуры и верхней панели, поэтому справка стоит в конце списка, а не в углу.",
           "next": "Подсказка остаётся открытой, пока вы снова не коснётесь строки.",
           "undo": "Коснитесь строки ещё раз, чтобы скрыть подсказку."
@@ -184,14 +190,17 @@
         "interface-size": {
           "name": "Розмір інтерфейсу",
           "one": "Робить увесь екран більшим, крок за кроком.",
-          "full": ["Кнопка «Розмір інтерфейсу» стоїть наприкінці списку, над рядком «Довідка». Кожен дотик переходить до наступного розміру: 100, 115, 130 і 150 відсотків, а потім знову до 100. Розмір одночасно збільшує текст, значки, відступи та області дотику. Він не залежить від розміру тексту в налаштуваннях годинника, який і далі застосовується поверх нього."],
+          "full": [
+            "Кнопка «Розмір інтерфейсу» стоїть наприкінці списку, поруч із «Колірна тема», рядком «Довідка» та «Про застосунок DeviceInfo». Кожен дотик переходить до наступного розміру: 100, 115, 130 і 150 відсотків, а потім знову до 100. Розмір одночасно збільшує текст, значки, відступи та області дотику. Він не залежить від розміру тексту в налаштуваннях годинника, який і далі застосовується поверх нього.",
+            "Кнопка «Колірна тема» перемикає стандартну темну палітру індиго та вісім додаткових світлих і темних палітр (Світла, Темна, Темно-зелена, Темно-синя, Темно-червона, Світло-зелена, Світло-синя та Світло-червона). Обрана тема застосовується одразу і зберігається до наступного відкриття застосунку."
+          ],
           "why": "На маленькому екрані більший інтерфейс легше читати і легше натискати.",
           "next": "Екран змінюється одразу, а на кнопці написано поточний розмір. Вибір зберігається до наступного відкриття застосунку.",
           "undo": "Продовжуйте торкатися, доки на кнопці не буде 100 відсотків."
         },
         "help-row": {
           "one": "Показує коротку підказку і каже, де повна довідка.",
-          "full": ["Рядок «Довідка» - останній у списку. Торкніться його, щоб прочитати коротку підказку, і ще раз, щоб приховати її. Повна довідка, зі сторінкою для кожного екрана годинника, є в застосунку DeviceInfo на телефоні та на сайті."],
+          "full": ["Рядок «Довідка» стоїть наприкінці списку, просто над кнопкою «Про застосунок DeviceInfo» (яка показує опис застосунку для годинника, поточну версію, автора й адресу сайту автора, відомості про застосунок для телефона та його адресу, а також адреси сторінки продукту, довідки й політики конфіденційності). Торкніться його, щоб прочитати коротку підказку, і ще раз, щоб приховати її. Повна довідка, зі сторінкою для кожного екрана годинника, є в застосунку DeviceInfo на телефоні та на сайті."],
           "why": "У годинника немає клавіатури і верхньої панелі, тому довідка стоїть наприкінці списку, а не в куті.",
           "next": "Підказка лишається відкритою, доки ви знову не торкнетеся рядка.",
           "undo": "Торкніться рядка ще раз, щоб приховати підказку."

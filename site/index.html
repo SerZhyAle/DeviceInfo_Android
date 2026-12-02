@@ -7,6 +7,7 @@
   <title>DeviceInfo - Android and Wear OS device information</title>
   <meta name="description" content="See the full specification of your Android phone and Wear OS watch: hardware, battery charge speed, sensors, cameras and network.">
   <meta name="theme-color" content="#0a0f1a">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="canonical" href="https://serzhyale.github.io/DeviceInfo_Android/">
   <link rel="alternate" hreflang="en" href="https://serzhyale.github.io/DeviceInfo_Android/">
   <link rel="alternate" hreflang="ru" href="https://serzhyale.github.io/DeviceInfo_Android/ru/">
@@ -53,7 +54,7 @@
     <button type="button" data-lang="en" aria-pressed="true">EN</button>
     <button type="button" data-lang="ua" aria-pressed="false">UA</button>
   </div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to light theme"><span class="gi gi-theme" aria-hidden="true"></span><span>Theme</span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to light theme" title="Switch to light theme"><span class="gi gi-theme" aria-hidden="true"></span></button>
   <a class="btn btn-primary" href="#get">Get it</a>
 </header>
 <main class="container" id="main">
@@ -89,14 +90,14 @@
     <ol class="quickstart">
         <li>Install DeviceInfo from Google Play on your phone.</li>
         <li>Open it. The report appears at once; tap the title of a group to fold or unfold it.</li>
-        <li>Use Copy, Save or Share in the toolbar for the whole report; one section can be copied on its own.</li>
+        <li>Use Copy, Save or Share in the menu for the whole report; one section can be copied on its own.</li>
     </ol>
     <div class="note"><span class="tag">Watch</span><p>On a Wear OS watch, open the same Google Play listing to install the watch app, then tap Send to phone. It needs the watch paired with the phone and Google Play services on both; on Android 13 and later the phone asks once for permission to show the notification.</p></div>
   </section>
   <section class="section" id="features" aria-labelledby="features-h">
     <h2 id="features-h">What it shows</h2>
     <div class="grid">
-      <article class="card"><h3>On the phone</h3><p>Grouped, collapsible sections of the device report, in the interface size you choose.</p>
+      <article class="card"><h3>On the phone</h3><p>Grouped, collapsible sections of the device report, in the interface size and color theme you choose.</p>
         <ul class="pills">
           <li class="pill">App</li>
           <li class="pill">Battery</li>
@@ -176,12 +177,15 @@
   <nav class="tools-grid" aria-label="More tools by SZA">
     <a href="https://serzhyale.github.io/FastMediaSorter_mob_v2/"><b>Fast Media Sorter &amp; Organizer</b><span>Android media sorter</span></a>
     <a href="https://serzhyale.github.io/FastMediaSorter_Lite/"><b>Fast Media Sorter &amp; Sharing for Windows</b><span>Windows media and file manager</span></a>
+    <a href="https://serzhyale.github.io/FastMediaSorter_WEB/"><b>FastMediaSorter for Web</b><span>Browser media sorter</span></a>
     <a href="https://serzhyale.github.io/CyrFlip/"><b>CyrFlip</b><span>Windows layout fixer</span></a>
     <a href="https://serzhyale.github.io/doc-html-translate/"><b>doc-html-translate</b><span>Windows ebook converter</span></a>
     <a href="https://serzhyale.github.io/FileDO/"><b>FileDO</b><span>Windows storage CLI</span></a>
     <a href="https://serzhyale.github.io/StreamsPlayer/"><b>STREAMS Player</b><span>Windows stream player</span></a>
     <a href="https://serzhyale.github.io/OneClickRunner/"><b>OneClickRunner</b><span>Windows tray launcher</span></a>
     <a href="https://serzhyale.github.io/universal-agent-kit/"><b>Universal Agent Kit</b><span>AI-dev methodology</span></a>
+    <a href="https://serzhyale.github.io/Tourist_Android/"><b>Tourist</b><span>Android and Wear OS hiking kit</span></a>
+    <a href="https://serzhyale.github.io/Filler_Android/"><b>Filler</b><span>Android and Wear OS storage filler</span></a>
     <a href="https://sza.od.ua"><b>SZA (hub)</b><span>Portfolio</span></a>
   </nav>
   <div class="footer-bottom">
@@ -194,7 +198,7 @@
 (function(){
   var h=document.documentElement,urls={ru:'ru/',en:'./',ua:'uk/'},labels={"light":"Switch to dark theme","dark":"Switch to light theme"};
   var tb=document.getElementById('themeBtn');
-  function sync(){tb.setAttribute('aria-label',labels[h.getAttribute('data-theme')==='light'?'light':'dark'])}
+  function sync(){var l=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',l);tb.setAttribute('title',l)}
   sync();
   tb.addEventListener('click',function(){
     var n=h.getAttribute('data-theme')==='light'?'dark':'light';

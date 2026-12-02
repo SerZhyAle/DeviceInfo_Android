@@ -5,7 +5,7 @@
   "pages": {
     "system-info": {
       "module": "phone",
-      "package": "com.sza.deviceinfo",
+      "package": "com.sza.deviceinfo.debug",
       "apk": "phone/build/outputs/apk/store/debug/phone-store-debug.apk",
       "deviceProfile": "Pixel_9",
       "themes": ["dark", "light"],
@@ -28,7 +28,7 @@
     },
     "watch-system-info": {
       "module": "wear",
-      "package": "com.sza.deviceinfo",
+      "package": "com.sza.deviceinfo.debug",
       "apk": "wear/build/outputs/apk/debug/wear-debug.apk",
       "deviceProfile": "Wear_OS_Large_Round",
       "themes": ["dark"],

@@ -7,6 +7,7 @@
   <title>DeviceInfo - информация об устройстве Android и Wear OS</title>
   <meta name="description" content="Полная информация о вашем телефоне Android и часах Wear OS: оборудование, скорость зарядки батареи, датчики, камеры и сеть.">
   <meta name="theme-color" content="#0a0f1a">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <link rel="canonical" href="https://serzhyale.github.io/DeviceInfo_Android/ru/">
   <link rel="alternate" hreflang="en" href="https://serzhyale.github.io/DeviceInfo_Android/">
   <link rel="alternate" hreflang="ru" href="https://serzhyale.github.io/DeviceInfo_Android/ru/">
@@ -49,7 +50,7 @@
     <button type="button" data-lang="en" aria-pressed="false">EN</button>
     <button type="button" data-lang="ua" aria-pressed="false">UA</button>
   </div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="Включить светлую тему"><span class="gi gi-theme" aria-hidden="true"></span><span>Тема</span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Включить светлую тему" title="Включить светлую тему"><span class="gi gi-theme" aria-hidden="true"></span></button>
   <a class="btn btn-primary" href="#get">Получить</a>
 </header>
 <main class="container" id="main">
@@ -85,14 +86,14 @@
     <ol class="quickstart">
         <li>Установите DeviceInfo из Google Play на телефон.</li>
         <li>Откройте его. Отчёт появляется сразу; нажмите на название группы, чтобы свернуть или развернуть её.</li>
-        <li>Кнопки «Копировать», «Сохранить» и «Поделиться» на панели берут с собой весь отчёт; один раздел можно скопировать отдельно.</li>
+        <li>Пункты «Копировать», «Сохранить» и «Поделиться» в меню берут с собой весь отчёт; один раздел можно скопировать отдельно.</li>
     </ol>
     <div class="note"><span class="tag">Часы</span><p>На часах Wear OS откройте ту же карточку в Google Play, чтобы установить приложение для часов, и нажмите «Отправить на телефон». Для этого часы должны быть сопряжены с телефоном, а на обоих должны быть службы Google Play; на Android 13 и новее телефон один раз спросит разрешение на показ уведомления.</p></div>
   </section>
   <section class="section" id="features" aria-labelledby="features-h">
     <h2 id="features-h">Что оно показывает</h2>
     <div class="grid">
-      <article class="card"><h3>На телефоне</h3><p>Сгруппированные сворачиваемые разделы отчёта об устройстве в выбранном вами размере интерфейса.</p>
+      <article class="card"><h3>На телефоне</h3><p>Сгруппированные сворачиваемые разделы отчёта об устройстве в выбранных вами размере интерфейса и цветовой теме.</p>
         <ul class="pills">
           <li class="pill">Приложение</li>
           <li class="pill">Батарея</li>
@@ -172,12 +173,15 @@
   <nav class="tools-grid" aria-label="Другие инструменты SZA">
     <a href="https://serzhyale.github.io/FastMediaSorter_mob_v2/"><b>Fast Media Sorter &amp; Organizer</b><span>Сортировщик медиа для Android</span></a>
     <a href="https://serzhyale.github.io/FastMediaSorter_Lite/"><b>Fast Media Sorter &amp; Sharing for Windows</b><span>Медиа- и файловый менеджер для Windows</span></a>
+    <a href="https://serzhyale.github.io/FastMediaSorter_WEB/"><b>FastMediaSorter for Web</b><span>Браузерный сортировщик медиа</span></a>
     <a href="https://serzhyale.github.io/CyrFlip/"><b>CyrFlip</b><span>Исправление раскладки для Windows</span></a>
     <a href="https://serzhyale.github.io/doc-html-translate/"><b>doc-html-translate</b><span>Конвертер электронных книг для Windows</span></a>
     <a href="https://serzhyale.github.io/FileDO/"><b>FileDO</b><span>Консольная утилита для накопителей Windows</span></a>
     <a href="https://serzhyale.github.io/StreamsPlayer/"><b>STREAMS Player</b><span>Проигрыватель потоков для Windows</span></a>
     <a href="https://serzhyale.github.io/OneClickRunner/"><b>OneClickRunner</b><span>Запуск из трея для Windows</span></a>
     <a href="https://serzhyale.github.io/universal-agent-kit/"><b>Universal Agent Kit</b><span>Методология разработки с ИИ</span></a>
+    <a href="https://serzhyale.github.io/Tourist_Android/"><b>Tourist</b><span>Набор для походов на Android и Wear OS</span></a>
+    <a href="https://serzhyale.github.io/Filler_Android/"><b>Filler</b><span>Утилита для заполнения памяти на Android и Wear OS</span></a>
     <a href="https://sza.od.ua"><b>SZA (hub)</b><span>Портфолио</span></a>
   </nav>
   <div class="footer-bottom">
@@ -190,7 +194,7 @@
 (function(){
   var h=document.documentElement,urls={ru:'./',en:'../',ua:'../uk/'},labels={"light":"Включить тёмную тему","dark":"Включить светлую тему"};
   var tb=document.getElementById('themeBtn');
-  function sync(){tb.setAttribute('aria-label',labels[h.getAttribute('data-theme')==='light'?'light':'dark'])}
+  function sync(){var l=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',l);tb.setAttribute('title',l)}
   sync();
   tb.addEventListener('click',function(){
     var n=h.getAttribute('data-theme')==='light'?'dark':'light';

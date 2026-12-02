@@ -19,7 +19,7 @@ class BatteryDetailsCollector @Inject constructor(
     private val estimator: BatteryRuntimeEstimator
 ) {
     fun read(): BatteryDetails {
-        Timber.d("S0006: battery details read")
+        Timber.d("DEVINF-0006: battery details read")
         val intent = runCatching {
             context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         }.getOrNull()

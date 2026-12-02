@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Responsive System information margins matching FMS_A sw720dp large tablets/TV (DEVINF-0084). -->
+    <dimen name="margin_tiny">8dp</dimen>
+    <dimen name="margin_small">16dp</dimen>
+    <dimen name="text_size_small">18sp</dimen>
+</resources>

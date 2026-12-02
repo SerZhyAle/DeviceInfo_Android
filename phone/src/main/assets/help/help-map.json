@@ -60,20 +60,28 @@
       "reason": "A confirmation whose text is the whole explanation (CONTEXT-HELP rule 4)."
     },
     {
-      "id": "report-text-dialog",
-      "module": "phone",
-      "source": "dialog:phone/src/main/kotlin/com/sza/deviceinfo/ui/systeminfo/helpers/SystemInfoDialogManager.kt",
-      "nameRef": "settings_system_info_title",
-      "form": "none",
-      "reason": "A message box with the report text and OK. No screen opens it today (SystemInfoDialogManager.show has no caller); when one does, this row becomes inherit from system-info."
-    },
-    {
       "id": "interface-size-dialog",
       "module": "phone",
       "source": "dialog:phone/src/main/kotlin/com/sza/deviceinfo/ui/systeminfo/helpers/InterfaceScalePicker.kt",
       "nameRef": "sysinfo_action_interface_size",
       "form": "none",
       "reason": "A short list of the sizes with Cancel, whose title and options are the whole explanation (CONTEXT-HELP rule 4); the Interface size entry of the System information page covers the same choice."
+    },
+    {
+      "id": "color-theme-dialog",
+      "module": "phone",
+      "source": "dialog:phone/src/main/kotlin/com/sza/deviceinfo/ui/systeminfo/helpers/ColorThemePicker.kt",
+      "nameRef": "sysinfo_action_color_theme",
+      "form": "none",
+      "reason": "A short list of the nine color themes with Cancel, whose title and options are the whole explanation (CONTEXT-HELP rule 4); the Color theme entry of the System information page covers the same choice."
+    },
+    {
+      "id": "about-dialog",
+      "module": "phone",
+      "source": "dialog:phone/src/main/kotlin/com/sza/deviceinfo/ui/systeminfo/helpers/AboutDialog.kt",
+      "nameRef": "sysinfo_action_about",
+      "form": "none",
+      "reason": "The About window's description, running version, author block, resource links and watch-app mention are the whole explanation (CONTEXT-HELP rule 4), and its Help button opens the System information help page."
     },
     {
       "id": "watch-system-info",

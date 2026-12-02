@@ -17,6 +17,7 @@
 </script>
 <link rel="stylesheet" href="../sza-kit.css">
 <link rel="stylesheet" href="../help.css">
+<link rel="icon" type="image/svg+xml" href="../deviceinfo-mark.svg">
 </head>
 <body class="help">
 <main class="container">
@@ -26,7 +27,7 @@
   </nav>
   <header class="hero">
     <p class="kicker">Watch screen help</p>
-    <h1>System information</h1>
+    <h1><img class="product-mark" src="../deviceinfo-mark.svg" width="40" height="40" alt="DeviceInfo" style="width:1.25em;height:1.25em;vertical-align:middle;margin-inline-end:.35em">System information</h1>
     <p class="lead">DeviceInfo on the watch has one screen. It shows what your watch is made of and how it is doing, and it can pass the whole report to your phone.</p>
   </header>
 
@@ -53,7 +54,7 @@
   <div class="elements">
 
     <details class="el" id="refresh">
-      <summary><span class="mk">1</span><span><span class="name">Refresh</span><span class="one">Reads the watch again.</span></span></summary>
+      <summary><span class="mk">1</span><span><span class="name"><svg class="control-glyph" data-glyph="action.refresh" viewBox="0 0 24 24" width="1.1em" height="1.1em" style="vertical-align:middle;margin-inline-end:.25em" aria-hidden="true" focusable="false"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" fill="currentColor"/></svg>Refresh</span><span class="one">Reads the watch again.</span></span></summary>
       <div class="full">
         <p>Reads every value afresh and updates the rows. The button is dimmed while a read is under way.</p>
         <dl class="facts">
@@ -65,7 +66,7 @@
     </details>
 
     <details class="el" id="send">
-      <summary><span class="mk">2</span><span><span class="name">Send to phone</span><span class="one">Sends the report to your phone.</span></span></summary>
+      <summary><span class="mk">2</span><span><span class="name"><svg class="control-glyph" data-glyph="action.send-to" viewBox="0 0 24 24" width="1.1em" height="1.1em" style="vertical-align:middle;margin-inline-end:.25em" aria-hidden="true" focusable="false"><path d="M2.01,21L23,12 2.01,3 2,10l15,2 -15,2z" fill="currentColor"/></svg>Send to phone</span><span class="one">Sends the report to your phone.</span></span></summary>
       <div class="full">
         <p>Sends all rows to the DeviceInfo app on the paired phone, which saves the report and shows a notification you can tap to open or share it. A line under the buttons says whether it arrived, or what to do when it did not: bring the phone closer, open the app on it, or turn its notifications on.</p>
         <dl class="facts">
@@ -103,7 +104,8 @@
     <details class="el" id="interface-size">
       <summary><span class="mk">5</span><span><span class="name">Interface size</span><span class="one">Makes the whole screen larger, step by step.</span></span></summary>
       <div class="full">
-        <p>The Interface size button sits at the end of the list, above the Help row. Each tap moves to the next size: 100, 115, 130 and 150 percent, and then back to 100. The size scales text, pictures, spacing and touch targets together. It is separate from the text size in the watch settings, which still applies on top of it.</p>
+        <p>The Interface size button sits at the end of the list, followed by Color theme, the Help row and About DeviceInfo. Each tap moves to the next size: 100, 115, 130 and 150 percent, and then back to 100. The size scales text, pictures, spacing and touch targets together. It is separate from the text size in the watch settings, which still applies on top of it.</p>
+        <p>Color theme sits right below Interface size and steps through the default indigo dark palette and eight optional light and dark palettes (Light, Dark, Dark Green, Dark Blue, Dark Red, Light Green, Light Blue and Light Red). The chosen theme applies at once and is remembered the next time you open the app.</p>
         <dl class="facts">
           <dt>Why</dt><dd>On a small display a larger interface is easier to read and easier to tap.</dd>
           <dt>Next</dt><dd>The screen changes at once, and the button shows the current size. The choice is remembered the next time you open the app.</dd>
@@ -113,9 +115,9 @@
     </details>
 
     <details class="el" id="help-row">
-      <summary><span class="mk">6</span><span><span class="name">Help</span><span class="one">Shows a short note and says where the full help is.</span></span></summary>
+      <summary><span class="mk">6</span><span><span class="name"><svg class="control-glyph" data-glyph="app.help" viewBox="0 0 24 24" width="1.1em" height="1.1em" style="vertical-align:middle;margin-inline-end:.25em" aria-hidden="true" focusable="false"><path d="M11,18h2v-2h-2v2zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zM12,6c-2.21,0 -4,1.79 -4,4h2c0,-1.1 0.9,-2 2,-2s2,0.9 2,2c0,2 -3,1.75 -3,5h2c0,-2.25 3,-2.5 3,-5 0,-2.21 -1.79,-4 -4,-4z" fill="currentColor"/></svg>Help</span><span class="one">Shows a short note and says where the full help is.</span></span></summary>
       <div class="full">
-        <p>The Help row is the last row of the list. Tap it to read a short note; tap it again to hide the note. The full help, with a page for every screen of the watch, is in the DeviceInfo app on the phone and on the site.</p>
+        <p>The Help row sits at the end of the list, right above the About DeviceInfo button (which shows the watch app description, the running version, the author and the author's site address, the phone companion app and its address, and the product page, help and privacy policy addresses). Tap Help to read a short note; tap it again to hide the note. The full help, with a page for every screen of the watch, is in the DeviceInfo app on the phone and on the site.</p>
         <dl class="facts">
           <dt>Why</dt><dd>The watch has no keyboard and no top bar, so its help sits at the end of the list instead of in a corner.</dd>
           <dt>Next</dt><dd>The note stays open until you tap the row again.</dd>
@@ -133,7 +135,7 @@
   </ul>
 
 <footer class="help-foot">
-  <span>Revised 2026-11-14.</span>
+  <span>Revised 2026-12-01.</span>
   <span>Captured against DeviceInfo 2.61.1151.340, 2026-11-15.</span>
   <a href="index.html">Help index</a>
   <a href="https://github.com/SerZhyAle/DeviceInfo_Android/issues" rel="noopener">Ask a question or report a problem</a>

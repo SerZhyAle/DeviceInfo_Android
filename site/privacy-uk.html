@@ -6,6 +6,7 @@
   <title>Політика конфіденційності - DeviceInfo</title>
   <meta name="description" content="Що DeviceInfo для Android і Wear OS читає, зберігає і для чого запитує дозволи. Розробник не отримує жодних ваших даних.">
   <meta name="theme-color" content="#0a0f1a">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="canonical" href="https://serzhyale.github.io/DeviceInfo_Android/privacy-uk.html">
   <link rel="alternate" hreflang="en" href="https://serzhyale.github.io/DeviceInfo_Android/privacy.html">
   <link rel="alternate" hreflang="ru" href="https://serzhyale.github.io/DeviceInfo_Android/privacy-ru.html">
@@ -45,7 +46,7 @@
     <button type="button" data-lang="en" aria-pressed="false">EN</button>
     <button type="button" data-lang="ua" aria-pressed="true">UA</button>
   </div>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="Увімкнути світлу тему"><span class="gi gi-theme" aria-hidden="true"></span><span>Тема</span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Увімкнути світлу тему" title="Увімкнути світлу тему"><span class="gi gi-theme" aria-hidden="true"></span></button>
 </header>
 <main class="container section" id="main">
   <noscript><p class="lang-links"><a href="privacy.html" hreflang="en">English</a> &middot; <a href="privacy-ru.html" hreflang="ru">Русский</a> &middot; <a href="privacy-uk.html" hreflang="uk">Українська</a></p></noscript>
@@ -154,7 +155,7 @@ Dagger і Hilt, Gson, Timber, бібліотеки Kotlin і служби Google
 (function(){
   var h=document.documentElement,urls={ru:'privacy-ru.html',en:'privacy.html',ua:'privacy-uk.html'};
   var tb=document.getElementById('themeBtn'),labels={light:'Увімкнути темну тему',dark:'Увімкнути світлу тему'};
-  function sync(){tb.setAttribute('aria-label',labels[h.getAttribute('data-theme')==='light'?'light':'dark'])}
+  function sync(){var l=labels[h.getAttribute('data-theme')==='light'?'light':'dark'];tb.setAttribute('aria-label',l);tb.setAttribute('title',l)}
   sync();
   tb.addEventListener('click',function(){
     var n=h.getAttribute('data-theme')==='light'?'dark':'light';

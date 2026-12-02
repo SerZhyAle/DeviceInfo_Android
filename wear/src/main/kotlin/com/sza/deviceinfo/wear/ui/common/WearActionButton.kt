@@ -57,7 +57,7 @@ fun WearActionButton(
             .clip(RoundedCornerShape(ACTION_CORNER))
             .background(MaterialTheme.colors.surface)
             .clickable(enabled = enabled, role = Role.Button) {
-                Timber.d("S0023: wear action button tapped, label=%s", label)
+                Timber.d("DEVINF-0023: wear action button tapped, label=%s", label)
                 onClick()
             }
             .sizeIn(minWidth = minimumTarget, minHeight = minimumTarget)

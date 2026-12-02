@@ -57,7 +57,7 @@ object InterfaceScale {
      */
     fun wrap(base: Context): Context {
         val percent = read(base)
-        Timber.d("S0023: InterfaceScale.wrap percent=%d", percent)
+        Timber.d("DEVINF-0023: InterfaceScale.wrap percent=%d", percent)
         if (percent == DEFAULT_PERCENT) return base
         val configuration = Configuration(base.resources.configuration)
         configuration.densityDpi = scaledDensityDpi(configuration.densityDpi, percent)

@@ -8,7 +8,7 @@ import timber.log.Timber
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Timber.d("S0007: MainActivity created")
+        Timber.d("DEVINF-0007: MainActivity created")
         startActivity(SystemInfoActivity.createIntent(this))
         finish()
     }

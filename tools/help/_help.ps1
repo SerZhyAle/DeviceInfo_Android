@@ -103,8 +103,65 @@ function Test-ForbiddenText {
 }
 
 # Refusals of the sources (everything that would make the pages unequal or the contract's anatomy incomplete).
+function Get-HelpGlyphPaths {
+    param([string] $Root)
+
+    . (Join-Path $PSScriptRoot '../identity/_svg-path.ps1')
+    $paths = @{}
+    foreach ($file in Get-ChildItem -LiteralPath (Join-Path $Root 'assets/identity/glyphs') -Filter '*.svg' -File) {
+        $paths[$file.BaseName] = Read-IdentityMark $file.FullName
+    }
+    $paths
+}
+
+function Test-HelpElementGlyphs {
+    param([string] $Root, [hashtable] $Page, [hashtable] $GlyphPaths, [System.Collections.Generic.List[string]] $Problems)
+
+    $menuIcons = @{}
+    if ($Page.id -eq 'system-info') {
+        $android = 'http://schemas.android.com/apk/res/android'
+        $res = Join-Path $Root 'phone/src/main/res'
+        [xml]$menu = [IO.File]::ReadAllText((Join-Path $res 'menu/menu_system_info.xml'))
+        foreach ($item in $menu.menu.item) {
+            $title = $item.GetAttribute('title', $android) -replace '^@string/', ''
+            $icon = $item.GetAttribute('icon', $android) -replace '^@drawable/', ''
+            if ($icon) {
+                [xml]$drawable = [IO.File]::ReadAllText((Join-Path $res "drawable/$icon.xml"))
+                $menuIcons[$title] = $drawable.vector.path.GetAttribute('pathData', $android)
+            } else {
+                $menuIcons[$title] = ''
+            }
+        }
+    }
+
+    foreach ($element in $Page.elements) {
+        $refs = @(@($element['nameRef']) + @($element['nameRefs']) | Where-Object { $_ })
+        $tag = "$($Page.id)/$($element.id)"
+        $glyphs = @()
+        if ($element.ContainsKey('glyph')) {
+            $glyphs = @($element.glyph)
+            if ($glyphs.Count -ne [Math]::Max(1, $refs.Count)) { $Problems.Add("$tag must have one glyph per name") }
+        }
+        foreach ($glyph in $glyphs) {
+            if ($glyph -isnot [string] -or $glyph -cnotmatch '^[a-z]+\.[a-z][a-z0-9-]*$' -or -not $GlyphPaths.ContainsKey($glyph)) {
+                $Problems.Add("$tag has no vendored ICON-SET file for '$glyph'")
+            }
+        }
+        for ($i = 0; $i -lt $refs.Count; $i++) {
+            $ref = [string]$refs[$i]
+            if (-not $menuIcons.ContainsKey($ref)) { continue }
+            $path = $menuIcons[$ref]
+            if (-not $path -and $i -lt $glyphs.Count) {
+                $Problems.Add("$tag gives '$ref' a glyph but its menu item draws none")
+            } elseif ($path -and ($i -ge $glyphs.Count -or -not $glyphs[$i] -or $GlyphPaths[$glyphs[$i]] -cne $path)) {
+                $Problems.Add("$tag does not show the glyph drawn by '$ref'")
+            }
+        }
+    }
+}
+
 function Test-HelpSources {
-    param([string] $Root, [hashtable] $Map, [System.Collections.IDictionary] $Pages, [hashtable] $Common)
+    param([string] $Root, [hashtable] $Map, [System.Collections.IDictionary] $Pages, [hashtable] $Common, [hashtable] $GlyphPaths)
     $problems = [System.Collections.Generic.List[string]]::new()
     $tokenRegex = [regex]'\{([a-z][a-z0-9-]*)\}'
     $sourceDir = Join-Path $Root 'tools/help/source'
@@ -140,6 +197,7 @@ function Test-HelpSources {
         if ($ids.Count -eq 0) { $problems.Add("$tag has no elements") }
         if (@($ids | Select-Object -Unique).Count -ne $ids.Count) { $problems.Add("$tag has a duplicate element id") }
         foreach ($id in $ids) { if ($id -notmatch '^[a-z][a-z0-9-]*$') { $problems.Add("$tag element id '$id' is not kebab-case") } }
+        Test-HelpElementGlyphs -Root $Root -Page $page -GlyphPaths $GlyphPaths -Problems $problems
         foreach ($loc in $script:HelpLocales) {
             if (-not $page.text.ContainsKey($loc)) { $problems.Add("$tag has no text for $loc"); continue }
             $text = $page.text[$loc]
@@ -262,11 +320,17 @@ function Get-HelpHead {
         $script:ThemeScript
         '<link rel="stylesheet" href="../sza-kit.css">'
         '<link rel="stylesheet" href="../help.css">'
+        '<link rel="icon" type="image/svg+xml" href="../deviceinfo-mark.svg">'
         '</head>'
         '<body class="help">'
         '<main class="container">'
     )
     $lines -join "`n"
+}
+
+function Get-HelpProductMarkHtml {
+    param([string] $Alt)
+    "<img class=`"product-mark`" src=`"../deviceinfo-mark.svg`" width=`"40`" height=`"40`" alt=`"$(ConvertTo-HtmlText $Alt)`" style=`"width:1.25em;height:1.25em;vertical-align:middle;margin-inline-end:.35em`">"
 }
 
 function Get-HelpFooter {
@@ -295,13 +359,13 @@ function Get-RelatedItem {
 }
 
 # The name of an element as the page shows it: the UI strings of its module when it has references, else its own text.
-function Get-HelpElementName {
+function Get-HelpElementNames {
     param([string] $Root, [hashtable] $Page, [hashtable] $Element, [hashtable] $Entry, [string] $Locale)
     $refs = @()
     if ($Element.ContainsKey('nameRef')) { $refs += [string]$Element.nameRef }
     if ($Element.ContainsKey('nameRefs')) { $refs += @($Element.nameRefs) }
     if ($refs.Count -gt 0) {
-        return (($refs | ForEach-Object { Resolve-StringRef -Root $Root -Module $Page.module -Locale $Locale -Key $_ }) -join ' / ')
+        return ($refs | ForEach-Object { Resolve-StringRef -Root $Root -Module $Page.module -Locale $Locale -Key $_ })
     }
     [string]$Entry.name
 }
@@ -336,7 +400,7 @@ function Get-HelpFigureHtml {
     $title = Resolve-StringRef -Root $Root -Module $Page.module -Locale $Locale -Key $Page.titleRef
     $watch = $Page.module -eq 'wear'
     $names = @{}
-    foreach ($element in $Page.elements) { $names[[string]$element.id] = Get-HelpElementName -Root $Root -Page $Page -Element $element -Entry $text.elements[[string]$element.id] -Locale $Locale }
+    foreach ($element in $Page.elements) { $names[[string]$element.id] = (Get-HelpElementNames -Root $Root -Page $Page -Element $element -Entry $text.elements[[string]$element.id] -Locale $Locale) -join ' / ' }
     $labels = [System.Collections.Generic.List[string]]::new()
     foreach ($element in $Page.elements) {
         $id = [string]$element.id
@@ -374,7 +438,7 @@ function Get-HelpFigureHtml {
 }
 
 function New-HelpPageHtml {
-    param([string] $Root, [hashtable] $Map, [System.Collections.IDictionary] $Pages, [hashtable] $Common, [hashtable] $Page, [string] $Locale, [hashtable] $Record = $null)
+    param([string] $Root, [hashtable] $Map, [System.Collections.IDictionary] $Pages, [hashtable] $Common, [hashtable] $Page, [string] $Locale, [hashtable] $Record = $null, [hashtable] $GlyphPaths)
     $t = $Common.text[$Locale]
     $text = $Page.text[$Locale]
     $siteBase = Get-SiteBase $Map
@@ -391,7 +455,7 @@ function New-HelpPageHtml {
     $out.Add('  </nav>')
     $out.Add('  <header class="hero">')
     $out.Add("    <p class=`"kicker`">$(ConvertTo-HtmlText $(if ($Page.module -eq "wear") { $t.kickerWatch } else { $t.kicker }))</p>")
-    $out.Add("    <h1>$(ConvertTo-HtmlText $title)</h1>")
+    $out.Add("    <h1>$(Get-HelpProductMarkHtml -Alt 'DeviceInfo')$(ConvertTo-HtmlText $title)</h1>")
     $out.Add("    <p class=`"lead`">$(ConvertTo-HtmlText $text.lead)</p>")
     $out.Add('  </header>')
     $out.Add('')
@@ -409,10 +473,19 @@ function New-HelpPageHtml {
     foreach ($element in $Page.elements) {
         $id = $element.id
         $entry = $text.elements[$id]
-        $name = Get-HelpElementName -Root $Root -Page $Page -Element $element -Entry $entry -Locale $Locale
+        $names = @(Get-HelpElementNames -Root $Root -Page $Page -Element $element -Entry $entry -Locale $Locale)
+        $glyphs = $element['glyph']
+        $label = for ($i = 0; $i -lt $names.Count; $i++) {
+            $name = ConvertTo-HtmlText $names[$i]
+            if ($null -eq $glyphs) { $name; continue }
+            $glyph = @($glyphs)[$i]
+            $d = ConvertTo-HtmlText $GlyphPaths[$glyph]
+            $svg = '<svg class="control-glyph" data-glyph="{0}" viewBox="0 0 24 24" width="1.1em" height="1.1em" style="vertical-align:middle;margin-inline-end:.25em" aria-hidden="true" focusable="false"><path d="{1}" fill="currentColor"/></svg>'
+            ($svg -f $glyph, $d) + $name
+        }
         $out.Add('')
         $out.Add("    <details class=`"el`" id=`"$id`">")
-        $out.Add("      <summary><span class=`"mk`">$($markers[$id])</span><span><span class=`"name`">$(ConvertTo-HtmlText $name)</span><span class=`"one`">$(ConvertTo-HelpInline ([string]$entry.one) $markers)</span></span></summary>")
+        $out.Add("      <summary><span class=`"mk`">$($markers[$id])</span><span><span class=`"name`">$($label -join ' / ')</span><span class=`"one`">$(ConvertTo-HelpInline ([string]$entry.one) $markers)</span></span></summary>")
         $out.Add('      <div class="full">')
         foreach ($paragraph in @($entry.full)) { $out.Add("        <p>$(ConvertTo-HelpInline ([string]$paragraph) $markers)</p>") }
         $out.Add('        <dl class="facts">')
@@ -464,7 +537,7 @@ function New-HelpIndexHtml {
     $out.Add('')
     $out.Add('  <header class="hero">')
     $out.Add("    <p class=`"kicker`">$(ConvertTo-HtmlText $t.indexKicker)</p>")
-    $out.Add("    <h1>$(ConvertTo-HtmlText $t.indexTitle)</h1>")
+    $out.Add("    <h1>$(Get-HelpProductMarkHtml -Alt '')$(ConvertTo-HtmlText $t.indexTitle)</h1>")
     $out.Add("    <p class=`"lead`">$(ConvertTo-HtmlText $t.indexLead)</p>")
     $out.Add('  </header>')
     $out.Add('')
@@ -491,7 +564,8 @@ function Get-HelpExpectedFiles {
     $map = Get-HelpMap -Root $Root
     $pages = Get-HelpPageSources -Root $Root -Map $map
     $common = Read-HelpJson (Join-Path $Root 'tools/help/source/common.json')
-    $problems = Test-HelpSources -Root $Root -Map $map -Pages $pages -Common $common
+    $glyphPaths = Get-HelpGlyphPaths -Root $Root
+    $problems = Test-HelpSources -Root $Root -Map $map -Pages $pages -Common $common -GlyphPaths $glyphPaths
     $records = Read-CaptureRecords -Root $Root
     if ($problems.Count -eq 0 -and $null -ne $records) {
         foreach ($problem in (Test-CaptureRecords -Root $Root -Pages $pages -Records $records)) { $problems.Add($problem) }
@@ -501,6 +575,7 @@ function Get-HelpExpectedFiles {
     $files = [ordered]@{}
     $kit = [System.IO.File]::ReadAllBytes((Join-Path $Root 'site/assets/sza-kit.css'))
     $help = [System.IO.File]::ReadAllBytes((Join-Path $Root 'tools/help/vendor/help.css'))
+    $mark = [IO.File]::ReadAllBytes((Join-Path $Root 'site/assets/favicon.svg'))
     # The app and the site get the same bytes (rule 12), so each page is built once and placed in every output root.
     $built = [ordered]@{}
     foreach ($loc in $script:HelpLocales) {
@@ -508,7 +583,7 @@ function Get-HelpExpectedFiles {
         foreach ($pageId in $pages.Keys) {
             $record = $null
             if ($null -ne $records -and $records.records.ContainsKey($pageId) -and $records.records[$pageId].ContainsKey($loc)) { $record = $records.records[$pageId][$loc] }
-            $built["$loc/$pageId.html"] = $utf8.GetBytes((New-HelpPageHtml -Root $Root -Map $map -Pages $pages -Common $common -Page $pages[$pageId] -Locale $loc -Record $record))
+            $built["$loc/$pageId.html"] = $utf8.GetBytes((New-HelpPageHtml -Root $Root -Map $map -Pages $pages -Common $common -Page $pages[$pageId] -Locale $loc -Record $record -GlyphPaths $glyphPaths))
             if ($null -ne $record) {
                 foreach ($theme in @($record.themes)) {
                     $built["$loc/$pageId-$theme.png"] = [System.IO.File]::ReadAllBytes((Join-Path $Root (Get-CaptureImageRelative -HelpId $pageId -Locale $loc -Theme $theme)))
@@ -519,6 +594,7 @@ function Get-HelpExpectedFiles {
     foreach ($outRoot in $script:HelpOutputRoots) {
         $files["$outRoot/sza-kit.css"] = $kit
         $files["$outRoot/help.css"] = $help
+        $files["$outRoot/deviceinfo-mark.svg"] = $mark
         foreach ($key in $built.Keys) { $files["$outRoot/$key"] = $built[$key] }
     }
     @{ Problems = $problems; Files = $files }

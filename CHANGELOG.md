@@ -8,6 +8,20 @@ semantic version.
 
 ## [Unreleased]
 
+### Added
+- Phone color theme selector in the overflow menu (`Auto (follow device)` with the default indigo identity, `Light`, `Dark`, and six tinted light and dark palettes including `Dark Green`), applied across the System information and Help windows and remembered across launches.
+- About DeviceInfo on the phone and on the watch (`ABOUT-PAGE` 1.1): the phone overflow menu opens an About window and the watch list ends with an About button showing what the app does, the running version and build number, the author (`Serhii Zhyhunenko`, `https://sza.od.ua`), the companion Wear OS or Android phone app with its Google Play or product page link, and the product page, help and privacy policy links in English, Russian and Ukrainian.
+- The phone launch splash screen (Android 12+) shows the DeviceInfo mark, wordmark and localized slogan.
+- The product page links to Tourist, the Android and Wear OS hiking kit, in its family of tools.
+- Help pages show the DeviceInfo mark beside the title and match control names to their icons.
+- The site shows the DeviceInfo mark in the browser tab, and the phone uses it for watch report notifications.
+
+### Changed
+- The phone System information screen reproduces FastMediaSorter's layout: localized toolbar title with Copy, Save, Expand/Collapse all and Share moved into the overflow menu (keeping Help in the top bar and `Ctrl+S`/`F1` shortcuts), unfocused initial search (`Ctrl+F` focuses it), and an equal-width collapsed group grid (two columns in portrait, four in landscape, stepping down on narrow widths or enlarged text/interface scale) with 48 dp copy targets and unbounded wrapped captions (`CANONR-0181`).
+- The phone app and the watch app wear the indigo of the Device Information program of FastMediaSorter: the accent of
+  section markers, glyphs and focus, the launcher icon on the phone and the watch, the Google Play icon and graphic, and
+  the product page share one information mark on one indigo.
+
 ## [2.61.1151.340] - 2026-11-15
 
 First release on Google Play: phone versionCode 261115134, watch versionCode 261115138, one listing

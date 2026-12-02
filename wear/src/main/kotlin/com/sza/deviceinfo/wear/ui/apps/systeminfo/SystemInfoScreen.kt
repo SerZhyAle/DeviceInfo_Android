@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -56,7 +57,9 @@ import androidx.wear.compose.material.Icon
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.PositionIndicator
 import androidx.wear.compose.material.Text
+import com.sza.deviceinfo.wear.BuildConfig
 import com.sza.deviceinfo.wear.R
+import com.sza.deviceinfo.wear.domain.model.WearColorScheme
 import com.sza.deviceinfo.wear.domain.model.WearSystemInfoField
 import com.sza.deviceinfo.wear.domain.model.WearSystemInfoSection
 import com.sza.deviceinfo.wear.domain.model.WearSystemInfoValue
@@ -79,6 +82,8 @@ import com.sza.deviceinfo.wear.ui.common.findAnchorRow
 import com.sza.deviceinfo.wear.ui.common.packSettingsRows
 import com.sza.deviceinfo.wear.ui.common.rememberWearListState
 import com.sza.deviceinfo.wear.ui.common.rowAnchorKeys
+import com.sza.deviceinfo.wear.ui.theme.LocalWearColorScheme
+import com.sza.deviceinfo.wear.ui.theme.WearColorSchemeStore
 import kotlinx.coroutines.flow.filter
 import timber.log.Timber
 
@@ -94,13 +99,18 @@ private val TITLE_BOTTOM_PADDING = 8.dp
 
 /** Inset on each side of the main title, so its wrapped lines stay inside the round screen (S0043). */
 private val TITLE_HORIZONTAL_INSET = 12.dp
+private val HEADER_MARKER_SIZE = 16.dp
+private val HEADER_MARKER_GAP = 8.dp
 private val ROW_VERTICAL_PADDING = 4.dp
+
+// The marker's corners as fractions of its square: a triangle half as deep as it is wide, centred in the box.
+private const val MARKER_NEAR = 0.25f
+private const val MARKER_MID = 0.5f
+private const val MARKER_FAR = 0.75f
 private val CHIP_GAP = 8.dp
 private val CHIP_CORNER = 4.dp
 private val CHIP_HORIZONTAL_PADDING = 8.dp
 private val CHIP_VERTICAL_PADDING = 6.dp
-private val DISCLOSURE_MARKER_SIZE = 16.dp
-private val DISCLOSURE_MARKER_GAP = 8.dp
 private val SECTION_GLYPH_SIZE = 16.dp
 private val SECTION_GLYPH_GAP = 6.dp
 
@@ -111,12 +121,16 @@ private val SECTION_GLYPH_GAP = 6.dp
 @Composable
 fun SystemInfoScreen(
     viewModel: SystemInfoViewModel = hiltViewModel(),
-    listState: ScalingLazyListState = rememberWearListState(positionKey = SYSTEM_INFO_SCREEN_KEY)
+    listState: ScalingLazyListState = rememberWearListState(
+        positionKey = SYSTEM_INFO_SCREEN_KEY,
+        restored = rememberHasSavedViewport(SYSTEM_INFO_SCREEN_KEY)
+    )
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current.applicationContext
     val expansion = LocalWearSectionExpansion.current ?: remember(context) { WearSectionExpansionStore(context) }
     val interfaceScale = LocalWearInterfaceScale.current
+    val colorScheme = LocalWearColorScheme.current
     val configuration = LocalConfiguration.current
     val columns = if (configuration.screenWidthDp >= TWO_COLUMN_MIN_SCREEN_WIDTH_DP) 2 else 1
     val entryName: (Int) -> String = remember(context) { { id -> context.resources.getResourceEntryName(id) } }
@@ -164,6 +178,11 @@ fun SystemInfoScreen(
             }
     }
 
+    LaunchedEffect(uiState.sections) {
+        val formattedCount = uiState.sections.sumOf { section -> section.fields.count { it.value is WearSystemInfoValue.Formatted } }
+        Timber.d("DEVINF-0088: wear formattedEnvironmentFields=%d", formattedCount)
+    }
+
     WearScreenScaffold(
         contentPadding = PaddingValues(0.dp),
         scrollState = listState,
@@ -184,7 +203,7 @@ fun SystemInfoScreen(
                         .padding(bottom = TITLE_BOTTOM_PADDING),
                     textAlign = TextAlign.Center,
                     onTextLayout = { layout ->
-                        Timber.d("S0043: wear system info title lines=%d", layout.lineCount)
+                        Timber.d("DEVINF-0043: wear system info title lines=%d", layout.lineCount)
                     }
                 )
             }
@@ -226,11 +245,29 @@ fun SystemInfoScreen(
                     InterfaceScaleEntry(interfaceScale)
                 }
             }
+            if (colorScheme != null) {
+                item {
+                    ColorSchemeEntry(colorScheme)
+                }
+            }
             item {
                 WearHelpEntry()
             }
+            item {
+                WearAboutEntry()
+            }
         }
     }
+}
+
+/**
+ * DEVINF-0080 deliberate difference from upstream: saved viewport restoration in WearViewportStore takes precedence
+ * over WEAR_LIST_ANCHOR, replacing FMS_A's in-memory LocalWearListPositions lookup.
+ */
+@Composable
+private fun rememberHasSavedViewport(screenKey: String): Boolean {
+    val context = LocalContext.current.applicationContext
+    return remember(context, screenKey) { WearViewportStore(context).hasSaved(screenKey) }
 }
 
 /**
@@ -252,6 +289,43 @@ private fun InterfaceScaleEntry(store: WearInterfaceScaleStore) {
 }
 
 /**
+ * The watch colour-theme selector (DEVINF-0082): a cycling button beside [InterfaceScaleEntry] at
+ * the end of the list so report `WearViewportStore` keys keep their positions, stepping through
+ * the DEVINF-0058 indigo default and the eight FMS_A light and dark palettes with immediate recomposition
+ * and accessible state announcement.
+ *
+ * DEVINF-0082 deliberate difference from upstream: exposes the theme switcher inline on
+ * `SystemInfoScreen` using `WearActionButton` because DeviceInfo Wear has a single screen and no
+ * separate settings screen or modal picker dialog.
+ */
+@Composable
+private fun ColorSchemeEntry(store: WearColorSchemeStore) {
+    val schemeName = stringResource(store.scheme.labelRes())
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        WearActionButton(
+            label = stringResource(R.string.system_info_color_theme, schemeName),
+            icon = null,
+            enabled = true,
+            onClick = store::cycle,
+            modifier = Modifier.semantics { stateDescription = schemeName }
+        )
+    }
+}
+
+@StringRes
+private fun WearColorScheme.labelRes(): Int = when (this) {
+    WearColorScheme.DEFAULT -> R.string.system_info_color_theme_default
+    WearColorScheme.LIGHT -> R.string.system_info_color_theme_light
+    WearColorScheme.DARK -> R.string.system_info_color_theme_dark
+    WearColorScheme.DARK_GREEN -> R.string.system_info_color_theme_dark_green
+    WearColorScheme.DARK_BLUE -> R.string.system_info_color_theme_dark_blue
+    WearColorScheme.DARK_RED -> R.string.system_info_color_theme_dark_red
+    WearColorScheme.LIGHT_GREEN -> R.string.system_info_color_theme_light_green
+    WearColorScheme.LIGHT_BLUE -> R.string.system_info_color_theme_light_blue
+    WearColorScheme.LIGHT_RED -> R.string.system_info_color_theme_light_red
+}
+
+/**
  * The watch's own help entry: a row at the end of the list that opens a short text.
  *
  * S0024 deliberate difference from upstream: CONTEXT-HELP 0.4 item L (reading A) gives a Wear OS screen no button and
@@ -264,15 +338,14 @@ private fun InterfaceScaleEntry(store: WearInterfaceScaleStore) {
 private fun WearHelpEntry() {
     var open by remember { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        SectionDisclosure(
+        SectionTitle(
             titleRes = R.string.system_info_help_title,
             hiddenCount = null,
             open = open,
             onToggle = {
                 open = !open
-                Timber.d("S0024: watch help row toggled, open=%b", open)
-            },
-            modifier = Modifier.fillMaxWidth()
+                Timber.d("DEVINF-0024: watch help row toggled, open=%b", open)
+            }
         )
         if (open) {
             Text(
@@ -284,6 +357,58 @@ private fun WearHelpEntry() {
                     .padding(vertical = ROW_VERTICAL_PADDING),
                 textAlign = TextAlign.Center
             )
+        }
+    }
+}
+
+/**
+ * The watch app's About entry (`ABOUT-PAGE` 1.1 rules 1 to 7, DEVINF-0076 / DEVINF-0077): a button at the end of the
+ * scrolling list that opens an inline About panel showing the concise watch app description, the running version and
+ * build number from build metadata, the author block (`Serhii Zhyhunenko` in Latin and `https://sza.od.ua` as readable
+ * text), the parent phone app mention with its store listing or product page address as readable text (rules 6 and 7),
+ * and the product page, help and privacy policy addresses as readable text.
+ *
+ * DEVINF-0077 deliberate difference from upstream: upstream watch System Info has no About entry of its own.
+ */
+@Composable
+private fun WearAboutEntry() {
+    var open by remember { mutableStateOf(false) }
+    val context = LocalContext.current.applicationContext
+    val language = LocalConfiguration.current.locales[0]?.language
+    val isPlayInstall = remember(context) { WearAboutLinks.isGooglePlayInstall(context) }
+    val companionUrl = WearAboutLinks.companionUrl(isPlayInstall, language)
+    val productSiteUrl = WearAboutLinks.productSiteUrl(language)
+    val helpUrl = WearAboutLinks.helpUrl(language)
+    val privacyUrl = WearAboutLinks.privacyUrl(language)
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        WearActionButton(
+            label = stringResource(R.string.system_info_about_title),
+            icon = null,
+            enabled = true,
+            onClick = { open = !open }
+        )
+        if (open) {
+            val lines = listOf(
+                stringResource(R.string.system_info_about_description),
+                stringResource(R.string.system_info_about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+                stringResource(R.string.system_info_about_author, stringResource(R.string.system_info_about_author_name)),
+                stringResource(R.string.system_info_about_author_site),
+                stringResource(R.string.system_info_about_phone_app, companionUrl),
+                stringResource(R.string.system_info_about_product_page, productSiteUrl),
+                stringResource(R.string.system_info_about_help, helpUrl),
+                stringResource(R.string.system_info_about_privacy, privacyUrl),
+            )
+            lines.forEach { line ->
+                Text(
+                    text = line,
+                    style = MaterialTheme.typography.caption2,
+                    color = MaterialTheme.colors.onSurfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = ROW_VERTICAL_PADDING),
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
@@ -511,89 +636,132 @@ private fun SectionChipCloud(sections: List<WearSystemInfoSection>, onToggle: (I
     }
 }
 
-@Composable
-private fun SectionChip(titleRes: Int, hiddenCount: Int, onToggle: () -> Unit) {
-    SectionDisclosure(titleRes, hiddenCount, open = false, onToggle = onToggle)
-}
-
-@Composable
-private fun SectionTitle(titleRes: Int, hiddenCount: Int?, open: Boolean, onToggle: () -> Unit) {
-    SectionDisclosure(titleRes, hiddenCount, open, onToggle, Modifier.fillMaxWidth())
-}
-
 /**
- * A section's disclosure header: marker, group glyph, title.
+ * One closed section as a compact surface chip the width of its own name, inside [SectionChipCloud].
  *
- * S0022 deliberate difference from upstream: a header shows the glyph of its meaning before its title
- * (`WearSectionIcons`, `docs/design/tokens.json`); the marker and the glyph take the accent role and the title takes the
- * on-surface role, the header treatment the phone's `CollapsibleSectionHeader` follows. S0035: the headers are one
- * sibling set, so every one of them, the Help row included, has a glyph (ICON-RENDER 0.25 section 25 rule 1); the
- * `null` branch below is only the guard for a title string the table does not know, which `tools/design/check-tokens.ps1`
- * reports.
+ * Restores FMS_A's visual separation from open [SectionTitle] headers while keeping DeviceInfo's
+ * S0022/S0035 leading group glyph (`WearSectionIcons`), `R.dimen.system_info_touch_target_min`
+ * 48 dp touch floor (scaled by `WearInterfaceScaleScope`), and accessible `stateDescription`
+ * (`COLLAPSIBLE-GROUP` / `UNIFIED-UI`).
+ *
+ * DEVINF-0081 deliberate difference from upstream: adds the S0022/S0035 `WearSectionIcons` leading
+ * glyph, reads the 48 dp touch floor from `R.dimen.system_info_touch_target_min`, and exposes
+ * `stateDescription` alongside DeviceInfo's `WearActionButton`, `WearViewportStore`,
+ * `InterfaceScaleEntry`, `WearHelpEntry`, and `WearAboutEntry`.
  */
 @Composable
-private fun SectionDisclosure(
-    titleRes: Int,
-    hiddenCount: Int?,
-    open: Boolean,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+private fun SectionChip(titleRes: Int, hiddenCount: Int, onToggle: () -> Unit) {
     val title = stringResource(titleRes)
-    val state = stringResource(if (open) R.string.sysinfo_group_expanded else R.string.sysinfo_group_collapsed)
+    val state = stringResource(R.string.sysinfo_group_collapsed)
     val minimumTarget = dimensionResource(R.dimen.system_info_touch_target_min)
-    val markerColor = MaterialTheme.colors.primary
+    val color = MaterialTheme.colors.primary
     val glyphRes = WearSectionIcons.iconFor(titleRes)
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Row(
         modifier = Modifier
-            .then(modifier)
+            .sizeIn(minWidth = minimumTarget, minHeight = minimumTarget)
             .clip(RoundedCornerShape(CHIP_CORNER))
             .background(MaterialTheme.colors.surface)
             .clickable(role = Role.Button, onClick = onToggle)
-            .sizeIn(minWidth = minimumTarget, minHeight = minimumTarget)
             .padding(horizontal = CHIP_HORIZONTAL_PADDING, vertical = CHIP_VERTICAL_PADDING)
             .semantics { stateDescription = state },
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Canvas(modifier = Modifier.size(DISCLOSURE_MARKER_SIZE)) {
-            val triangle = Path().apply {
-                if (open) {
-                    moveTo(0f, size.height * 0.25f)
-                    lineTo(size.width, size.height * 0.25f)
-                    lineTo(size.width / 2f, size.height * 0.75f)
-                } else if (rtl) {
-                    moveTo(size.width * 0.75f, 0f)
-                    lineTo(size.width * 0.25f, size.height / 2f)
-                    lineTo(size.width * 0.75f, size.height)
-                } else {
-                    moveTo(size.width * 0.25f, 0f)
-                    lineTo(size.width * 0.75f, size.height / 2f)
-                    lineTo(size.width * 0.25f, size.height)
-                }
-                close()
-            }
-            drawPath(triangle, markerColor)
-        }
-        Spacer(Modifier.width(DISCLOSURE_MARKER_GAP))
+        GroupStateMarker(open = false, color = color)
+        Spacer(Modifier.width(HEADER_MARKER_GAP))
         if (glyphRes != null) {
             Icon(
                 painter = painterResource(glyphRes),
                 contentDescription = null,
                 modifier = Modifier.size(SECTION_GLYPH_SIZE),
-                tint = markerColor
+                tint = color
+            )
+            Spacer(Modifier.width(SECTION_GLYPH_GAP))
+        }
+        Text(
+            text = "$title ($hiddenCount)",
+            style = MaterialTheme.typography.caption2,
+            color = color,
+            textAlign = TextAlign.Start
+        )
+    }
+}
+
+/**
+ * Clean full-width open section header (without the collapsed chip surface background), carrying
+ * [GroupStateMarker], the S0022/S0035 leading group glyph (`WearSectionIcons`, every header in the
+ * sibling set has one per ICON-RENDER 0.25 section 25 rule 1), and bold `title3` accent text.
+ */
+@Composable
+private fun SectionTitle(titleRes: Int, hiddenCount: Int?, open: Boolean, onToggle: () -> Unit) {
+    val title = stringResource(titleRes)
+    val state = stringResource(if (open) R.string.sysinfo_group_expanded else R.string.sysinfo_group_collapsed)
+    val minimumTarget = dimensionResource(R.dimen.system_info_touch_target_min)
+    val color = MaterialTheme.colors.primary
+    val glyphRes = WearSectionIcons.iconFor(titleRes)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .sizeIn(minWidth = minimumTarget, minHeight = minimumTarget)
+            .clickable(role = Role.Button, onClick = onToggle)
+            .padding(vertical = ROW_VERTICAL_PADDING)
+            .semantics { stateDescription = state },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        GroupStateMarker(open = open, color = color)
+        Spacer(Modifier.width(HEADER_MARKER_GAP))
+        if (glyphRes != null) {
+            Icon(
+                painter = painterResource(glyphRes),
+                contentDescription = null,
+                modifier = Modifier.size(SECTION_GLYPH_SIZE),
+                tint = color
             )
             Spacer(Modifier.width(SECTION_GLYPH_GAP))
         }
         Text(
             text = if (hiddenCount == null) title else "$title ($hiddenCount)",
-            style = if (open) {
-                MaterialTheme.typography.title3.copy(fontWeight = FontWeight.Bold)
-            } else {
-                MaterialTheme.typography.caption2
-            },
-            color = MaterialTheme.colors.onSurface
+            style = MaterialTheme.typography.title3.copy(fontWeight = FontWeight.Bold),
+            color = color,
+            modifier = Modifier.weight(1f),
+            textAlign = TextAlign.Start
         )
+    }
+}
+
+/**
+ * The state marker of a group header: a filled triangle, down when the group is open and toward the
+ * reading end when it is closed, so left in a right-to-left layout (COLLAPSIBLE-GROUP section 3 rule 2).
+ */
+@Composable
+private fun GroupStateMarker(open: Boolean, color: Color) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Canvas(modifier = Modifier.size(HEADER_MARKER_SIZE)) {
+        drawPath(path = markerPath(open = open, rtl = rtl), color = color)
+    }
+}
+
+private fun DrawScope.markerPath(open: Boolean, rtl: Boolean): Path {
+    val width = size.width
+    val height = size.height
+    return Path().apply {
+        when {
+            open -> {
+                moveTo(0f, height * MARKER_NEAR)
+                lineTo(width, height * MARKER_NEAR)
+                lineTo(width * MARKER_MID, height * MARKER_FAR)
+            }
+            rtl -> {
+                moveTo(width * MARKER_FAR, 0f)
+                lineTo(width * MARKER_FAR, height)
+                lineTo(width * MARKER_NEAR, height * MARKER_MID)
+            }
+            else -> {
+                moveTo(width * MARKER_NEAR, 0f)
+                lineTo(width * MARKER_NEAR, height)
+                lineTo(width * MARKER_FAR, height * MARKER_MID)
+            }
+        }
+        close()
     }
 }
 
@@ -601,6 +769,7 @@ private fun SectionDisclosure(
 private fun valueOf(field: WearSystemInfoField): String = when (val fieldValue = field.value) {
     is WearSystemInfoValue.Text -> fieldValue.text
     is WearSystemInfoValue.Label -> stringResource(fieldValue.res)
+    is WearSystemInfoValue.Formatted -> stringResource(fieldValue.res, fieldValue.value)
     is WearSystemInfoValue.Enumerated -> fieldValue.entries.size.toString()
 }
 

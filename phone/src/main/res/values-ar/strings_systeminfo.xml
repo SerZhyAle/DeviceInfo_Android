@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- System info report: section titles -->
+    <string name="sysinfo_section_app">التطبيق</string>
+    <string name="sysinfo_section_battery">البطارية</string>
+    <string name="sysinfo_section_benchmark">اختبارات الأداء</string>
+    <string name="sysinfo_section_cameras">الكاميرات</string>
+    <string name="sysinfo_section_device">الجهاز</string>
+    <string name="sysinfo_section_display">الشاشة</string>
+    <string name="sysinfo_section_hardware">العتاد</string>
+    <string name="sysinfo_section_locale">اللغة</string>
+    <string name="sysinfo_section_memory">الذاكرة</string>
+    <string name="sysinfo_section_network">الشبكة</string>
+    <string name="sysinfo_section_os">نظام التشغيل</string>
+    <string name="sysinfo_section_storage">التخزين</string>
+    <string name="sysinfo_section_system">النظام</string>
+    <string name="sysinfo_section_time">الوقت</string>
+    <string name="sysinfo_section_user">المستخدم</string>
+
+    <!-- System info report: field labels -->
+    <string name="sysinfo_field_abis">واجهات ABI</string>
+    <string name="sysinfo_field_android_version">أندرويد</string>
+    <string name="sysinfo_field_api_level">مستوى واجهة البرمجة</string>
+    <string name="sysinfo_field_app_version">الإصدار</string>
+    <string name="sysinfo_field_battery_health">الحالة الصحية</string>
+    <string name="sysinfo_field_battery_level">المستوى</string>
+    <string name="sysinfo_field_battery_plug">مصدر الطاقة</string>
+    <string name="sysinfo_field_battery_status">الحالة</string>
+    <string name="sysinfo_field_battery_technology">التقنية</string>
+    <string name="sysinfo_field_battery_temperature">درجة الحرارة</string>
+    <string name="sysinfo_field_battery_voltage">الجهد الكهربائي</string>
+    <string name="sysinfo_field_battery_current">تيار البطارية</string>
+    <string name="sysinfo_field_battery_power">قدرة البطارية</string>
+    <string name="sysinfo_field_battery_saver">توفير شحن البطارية</string>
+    <string name="sysinfo_field_battery_capacity_estimate">السعة المقدّرة</string>
+    <string name="sysinfo_field_battery_charge_time">الوقت حتى الشحن الكامل</string>
+    <string name="sysinfo_field_battery_discharge_time">الوقت المتبقي المقدّر</string>
+    <string name="sysinfo_field_bench_memory">سرعة الذاكرة</string>
+    <string name="sysinfo_field_bench_storage_read">قراءة التخزين</string>
+    <string name="sysinfo_field_bench_storage_write">كتابة التخزين</string>
+    <string name="sysinfo_field_boot_count">عدد مرات الإقلاع</string>
+    <string name="sysinfo_field_build">الإصدار البرمجي</string>
+    <string name="sysinfo_field_build_type">نوع الإصدار البرمجي</string>
+    <string name="sysinfo_field_camera_active_array">مساحة المستشعر النشطة</string>
+    <string name="sysinfo_field_camera_facing">مواجهة</string>
+    <string name="sysinfo_field_camera_focal">الأبعاد البؤرية</string>
+    <string name="sysinfo_field_camera_focus_distance">أقرب تركيز</string>
+    <string name="sysinfo_field_camera_id">آلة تصوير</string>
+    <string name="sysinfo_field_camera_max_photo">أكبر حجم للصورة</string>
+    <string name="sysinfo_field_camera_max_photo_high_res">أكبر حجم للصورة (عالية الدقة)</string>
+    <string name="sysinfo_field_camera_physical_of">العدسة الفيزيائية لـ</string>
+    <string name="sysinfo_field_camera_sensor">حجم المستشعر</string>
+    <string name="sysinfo_field_camera_zoom_range">نطاق التكبير</string>
+    <string name="sysinfo_field_cpu_cores">أنوية المعالج</string>
+    <string name="sysinfo_field_dark_mode">الوضع الداكن</string>
+    <string name="sysinfo_field_density">الكثافة</string>
+    <string name="sysinfo_field_device_name">اسم الجهاز</string>
+    <string name="sysinfo_field_display_count">الشاشات</string>
+    <string name="sysinfo_field_fingerprint">بصمة الإصدار</string>
+    <string name="sysinfo_field_first_install">أول تثبيت</string>
+    <string name="sysinfo_field_font_scale">مقياس الخط</string>
+    <string name="sysinfo_field_gles">OpenGL ES</string>
+    <string name="sysinfo_field_hdr">HDR</string>
+    <string name="sysinfo_field_hour_format">تنسيق الساعة</string>
+    <string name="sysinfo_field_input_method">طريقة الإدخال</string>
+    <string name="sysinfo_field_installer">مصدر التثبيت</string>
+    <string name="sysinfo_field_kernel">النواة</string>
+    <string name="sysinfo_field_last_update">آخر تحديث</string>
+    <string name="sysinfo_field_locale_current">الحالية</string>
+    <string name="sysinfo_field_locales">اللغات</string>
+    <string name="sysinfo_field_manufacturer">الشركة المصنعة</string>
+    <string name="sysinfo_field_max_heap">الحد الأقصى للذاكرة المخصصة</string>
+    <string name="sysinfo_field_model">الطراز</string>
+    <string name="sysinfo_field_net_airplane">وضع الطيران</string>
+    <string name="sysinfo_field_net_ip">عنوان IP</string>
+    <string name="sysinfo_field_net_metered">محدود البيانات</string>
+    <string name="sysinfo_field_net_transport">النوع</string>
+    <string name="sysinfo_field_net_vpn">VPN</string>
+    <string name="sysinfo_field_orientation">الاتجاه</string>
+    <string name="sysinfo_field_process_bits">العملية</string>
+    <string name="sysinfo_field_product">المنتج</string>
+    <string name="sysinfo_field_ram_available">الذاكرة المتاحة</string>
+    <string name="sysinfo_field_ram_total">إجمالي الذاكرة</string>
+    <string name="sysinfo_field_refresh_rate">معدل التحديث</string>
+    <string name="sysinfo_field_resolution">الدقة</string>
+    <string name="sysinfo_field_security_patch">تصحيح الأمان</string>
+    <string name="sysinfo_field_smallest_width">أصغر عرض</string>
+    <string name="sysinfo_field_soc">شريحة النظام</string>
+    <string name="sysinfo_field_storage_available">المتاح</string>
+    <string name="sysinfo_field_storage_total">الإجمالي</string>
+    <string name="sysinfo_field_tags">وسوم الإصدار</string>
+    <string name="sysinfo_field_time_current">الحالي</string>
+    <string name="sysinfo_field_timezone">المنطقة الزمنية</string>
+    <string name="sysinfo_field_user_name">الاسم</string>
+    <string name="sysinfo_field_wide_gamut">نطاق ألوان واسع</string>
+
+    <!-- System info screen and actions -->
+    <string name="settings_system_info_title">معلومات النظام</string>
+    <string name="sysinfo_search_hint">البحث في معلمات النظام..</string>
+    <string name="sysinfo_search_empty">لا توجد معلمات تطابق استعلام البحث</string>
+    <string name="sysinfo_action_collapse_all">طيّ الكل</string>
+    <string name="sysinfo_action_expand_all">توسيع الكل</string>
+    <string name="sysinfo_action_copy_section">نسخ القسم</string>
+    <string name="sysinfo_toast_section_copied">تم نسخ القسم: %s</string>
+    <string name="export_logs_no_share_target">لا يوجد تطبيق متاح لمشاركة أرشيف السجلات</string>
+    <string name="s0116_toast_saved_to_downloads">تم الحفظ في مجلد التنزيلات: %1$s</string>
+    <string name="system_info_save_failed">تعذّر حفظ معلومات النظام في Downloads</string>
+    <string name="system_info_reveal_confirm_title">هل تريد نسخ التقرير الكامل؟</string>
+    <string name="system_info_reveal_confirm_message">ستتضمن النسخة قيمًا حساسة (تجزئة التوقيع، والعناوين المحلية، ومسارات التحميل). هل تريد المتابعة؟</string>
+    <string name="system_info_copy_full_report">انسخ التقرير الكامل</string>
+    <string name="copy">نسخ</string>
+    <string name="save">حفظ</string>
+    <string name="share">مشاركة</string>
+    <string name="help">مساعدة</string>
+    <string name="cancel">إلغاء</string>
+    <string name="copied_to_clipboard">تم النسخ إلى الحافظة</string>
+    <string name="sysinfo_battery_unavailable">غير متاح</string>
+    <string name="sysinfo_battery_saver_on">تشغيل</string>
+    <string name="sysinfo_battery_saver_off">متوقف</string>
+    <string name="sysinfo_battery_duration">%1$d س %2$d د</string>
+
+    <!-- Wear OS system info report receiver strings (S0005) -->
+    <string name="wear_system_info_channel_name">معلومات نظام الساعة</string>
+    <string name="wear_system_info_notification_title">تم استلام تقرير الساعة</string>
+    <string name="wear_system_info_notification_text">انقر لفتح التقرير أو إرساله</string>
+    <string name="wear_system_info_share_subject">معلومات نظام ساعة Fast Media Sorter &amp; Organizer</string>
+
+    <!-- Notification permission request on the System info screen (S0011) -->
+    <string name="notifications_prompt_title">السماح بالإشعارات؟</string>
+    <string name="notifications_prompt_message">يعرض DeviceInfo إشعارًا عندما ترسل ساعتك تقريرًا عن معلومات النظام، ومنه تفتح التقرير أو تشاركه. ما دامت الإشعارات متوقفة، يُرفض الإرسال إلى الهاتف من الساعة.</string>
+    <string name="notifications_prompt_continue">متابعة</string>
+    <string name="notifications_prompt_later">ليس الآن</string>
+    <string name="notifications_denied_message">الإشعارات متوقفة، لذا تُرفض التقارير الواردة من ساعتك</string>
+    <string name="notifications_open_settings">الإعدادات</string>
+    <string name="sysinfo_action_notifications">تشغيل الإشعارات</string>
+    <string name="sysinfo_action_interface_size">حجم الواجهة</string>
+    <string name="sysinfo_interface_size_option">%1$d %%</string>
+    <string name="sysinfo_action_color_theme">سمة الألوان</string>
+    <string-array name="sysinfo_color_theme_options">
+        <item>تلقائي (حسب الجهاز)</item>
+        <item>فاتح</item>
+        <item>داكن</item>
+        <item>أخضر داكن</item>
+        <item>أزرق داكن</item>
+        <item>أحمر داكن</item>
+        <item>أخضر فاتح</item>
+        <item>أزرق فاتح</item>
+        <item>أحمر فاتح</item>
+    </string-array>
+    <!-- Extended metrics of the base sections, Sensors and Media &amp; Audio -->
+    <string name="sysinfo_battery_on_external_power">على الطاقة الخارجية</string>
+    <string name="sysinfo_field_accessibility">تسهيلات الوصول / TalkBack</string>
+    <string name="sysinfo_field_animation_scales">مقاييس الرسوم المتحركة</string>
+    <string name="sysinfo_field_app_storage_size">حجم التطبيق / البيانات / ذاكرة التخزين المؤقت</string>
+    <string name="sysinfo_field_audio_capabilities">ميزات الصوت</string>
+    <string name="sysinfo_field_audio_outputs">مخارج الصوت</string>
+    <string name="sysinfo_field_audio_ringer">وضع الرنين</string>
+    <string name="sysinfo_field_audio_sample_rate">معدل أخذ العينات الأصلي / المخزن المؤقت</string>
+    <string name="sysinfo_field_auto_time">الوقت التلقائي / المنطقة الزمنية التلقائية</string>
+    <string name="sysinfo_field_awake_deep_sleep">نشط / سكون عميق</string>
+    <string name="sysinfo_field_baseband">Baseband</string>
+    <string name="sysinfo_field_battery_charge_counter">عدّاد الشحن</string>
+    <string name="sysinfo_field_battery_charging_policy">وضع الشحن</string>
+    <string name="sysinfo_field_battery_current_avg">متوسط التيار</string>
+    <string name="sysinfo_field_battery_cycles">عدد الدورات</string>
+    <string name="sysinfo_field_bench_cpu_multi">CPU متعدد الخيوط</string>
+    <string name="sysinfo_field_bench_cpu_single">CPU أحادي الخيط</string>
+    <string name="sysinfo_field_board">اللوحة</string>
+    <string name="sysinfo_field_brand">العلامة التجارية</string>
+    <string name="sysinfo_field_brightness">السطوع</string>
+    <string name="sysinfo_field_camera_apertures">فتحات العدسة</string>
+    <string name="sysinfo_field_camera_capabilities">RAW / 10-bit</string>
+    <string name="sysinfo_field_camera_flash">الفلاش</string>
+    <string name="sysinfo_field_camera_hw_level">مستوى العتاد</string>
+    <string name="sysinfo_field_camera_max_video">أقصى جودة للفيديو</string>
+    <string name="sysinfo_field_camera_stabilization">تثبيت الصورة</string>
+    <string name="sysinfo_field_cpu_frequencies">ترددات CPU</string>
+    <string name="sysinfo_field_dev_adb">خيارات المطوّر / ADB</string>
+    <string name="sysinfo_field_display_cutout">قصّة الشاشة</string>
+    <string name="sysinfo_field_display_diagonal">الحجم الفعلي</string>
+    <string name="sysinfo_field_drm_widevine">Widevine DRM</string>
+    <string name="sysinfo_field_env_light">الضوء المحيط</string>
+    <string name="sysinfo_field_env_magnetic">المجال المغناطيسي</string>
+    <string name="sysinfo_field_env_pressure">الضغط الجوي</string>
+    <string name="sysinfo_field_first_day_of_week">أول يوم في الأسبوع</string>
+    <string name="sysinfo_field_form_factor">شكل الجهاز</string>
+    <string name="sysinfo_field_hardware_name">العتاد</string>
+    <string name="sysinfo_field_hdr_types">تنسيقات HDR واللمعان</string>
+    <string name="sysinfo_field_hw_features">ميزات العتاد</string>
+    <string name="sysinfo_field_hw_video_codecs">ترميزات الفيديو العتادية</string>
+    <string name="sysinfo_field_jvm_heap_used">Java heap (المستخدم / الأقصى)</string>
+    <string name="sysinfo_field_jvm_version">Java VM</string>
+    <string name="sysinfo_field_last_exit_reason">سبب الخروج الأخير</string>
+    <string name="sysinfo_field_measurement_system">نظام القياس</string>
+    <string name="sysinfo_field_media_perf_class">فئة أداء الوسائط</string>
+    <string name="sysinfo_field_memory_class">فئة الذاكرة</string>
+    <string name="sysinfo_field_native_heap">Native heap</string>
+    <string name="sysinfo_field_navigation_mode">وضع التنقل</string>
+    <string name="sysinfo_field_net_bandwidth">عرض نطاق الاتصال (تنزيل / رفع)</string>
+    <string name="sysinfo_field_net_bt_nfc">Bluetooth / NFC</string>
+    <string name="sysinfo_field_net_dns">DNS / DNS الخاص</string>
+    <string name="sysinfo_field_net_ipv6">عنوان IPv6</string>
+    <string name="sysinfo_field_net_validated">تم التحقق / Captive portal</string>
+    <string name="sysinfo_field_net_wifi_capabilities">نطاقات ومعايير Wi-Fi</string>
+    <string name="sysinfo_field_net_wifi_details">اتصال Wi-Fi</string>
+    <string name="sysinfo_field_os_codename">الاسم الرمزي</string>
+    <string name="sysinfo_field_os_incremental">البناء التراكمي</string>
+    <string name="sysinfo_field_package_name">الحزمة</string>
+    <string name="sysinfo_field_play_services">خدمات Google Play</string>
+    <string name="sysinfo_field_ram_threshold">حد انخفاض الذاكرة</string>
+    <string name="sysinfo_field_ram_used">ذاكرة RAM المستخدمة</string>
+    <string name="sysinfo_field_refresh_rate_range">نطاق معدل التحديث</string>
+    <string name="sysinfo_field_screen_timeout">مهلة الشاشة</string>
+    <string name="sysinfo_field_sdk_target_min">SDK المستهدف / الأدنى</string>
+    <string name="sysinfo_field_sensors_count">إجمالي المستشعرات</string>
+    <string name="sysinfo_field_sensors_key">المستشعرات الرئيسية</string>
+    <string name="sysinfo_field_sensors_list">عتاد المستشعرات</string>
+    <string name="sysinfo_field_sku">SKU</string>
+    <string name="sysinfo_field_standby_bucket">مجموعة وضع الاستعداد</string>
+    <string name="sysinfo_field_storage_data_partition">قسم البيانات</string>
+    <string name="sysinfo_field_storage_encryption">تشفير الملفات</string>
+    <string name="sysinfo_field_storage_used">المستخدم</string>
+    <string name="sysinfo_field_storage_volumes">وحدات التخزين</string>
+    <string name="sysinfo_field_swap_zram">Swap / ZRAM</string>
+    <string name="sysinfo_field_thermal_headroom">الهامش الحراري</string>
+    <string name="sysinfo_field_thermal_status">الحالة الحرارية</string>
+    <string name="sysinfo_field_uptime">مدة تشغيل النظام</string>
+    <string name="sysinfo_field_user_system">مستخدم النظام</string>
+    <string name="sysinfo_field_user_unlocked">التخزين غير مقفل</string>
+    <string name="sysinfo_field_user_work_profile">الملف الشخصي للعمل</string>
+    <string name="sysinfo_field_vulkan">Vulkan</string>
+    <string name="sysinfo_field_webview">مزوّد WebView</string>
+    <string name="sysinfo_section_media_audio">الوسائط والصوت</string>
+    <string name="sysinfo_section_sensors">المستشعرات</string>
+    <string name="sysinfo_group_expanded">موسَّع</string>
+    <string name="sysinfo_group_collapsed">مطوي</string>
+    <string name="sysinfo_search_shortcut_tooltip">بحث (Ctrl+F)</string>
+    <string name="sysinfo_save_shortcut_tooltip">حفظ (Ctrl+S)</string>
+    <string name="sysinfo_help_shortcut_tooltip">مساعدة (F1)</string>
+
+    <!-- Help viewer (S0024) -->
+    <string name="help_open_on_site">فتح في نافذة جديدة على الموقع</string>
+    <string name="help_open_site_failed">لا يوجد تطبيق لفتح الموقع</string>
+
+    <!-- Launch splash screen (DEVINF-0061) -->
+    <string name="splash_slogan">كل شيء عن هذا الجهاز..</string>
+
+    <!-- About dialog (ABOUT-PAGE 1.1, DEVINF-0076 / DEVINF-0077) -->
+    <string name="sysinfo_action_about">حول DeviceInfo</string>
+    <string name="sysinfo_about_description">يعرض معلومات كاملة عن العتاد والنظام والبطارية والمستشعرات والكاميرات والشبكة على هاتف Android، ويستقبل تقارير الساعة من التطبيق المرافق لنظام Wear OS.</string>
+    <string name="sysinfo_about_version">الإصدار: %1$s (%2$d)</string>
+    <string name="sysinfo_about_author">المؤلف: %1$s</string>
+    <string name="sysinfo_about_watch_app">DeviceInfo لنظام Wear OS: يتوفر تطبيق مرافق لساعات Wear OS يعرض بلمحة أقسام عتاد الساعة والصحة والمستشعرات والبطارية وWi-Fi مع الإرسال إلى الهاتف.</string>
+    <string name="sysinfo_about_product_page">صفحة المنتج: %1$s</string>
+    <string name="sysinfo_about_help">المساعدة والتوثيق: %1$s</string>
+    <string name="sysinfo_about_privacy">سياسة الخصوصية: %1$s</string>
+    <string name="sysinfo_about_license">الترخيص (MIT): %1$s</string>
+    <string name="sysinfo_about_source">الشيفرة المصدرية: %1$s</string>
+</resources>

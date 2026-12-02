@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- System info report: section titles -->
+    <string name="sysinfo_section_app">App</string>
+    <string name="sysinfo_section_battery">Batteria</string>
+    <string name="sysinfo_section_benchmark">Benchmark</string>
+    <string name="sysinfo_section_cameras">Telecamere</string>
+    <string name="sysinfo_section_device">Dispositivo</string>
+    <string name="sysinfo_section_display">Display</string>
+    <string name="sysinfo_section_hardware">Hardware</string>
+    <string name="sysinfo_section_locale">Lingua</string>
+    <string name="sysinfo_section_memory">Memoria</string>
+    <string name="sysinfo_section_network">Rete</string>
+    <string name="sysinfo_section_os">Sistema operativo</string>
+    <string name="sysinfo_section_storage">Archiviazione</string>
+    <string name="sysinfo_section_system">Sistema</string>
+    <string name="sysinfo_section_time">Ora</string>
+    <string name="sysinfo_section_user">Utente</string>
+
+    <!-- System info report: field labels -->
+    <string name="sysinfo_field_abis">ABI</string>
+    <string name="sysinfo_field_android_version">Android</string>
+    <string name="sysinfo_field_api_level">Livello API</string>
+    <string name="sysinfo_field_app_version">Versione</string>
+    <string name="sysinfo_field_battery_health">Salute</string>
+    <string name="sysinfo_field_battery_level">Livello</string>
+    <string name="sysinfo_field_battery_plug">Fonte di alimentazione</string>
+    <string name="sysinfo_field_battery_status">Stato</string>
+    <string name="sysinfo_field_battery_technology">Tecnologia</string>
+    <string name="sysinfo_field_battery_temperature">Temperatura</string>
+    <string name="sysinfo_field_battery_voltage">Tensione</string>
+    <string name="sysinfo_field_battery_current">Corrente della batteria</string>
+    <string name="sysinfo_field_battery_power">Potenza della batteria</string>
+    <string name="sysinfo_field_battery_saver">Risparmio batteria</string>
+    <string name="sysinfo_field_battery_capacity_estimate">Capacità stimata</string>
+    <string name="sysinfo_field_battery_charge_time">Tempo alla ricarica completa</string>
+    <string name="sysinfo_field_battery_discharge_time">Autonomia residua stimata</string>
+    <string name="sysinfo_field_bench_memory">Velocità della memoria</string>
+    <string name="sysinfo_field_bench_storage_read">Lettura archiviazione</string>
+    <string name="sysinfo_field_bench_storage_write">Scrittura archiviazione</string>
+    <string name="sysinfo_field_boot_count">Numero di avvii</string>
+    <string name="sysinfo_field_build">Build</string>
+    <string name="sysinfo_field_build_type">Tipo di build</string>
+    <string name="sysinfo_field_camera_active_array">Area del sensore attivo</string>
+    <string name="sysinfo_field_camera_facing">Orientamento</string>
+    <string name="sysinfo_field_camera_focal">lunghezze focali</string>
+    <string name="sysinfo_field_camera_focus_distance">Messa a fuoco più ravvicinata</string>
+    <string name="sysinfo_field_camera_id">Telecamera</string>
+    <string name="sysinfo_field_camera_max_photo">Dimensioni della foto più grandi</string>
+    <string name="sysinfo_field_camera_max_photo_high_res">Dimensioni massime della foto (alta risoluzione)</string>
+    <string name="sysinfo_field_camera_physical_of">Lente fisica di</string>
+    <string name="sysinfo_field_camera_sensor">Dimensioni del sensore</string>
+    <string name="sysinfo_field_camera_zoom_range">Intervallo di zoom</string>
+    <string name="sysinfo_field_cpu_cores">Core della CPU</string>
+    <string name="sysinfo_field_dark_mode">Modalità scura</string>
+    <string name="sysinfo_field_density">Densità</string>
+    <string name="sysinfo_field_device_name">Nome del dispositivo</string>
+    <string name="sysinfo_field_display_count">Display</string>
+    <string name="sysinfo_field_fingerprint">Fingerprint</string>
+    <string name="sysinfo_field_first_install">Prima installazione</string>
+    <string name="sysinfo_field_font_scale">Scala del carattere</string>
+    <string name="sysinfo_field_gles">OpenGL ES</string>
+    <string name="sysinfo_field_hdr">HDR</string>
+    <string name="sysinfo_field_hour_format">Formato ora</string>
+    <string name="sysinfo_field_input_method">Metodo di immissione</string>
+    <string name="sysinfo_field_installer">Origine dell\'installazione</string>
+    <string name="sysinfo_field_kernel">Kernel</string>
+    <string name="sysinfo_field_last_update">Ultimo aggiornamento</string>
+    <string name="sysinfo_field_locale_current">Corrente</string>
+    <string name="sysinfo_field_locales">Lingue</string>
+    <string name="sysinfo_field_manufacturer">Produttore</string>
+    <string name="sysinfo_field_max_heap">Heap massimo</string>
+    <string name="sysinfo_field_model">Modello</string>
+    <string name="sysinfo_field_net_airplane">Modalità aereo</string>
+    <string name="sysinfo_field_net_ip">Indirizzo IP</string>
+    <string name="sysinfo_field_net_metered">A consumo</string>
+    <string name="sysinfo_field_net_transport">Tipo</string>
+    <string name="sysinfo_field_net_vpn">VPN</string>
+    <string name="sysinfo_field_orientation">Orientamento</string>
+    <string name="sysinfo_field_process_bits">Processo</string>
+    <string name="sysinfo_field_product">Prodotto</string>
+    <string name="sysinfo_field_ram_available">RAM disponibile</string>
+    <string name="sysinfo_field_ram_total">RAM totale</string>
+    <string name="sysinfo_field_refresh_rate">Frequenza di aggiornamento</string>
+    <string name="sysinfo_field_resolution">Risoluzione</string>
+    <string name="sysinfo_field_security_patch">Patch di sicurezza</string>
+    <string name="sysinfo_field_smallest_width">Larghezza minima</string>
+    <string name="sysinfo_field_soc">SoC</string>
+    <string name="sysinfo_field_storage_available">Disponibile</string>
+    <string name="sysinfo_field_storage_total">Totale</string>
+    <string name="sysinfo_field_tags">Tag di build</string>
+    <string name="sysinfo_field_time_current">Corrente</string>
+    <string name="sysinfo_field_timezone">Fuso orario</string>
+    <string name="sysinfo_field_user_name">Nome</string>
+    <string name="sysinfo_field_wide_gamut">Gamma cromatica ampia</string>
+
+    <!-- System info screen and actions -->
+    <string name="settings_system_info_title">Informazioni di sistema</string>
+    <string name="sysinfo_search_hint">Cerca parametri di sistema..</string>
+    <string name="sysinfo_search_empty">Nessun parametro corrisponde alla ricerca</string>
+    <string name="sysinfo_action_collapse_all">Comprimi tutto</string>
+    <string name="sysinfo_action_expand_all">Espandi tutto</string>
+    <string name="sysinfo_action_copy_section">Copia sezione</string>
+    <string name="sysinfo_toast_section_copied">Sezione copiata: %s</string>
+    <string name="export_logs_no_share_target">Nessuna app disponibile per condividere l\'archivio dei log</string>
+    <string name="s0116_toast_saved_to_downloads">Salvato in Download: %1$s</string>
+    <string name="system_info_save_failed">Impossibile salvare le informazioni di sistema in Download</string>
+    <string name="system_info_reveal_confirm_title">Copiare il rapporto completo?</string>
+    <string name="system_info_reveal_confirm_message">La copia includerà valori sensibili (hash della firma, indirizzi locali, percorsi di montaggio). Continuare?</string>
+    <string name="system_info_copy_full_report">Copia il rapporto completo</string>
+    <string name="copy">Copia</string>
+    <string name="save">Salva</string>
+    <string name="share">Condividi</string>
+    <string name="help">Aiuto</string>
+    <string name="cancel">Annulla</string>
+    <string name="copied_to_clipboard">Copiato negli appunti</string>
+    <string name="sysinfo_battery_unavailable">Non disponibile</string>
+    <string name="sysinfo_battery_saver_on">Attivo</string>
+    <string name="sysinfo_battery_saver_off">Disattivato</string>
+    <string name="sysinfo_battery_duration">%1$d h %2$d min</string>
+
+    <!-- Wear OS system info report receiver strings (S0005) -->
+    <string name="wear_system_info_channel_name">Informazioni di sistema dell\'orologio</string>
+    <string name="wear_system_info_notification_title">Rapporto dell\'orologio ricevuto</string>
+    <string name="wear_system_info_notification_text">Tocca per aprire o inviare il rapporto</string>
+    <string name="wear_system_info_share_subject">Informazioni di sistema dell\'orologio Fast Media Sorter &amp; Organizer</string>
+
+    <!-- Notification permission request on the System info screen (S0011) -->
+    <string name="notifications_prompt_title">Consentire le notifiche?</string>
+    <string name="notifications_prompt_message">DeviceInfo mostra una notifica quando l\'orologio invia un rapporto sulle informazioni di sistema, e da lì apri o condividi il rapporto. Finché le notifiche sono disattivate, Invia al telefono sull\'orologio viene rifiutato.</string>
+    <string name="notifications_prompt_continue">Continua</string>
+    <string name="notifications_prompt_later">Non ora</string>
+    <string name="notifications_denied_message">Le notifiche sono disattivate, quindi i rapporti dell\'orologio vengono rifiutati</string>
+    <string name="notifications_open_settings">Impostazioni</string>
+    <string name="sysinfo_action_notifications">Attiva le notifiche</string>
+    <string name="sysinfo_action_interface_size">Dimensione interfaccia</string>
+    <string name="sysinfo_interface_size_option">%1$d %%</string>
+    <string name="sysinfo_action_color_theme">Tema colori</string>
+    <string-array name="sysinfo_color_theme_options">
+        <item>Automatico (come il dispositivo)</item>
+        <item>Chiaro</item>
+        <item>Scuro</item>
+        <item>Verde scuro</item>
+        <item>Blu scuro</item>
+        <item>Rosso scuro</item>
+        <item>Verde chiaro</item>
+        <item>Blu chiaro</item>
+        <item>Rosso chiaro</item>
+    </string-array>
+    <!-- Extended metrics of the base sections, Sensors and Media &amp; Audio -->
+    <string name="sysinfo_battery_on_external_power">Con alimentazione esterna</string>
+    <string name="sysinfo_field_accessibility">Accessibilità / TalkBack</string>
+    <string name="sysinfo_field_animation_scales">Scala delle animazioni</string>
+    <string name="sysinfo_field_app_storage_size">Dimensione app / dati / cache</string>
+    <string name="sysinfo_field_audio_capabilities">Funzionalità audio</string>
+    <string name="sysinfo_field_audio_outputs">Uscite audio</string>
+    <string name="sysinfo_field_audio_ringer">Modalità suoneria</string>
+    <string name="sysinfo_field_audio_sample_rate">Frequenza di campionamento nativa / buffer</string>
+    <string name="sysinfo_field_auto_time">Ora automatica / Fuso orario automatico</string>
+    <string name="sysinfo_field_awake_deep_sleep">Attivo / Sospensione profonda</string>
+    <string name="sysinfo_field_baseband">Baseband</string>
+    <string name="sysinfo_field_battery_charge_counter">Contatore di carica</string>
+    <string name="sysinfo_field_battery_charging_policy">Modalità di ricarica</string>
+    <string name="sysinfo_field_battery_current_avg">Corrente media</string>
+    <string name="sysinfo_field_battery_cycles">Numero di cicli</string>
+    <string name="sysinfo_field_bench_cpu_multi">CPU multi-thread</string>
+    <string name="sysinfo_field_bench_cpu_single">CPU single-thread</string>
+    <string name="sysinfo_field_board">Board</string>
+    <string name="sysinfo_field_brand">Marca</string>
+    <string name="sysinfo_field_brightness">Luminosità</string>
+    <string name="sysinfo_field_camera_apertures">Aperture</string>
+    <string name="sysinfo_field_camera_capabilities">RAW / 10 bit</string>
+    <string name="sysinfo_field_camera_flash">Flash</string>
+    <string name="sysinfo_field_camera_hw_level">Livello hardware</string>
+    <string name="sysinfo_field_camera_max_video">Video massimo</string>
+    <string name="sysinfo_field_camera_stabilization">Stabilizzazione</string>
+    <string name="sysinfo_field_cpu_frequencies">Frequenze CPU</string>
+    <string name="sysinfo_field_dev_adb">Opzioni sviluppatore / ADB</string>
+    <string name="sysinfo_field_display_cutout">Ritaglio del display</string>
+    <string name="sysinfo_field_display_diagonal">Dimensione fisica</string>
+    <string name="sysinfo_field_drm_widevine">DRM Widevine</string>
+    <string name="sysinfo_field_env_light">Luce ambientale</string>
+    <string name="sysinfo_field_env_magnetic">Campo magnetico</string>
+    <string name="sysinfo_field_env_pressure">Pressione atmosferica</string>
+    <string name="sysinfo_field_first_day_of_week">Primo giorno della settimana</string>
+    <string name="sysinfo_field_form_factor">Fattore di forma</string>
+    <string name="sysinfo_field_hardware_name">Hardware</string>
+    <string name="sysinfo_field_hdr_types">Formati HDR e luminanza</string>
+    <string name="sysinfo_field_hw_features">Funzionalità hardware</string>
+    <string name="sysinfo_field_hw_video_codecs">Codec video hardware</string>
+    <string name="sysinfo_field_jvm_heap_used">Heap Java (usato / max)</string>
+    <string name="sysinfo_field_jvm_version">Java VM</string>
+    <string name="sysinfo_field_last_exit_reason">Ultimo motivo di uscita</string>
+    <string name="sysinfo_field_measurement_system">Sistema di misura</string>
+    <string name="sysinfo_field_media_perf_class">Classe di prestazioni multimediali</string>
+    <string name="sysinfo_field_memory_class">Classe di memoria</string>
+    <string name="sysinfo_field_native_heap">Heap nativo</string>
+    <string name="sysinfo_field_navigation_mode">Modalità di navigazione</string>
+    <string name="sysinfo_field_net_bandwidth">Larghezza di banda del collegamento (down / up)</string>
+    <string name="sysinfo_field_net_bt_nfc">Bluetooth / NFC</string>
+    <string name="sysinfo_field_net_dns">DNS / DNS privato</string>
+    <string name="sysinfo_field_net_ipv6">Indirizzo IPv6</string>
+    <string name="sysinfo_field_net_validated">Convalidata / Captive portal</string>
+    <string name="sysinfo_field_net_wifi_capabilities">Bande e standard Wi-Fi</string>
+    <string name="sysinfo_field_net_wifi_details">Collegamento Wi-Fi</string>
+    <string name="sysinfo_field_os_codename">Nome in codice</string>
+    <string name="sysinfo_field_os_incremental">Build incrementale</string>
+    <string name="sysinfo_field_package_name">Pacchetto</string>
+    <string name="sysinfo_field_play_services">Servizi Google Play</string>
+    <string name="sysinfo_field_ram_threshold">Soglia di memoria insufficiente</string>
+    <string name="sysinfo_field_ram_used">RAM utilizzata</string>
+    <string name="sysinfo_field_refresh_rate_range">Intervallo della frequenza di aggiornamento</string>
+    <string name="sysinfo_field_screen_timeout">Timeout dello schermo</string>
+    <string name="sysinfo_field_sdk_target_min">SDK di destinazione / minimo</string>
+    <string name="sysinfo_field_sensors_count">Sensori totali</string>
+    <string name="sysinfo_field_sensors_key">Sensori principali</string>
+    <string name="sysinfo_field_sensors_list">Hardware dei sensori</string>
+    <string name="sysinfo_field_sku">SKU</string>
+    <string name="sysinfo_field_standby_bucket">Bucket standby</string>
+    <string name="sysinfo_field_storage_data_partition">Partizione dati</string>
+    <string name="sysinfo_field_storage_encryption">Crittografia dei file</string>
+    <string name="sysinfo_field_storage_used">Usato</string>
+    <string name="sysinfo_field_storage_volumes">Volumi di archiviazione</string>
+    <string name="sysinfo_field_swap_zram">Swap / ZRAM</string>
+    <string name="sysinfo_field_thermal_headroom">Margine termico</string>
+    <string name="sysinfo_field_thermal_status">Stato termico</string>
+    <string name="sysinfo_field_uptime">Tempo di attività del sistema</string>
+    <string name="sysinfo_field_user_system">Utente di sistema</string>
+    <string name="sysinfo_field_user_unlocked">Archiviazione sbloccata</string>
+    <string name="sysinfo_field_user_work_profile">Profilo di lavoro</string>
+    <string name="sysinfo_field_vulkan">Vulkan</string>
+    <string name="sysinfo_field_webview">Provider WebView</string>
+    <string name="sysinfo_section_media_audio">Media e audio</string>
+    <string name="sysinfo_section_sensors">Sensori</string>
+    <string name="sysinfo_group_expanded">Espanso</string>
+    <string name="sysinfo_group_collapsed">Compresso</string>
+    <string name="sysinfo_search_shortcut_tooltip">Cerca (Ctrl+F)</string>
+    <string name="sysinfo_save_shortcut_tooltip">Salva (Ctrl+S)</string>
+    <string name="sysinfo_help_shortcut_tooltip">Guida (F1)</string>
+
+    <!-- Help viewer (S0024) -->
+    <string name="help_open_on_site">Apri in una nuova finestra sul sito</string>
+    <string name="help_open_site_failed">Nessuna app disponibile per aprire il sito</string>
+
+    <!-- Launch splash screen (DEVINF-0061) -->
+    <string name="splash_slogan">Tutto su questo dispositivo..</string>
+
+    <!-- About dialog (ABOUT-PAGE 1.1, DEVINF-0076 / DEVINF-0077) -->
+    <string name="sysinfo_action_about">Informazioni su DeviceInfo</string>
+    <string name="sysinfo_about_description">Mostra informazioni complete su hardware, sistema, batteria, sensori, fotocamere e rete del telefono Android e riceve i rapporti dell\'orologio dall\'app complementare per Wear OS.</string>
+    <string name="sysinfo_about_version">Versione: %1$s (%2$d)</string>
+    <string name="sysinfo_about_author">Autore: %1$s</string>
+    <string name="sysinfo_about_watch_app">DeviceInfo per Wear OS: un\'app complementare per orologi Wear OS mostra a colpo d\'occhio hardware, salute, sensori, batteria e Wi-Fi dell\'orologio, con Invia al telefono.</string>
+    <string name="sysinfo_about_product_page">Pagina del prodotto: %1$s</string>
+    <string name="sysinfo_about_help">Guida e documentazione: %1$s</string>
+    <string name="sysinfo_about_privacy">Informativa sulla privacy: %1$s</string>
+    <string name="sysinfo_about_license">Licenza (MIT): %1$s</string>
+    <string name="sysinfo_about_source">Codice sorgente: %1$s</string>
+</resources>

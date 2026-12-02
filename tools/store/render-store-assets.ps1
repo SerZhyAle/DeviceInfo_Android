@@ -1,7 +1,7 @@
 #requires -Version 7.0
 <#
 .SYNOPSIS
-    Renders the Google Play listing graphics of DeviceInfo from the launcher glyph's geometry, or checks that the
+    Renders the Google Play listing graphics of DeviceInfo from the identity master, or checks that the
     committed files are that render (-Check).
 
 .DESCRIPTION
@@ -10,13 +10,12 @@
     site/assets/icon-512.png          the same icon, the link-preview image of the hosted privacy pages
     site/assets/social-card-1200x630.png   1200 x 630 link-preview card (og:image) of the landing pages (S0012)
 
-    The geometry is the one of phone/src/main/res/drawable/ic_launcher_foreground.xml (and the watch copy): a ring
-    of radius 26 and stroke 6, a dot of radius 4 at (54, 41) and a stem 7 wide from y 49 to y 70, on the canvas
-    of 108 units centred at (54, 54), over the background colour #0D47A1. The listing icon shows the whole canvas
-    instead of the 72-unit visible circle of a launcher, so the glyph is drawn 1.5 times larger.
-    Needs Windows (System.Drawing). Re-run it after changing the glyph; the PNGs are render targets, never edited.
+    docs\github\social-preview-1280x640.png  1280 x 640 repository social preview
 
-    -Check (S0036, DOC-INTERNAL-QUALITY rule 4) renders the four files into a scratch folder of the operating system
+    The master supplies the layered emblem and plate. Needs Windows (System.Drawing). Re-run it after changing
+    the master; the PNGs are render targets, never edited.
+
+    -Check (S0036, DOC-INTERNAL-QUALITY rule 4) renders the five files into a scratch folder of the operating system
     and compares the decoded pixels of each render with the committed file. The pixels are compared, not the PNG
     bytes: System.Drawing saves through GDI+, a component of the Windows build, so an unchanged picture can come out
     with other bytes on another build. Both sides are decoded by the same decoder in the same run. The scratch folder
@@ -39,29 +38,30 @@ param(
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
-# The four render targets, relative to the repository root. The site icon is a copy of the listing icon.
+# The five render targets, relative to the repository root. The site icon is a copy of the listing icon.
 $targets = @(
     'docs\play\icon-512.png',
     'docs\play\feature-graphic-1024x500.png',
     'site\assets\social-card-1200x630.png',
-    'site\assets\icon-512.png'
+    'site\assets\icon-512.png',
+    'docs\github\social-preview-1280x640.png'
 )
 
-$background = [System.Drawing.ColorTranslator]::FromHtml('#0D47A1')
+. (Join-Path $PSScriptRoot '../identity/_svg-path.ps1')
 
-# Draws the glyph with its centre at ($cx, $cy); $unit is the size in pixels of one geometry unit.
-function Draw-Glyph {
-    param([System.Drawing.Graphics]$G, [single]$cx, [single]$cy, [single]$unit)
-    $white = [System.Drawing.Brushes]::White
-    $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::White, (6 * $unit))
+function Draw-Master {
+    param([Drawing.Graphics]$G, [single]$cx, [single]$cy, [single]$size)
+
+    $scale = [single]($size / $masterSize)
+    $state = $G.Save()
     try {
-        $r = 26 * $unit
-        $G.DrawEllipse($pen, $cx - $r, $cy - $r, 2 * $r, 2 * $r)
+        $G.TranslateTransform(($cx - $size / 2.0), ($cy - $size / 2.0))
+        $G.ScaleTransform($scale, $scale)
+        foreach ($layer in $masterRenderLayers) {
+            $G.FillPath($layer.Brush, $layer.Path)
+        }
     }
-    finally { $pen.Dispose() }
-    $dot = 4 * $unit
-    $G.FillEllipse($white, $cx - $dot, $cy + (41 - 54) * $unit - $dot, 2 * $dot, 2 * $dot)
-    $G.FillRectangle($white, $cx - 3.5 * $unit, $cy + (49 - 54) * $unit, 7 * $unit, 21 * $unit)
+    finally { $G.Restore($state) }
 }
 
 function New-Canvas {
@@ -74,16 +74,42 @@ function New-Canvas {
     [pscustomobject]@{ Bitmap = $bmp; Graphics = $g }
 }
 
-# Writes the four render targets under $RenderRoot.
 function Save-StoreGraphics {
+    param([string]$RenderRoot)
+
+    $master = Join-Path $Root 'assets/identity/master/mark.svg'
+    $masterData = Read-IdentityMaster $master
+    $background = [Drawing.ColorTranslator]::FromHtml($masterData.Plate)
+    $masterSize = [single]$masterData.Size
+    $masterRenderLayers = [System.Collections.Generic.List[object]]::new()
+    try {
+        foreach ($layer in $masterData.Layers) {
+            $baseColor = [Drawing.ColorTranslator]::FromHtml($layer.Fill)
+            $alphaByte = [int][Math]::Round([Math]::Max(0.0, [Math]::Min(1.0, $layer.Opacity)) * 255.0)
+            $color = [Drawing.Color]::FromArgb($alphaByte, $baseColor.R, $baseColor.G, $baseColor.B)
+            $path = New-IdentityGraphicsPath -PathData $layer.D -FillRule $layer.FillRule
+            $brush = [Drawing.SolidBrush]::new($color)
+            $masterRenderLayers.Add([pscustomobject]@{ Path = $path; Brush = $brush })
+        }
+        Save-StoreCanvases -RenderRoot $RenderRoot
+    }
+    finally {
+        foreach ($item in $masterRenderLayers) {
+            if ($item.Path) { $item.Path.Dispose() }
+            if ($item.Brush) { $item.Brush.Dispose() }
+        }
+    }
+}
+
+function Save-StoreCanvases {
     param([string]$RenderRoot)
 
     $outDir = Join-Path $RenderRoot 'docs\play'
     New-Item -ItemType Directory -Force $outDir | Out-Null
 
-    # Listing icon.
+    # Listing icon: full-bleed 512 x 512 master render (Play applies its own mask).
     $icon = New-Canvas -Width 512 -Height 512
-    Draw-Glyph -G $icon.Graphics -cx 256 -cy 256 -unit ((512 / 108) * 1.5)
+    Draw-Master -G $icon.Graphics -cx 256 -cy 256 -size 512
     $icon.Graphics.Dispose()
     $iconPath = Join-Path $outDir 'icon-512.png'
     $icon.Bitmap.Save($iconPath, [System.Drawing.Imaging.ImageFormat]::Png)
@@ -93,35 +119,46 @@ function Save-StoreGraphics {
     New-Item -ItemType Directory -Force $siteAssets | Out-Null
     Copy-Item -LiteralPath $iconPath -Destination (Join-Path $siteAssets 'icon-512.png') -Force
 
-    # Feature graphic: the glyph on the left, the name on the right.
+    # Feature graphic: the layered emblem on the left, the name on the right.
     $feature = New-Canvas -Width 1024 -Height 500
-    Draw-Glyph -G $feature.Graphics -cx 250 -cy 250 -unit 5.2
+    Draw-Master -G $feature.Graphics -cx 250 -cy 250 -size 380
     $font = New-Object System.Drawing.Font('Segoe UI Semibold', 88, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
     try {
         $format = New-Object System.Drawing.StringFormat
         $format.LineAlignment = [System.Drawing.StringAlignment]::Center
         $feature.Graphics.DrawString('DeviceInfo', $font, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF(470, 0, 540, 500)), $format)
     }
-    finally { $font.Dispose() }
+    finally { $format.Dispose(); $font.Dispose() }
     $feature.Graphics.Dispose()
     $featurePath = Join-Path $outDir 'feature-graphic-1024x500.png'
     $feature.Bitmap.Save($featurePath, [System.Drawing.Imaging.ImageFormat]::Png)
     $feature.Bitmap.Dispose()
 
-    # Social card of the landing (S0012): the same layout at the 1200 x 630 of an Open Graph preview, locale-neutral.
-    $social = New-Canvas -Width 1200 -Height 630
-    Draw-Glyph -G $social.Graphics -cx 300 -cy 315 -unit 6.4
-    $socialFont = New-Object System.Drawing.Font('Segoe UI Semibold', 104, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+    Save-SocialCard -Path (Join-Path $siteAssets 'social-card-1200x630.png') -Width 1200 -Height 630
+    Save-SocialCard -Path (Join-Path $RenderRoot 'docs/github/social-preview-1280x640.png') -Width 1280 -Height 640
+}
+
+function Save-SocialCard {
+    param([string]$Path, [int]$Width, [int]$Height)
+
+    [IO.Directory]::CreateDirectory((Split-Path -Parent $Path)) | Out-Null
+    $social = New-Canvas -Width $Width -Height $Height
+    $font = [Drawing.Font]::new('Segoe UI Semibold', 104, [Drawing.FontStyle]::Regular, [Drawing.GraphicsUnit]::Pixel)
+    $format = [Drawing.StringFormat]::new()
     try {
-        $socialFormat = New-Object System.Drawing.StringFormat
-        $socialFormat.LineAlignment = [System.Drawing.StringAlignment]::Center
-        $social.Graphics.DrawString('DeviceInfo', $socialFont, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF(560, 0, 620, 630)), $socialFormat)
+        Draw-Master -G $social.Graphics -cx ($Width / 4) -cy ($Height / 2) -size 450
+        $format.LineAlignment = [System.Drawing.StringAlignment]::Center
+        $textX = $Width / 4 + 260
+        $bounds = [Drawing.RectangleF]::new($textX, 0, ($Width - $textX - 20), $Height)
+        $social.Graphics.DrawString('DeviceInfo', $font, [Drawing.Brushes]::White, $bounds, $format)
+        $social.Bitmap.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
     }
-    finally { $socialFont.Dispose() }
-    $social.Graphics.Dispose()
-    $socialPath = Join-Path $siteAssets 'social-card-1200x630.png'
-    $social.Bitmap.Save($socialPath, [System.Drawing.Imaging.ImageFormat]::Png)
-    $social.Bitmap.Dispose()
+    finally {
+        $format.Dispose()
+        $font.Dispose()
+        $social.Graphics.Dispose()
+        $social.Bitmap.Dispose()
+    }
 }
 
 # The decoded pixels of a PNG as 32-bit ARGB rows: the size and the SHA-256 of the rows. Both sides of a comparison

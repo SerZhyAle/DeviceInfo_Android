@@ -135,6 +135,18 @@
     <string name="sysinfo_action_notifications">Turn on notifications</string>
     <string name="sysinfo_action_interface_size">Interface size</string>
     <string name="sysinfo_interface_size_option">%1$d %%</string>
+    <string name="sysinfo_action_color_theme">Color theme</string>
+    <string-array name="sysinfo_color_theme_options">
+        <item>Auto (follow device)</item>
+        <item>Light</item>
+        <item>Dark</item>
+        <item>Dark Green</item>
+        <item>Dark Blue</item>
+        <item>Dark Red</item>
+        <item>Light Green</item>
+        <item>Light Blue</item>
+        <item>Light Red</item>
+    </string-array>
     <!-- Extended metrics of the base sections, Sensors and Media &amp; Audio -->
     <string name="sysinfo_battery_on_external_power">On external power</string>
     <string name="sysinfo_field_accessibility">Accessibility / TalkBack</string>
@@ -229,4 +241,21 @@
     <!-- Help viewer (S0024) -->
     <string name="help_open_on_site">Open on the site</string>
     <string name="help_open_site_failed">No app available to open the site</string>
+
+    <!-- Launch splash screen (DEVINF-0061) -->
+    <string name="splash_slogan">All about this device..</string>
+
+    <!-- About dialog (ABOUT-PAGE 1.1, DEVINF-0076 / DEVINF-0077) -->
+    <string name="sysinfo_action_about">About DeviceInfo</string>
+    <string name="sysinfo_about_description">Shows full hardware, system, battery, sensor, camera and network information on your Android phone and receives watch reports from the Wear OS companion app.</string>
+    <string name="sysinfo_about_version">Version: %1$s (%2$d)</string>
+    <string name="sysinfo_about_author">Author: %1$s</string>
+    <string name="sysinfo_about_author_name" translatable="false">Serhii Zhyhunenko</string>
+    <string name="sysinfo_about_author_site" translatable="false">https://sza.od.ua</string>
+    <string name="sysinfo_about_watch_app">DeviceInfo for Wear OS: a companion app for Wear OS watches exists and shows glanceable watch hardware, health, sensors, battery and Wi-Fi sections with Send to phone.</string>
+    <string name="sysinfo_about_product_page">Product page: %1$s</string>
+    <string name="sysinfo_about_help">Help and documentation: %1$s</string>
+    <string name="sysinfo_about_privacy">Privacy policy: %1$s</string>
+    <string name="sysinfo_about_license">License (MIT): %1$s</string>
+    <string name="sysinfo_about_source">Source code: %1$s</string>
 </resources>

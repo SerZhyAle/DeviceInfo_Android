@@ -1,13 +1,16 @@
-#requires -Version 7.0
+﻿#requires -Version 7.0
 <#
 .SYNOPSIS
     The internal documentation gate (S0034): DOC-INTERNAL-QUALITY rules 1, 2, 3, 5, 6 and 7 over the maintained
     corpus of this repository.
 
 .DESCRIPTION
-    The corpus is declared in tools/docs/docs.config.json and never inferred: AGENTS.md, CLAUDE.md, README.md,
-    every file under docs/ and PLAN/, and the Markdown under tools/. Only files git tracks or could track (not
-    git-ignored) are read. The registry is docs/DOCUMENT_REGISTRY.jsonl.
+    The corpus is declared in tools/docs/docs.config.json and never inferred: README.md, trackable files under
+    docs/, assets/identity/README.md, assets/identity/identity-manifest.json and the Markdown under tools/.
+    Only files git tracks or could track (not git-ignored) are read, so local-only agent/portfolio files under
+    REPO-LAYOUT 0.12 rule 8 (CLAUDE.md, AGENTS.md, .claude/ including .claude/rules/ and .claude/commands/,
+    docs/contracts/, docs/DOCUMENT_REGISTRY.jsonl, docs/releases/) sit outside the published corpus. The
+    registry is docs/DOCUMENT_REGISTRY.jsonl.
 
       registry   rule 1 and rule 2. Every record carries the harness fields (id, title, category, audience, paths,
                  published, indexable, product_areas, update_triggers, generated) with a topic, a product area and

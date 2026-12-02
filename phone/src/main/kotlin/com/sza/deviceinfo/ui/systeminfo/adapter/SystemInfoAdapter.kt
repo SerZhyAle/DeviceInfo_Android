@@ -1,6 +1,5 @@
 package com.sza.deviceinfo.ui.systeminfo.adapter
 
-import android.content.Context
 import android.text.Layout
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -24,6 +23,13 @@ import com.sza.deviceinfo.ui.common.widget.CollapsibleSectionHeader
 import com.sza.deviceinfo.ui.systeminfo.model.SystemInfoListItem
 import com.google.android.material.R as MaterialR
 
+/**
+ * Adapter for the System information report list.
+ *
+ * DEVINF-0069 / CANONR-0181: aligns with the equal-width collapsed grid without caching packed header widths, while
+ * preserving the full 48 dp copy target (`system_info_group_copy_button_width`), tooltip, focus ring, and unbounded
+ * wrapped captions.
+ */
 class SystemInfoAdapter(
     private val onToggleSection: (String) -> Unit,
     private val onCopySection: (String) -> Unit,
@@ -36,46 +42,22 @@ class SystemInfoAdapter(
         is SystemInfoListItem.EmptyState -> TYPE_EMPTY
     }
 
-    private val headerWidthCache = HashMap<String, Int>()
-    private var headerPrototype: HeaderViewHolder? = null
-
-    private fun createHeaderHolder(context: Context) = HeaderViewHolder(
-        header = CollapsibleSectionHeader(context).apply {
-            val margin = resources.getDimensionPixelSize(R.dimen.margin_tiny)
-            layoutParams = RecyclerView.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply {
-                setMargins(margin, margin, margin, margin)
-            }
-        },
-        onToggleSection = onToggleSection,
-        onCopySection = onCopySection,
-    )
-
-    /**
-     * The width a collapsed [item] needs as a list cell, margins included, measured on a real header built the same
-     * way as the ones the list shows (S0023, exception E3). Cached by what the width depends on; the screen is
-     * recreated when the font or display scale changes, which discards the cache.
-     */
-    fun collapsedHeaderCellWidthPx(context: Context, item: SystemInfoListItem.SectionHeader): Int {
-        val cacheKey = "${item.title}\u0000${item.count}\u0000${item.iconRes ?: 0}"
-        return headerWidthCache.getOrPut(cacheKey) {
-            val holder = headerPrototype ?: createHeaderHolder(context).also { headerPrototype = it }
-            holder.bind(item.copy(isExpanded = false))
-            holder.itemView.measure(
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-            )
-            val margins = holder.itemView.layoutParams as ViewGroup.MarginLayoutParams
-            holder.itemView.measuredWidth + margins.leftMargin + margins.rightMargin
-        }
-    }
-
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
-            TYPE_HEADER -> createHeaderHolder(parent.context)
+            TYPE_HEADER -> HeaderViewHolder(
+                header = CollapsibleSectionHeader(parent.context).apply {
+                    val margin = resources.getDimensionPixelSize(R.dimen.margin_tiny)
+                    layoutParams = RecyclerView.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ).apply {
+                        setMargins(margin, margin, margin, margin)
+                    }
+                },
+                onToggleSection = onToggleSection,
+                onCopySection = onCopySection,
+            )
             TYPE_FIELD -> FieldViewHolder(
                 binding = ItemSystemInfoFieldBinding.inflate(inflater, parent, false),
                 onCopyField = onCopyField,
@@ -111,10 +93,14 @@ class SystemInfoAdapter(
             TooltipCompat.setTooltipText(this, contentDescription)
             isFocusable = true
             isClickable = true
+            id = View.generateViewId()
+            // DeviceInfo keeps csh_toggleRow as the focusable sibling of csh_trailingSlot (DEVINF-0084/DEVINF-0088).
+            nextFocusLeftId = R.id.csh_toggleRow
         }
 
         init {
             header.setTrailingControl(copyButton)
+            header.setHeaderNextFocusRightId(copyButton.id)
             header.setHeaderPadding(
                 header.resources.getDimensionPixelSize(R.dimen.system_info_group_padding_horizontal),
                 header.resources.getDimensionPixelSize(R.dimen.system_info_group_padding_vertical),
@@ -122,6 +108,7 @@ class SystemInfoAdapter(
             header.setLeadingSpacing(header.resources.getDimensionPixelSize(R.dimen.system_info_group_leading_spacing))
             header.setTitleTextSizePx(header.resources.getDimension(R.dimen.system_info_group_title_text_size))
             header.setTitleBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+            header.setTitleUnbounded()
         }
 
         fun bind(item: SystemInfoListItem.SectionHeader) {

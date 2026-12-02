@@ -2,11 +2,19 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!-- DEVINF-0069 (FMS_A S4798): report actions sit in overflow so the toolbar title is not clipped in portrait. -->
     <item
         android:id="@+id/action_system_info_copy"
         android:icon="@drawable/ic_copy"
         android:title="@string/copy"
-        app:showAsAction="always" />
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_system_info_copy_full"
+        android:icon="@drawable/ic_copy"
+        android:title="@string/system_info_copy_full_report"
+        android:visible="false"
+        app:showAsAction="never" />
 
     <item
         android:id="@+id/action_system_info_save"
@@ -14,19 +22,19 @@
         android:alphabeticModifiers="CTRL"
         android:icon="@drawable/ic_save"
         android:title="@string/save"
-        app:showAsAction="always" />
+        app:showAsAction="never" />
 
     <item
         android:id="@+id/action_system_info_expand_collapse"
         android:icon="@drawable/ic_expand_less"
         android:title="@string/sysinfo_action_collapse_all"
-        app:showAsAction="ifRoom" />
+        app:showAsAction="never" />
 
     <item
         android:id="@+id/action_system_info_share"
         android:icon="@drawable/ic_share"
         android:title="@string/share"
-        app:showAsAction="always" />
+        app:showAsAction="never" />
 
     <item
         android:id="@+id/action_help"
@@ -44,10 +52,21 @@
         android:visible="false"
         app:showAsAction="never" />
 
-    <!-- The interface size choice (S0023, exception E1) lives in the same overflow popup and has no glyph for the same
-         reason, so the popup stays a sibling set of titles. -->
+    <!-- Interface size (S0023, exception E1), Color theme (DEVINF-0069), and About (DEVINF-0076 / DEVINF-0077,
+         ABOUT-PAGE rule 1) live in the same overflow popup and have no glyph for the same reason, so the popup stays
+         a sibling set of titles. -->
     <item
         android:id="@+id/action_system_info_interface_size"
         android:title="@string/sysinfo_action_interface_size"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_system_info_color_theme"
+        android:title="@string/sysinfo_action_color_theme"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_system_info_about"
+        android:title="@string/sysinfo_action_about"
         app:showAsAction="never" />
 </menu>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEVINF-0061: splash icon entrance; targets match group names in ic_splash_app_brand.xml. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_splash_app_brand">
+    <target
+        android:name="mark"
+        android:animation="@animator/splash_mark_scale" />
+    <target
+        android:name="wordmark"
+        android:animation="@animator/splash_text_enter" />
+    <target
+        android:name="slogan"
+        android:animation="@animator/splash_slogan_enter" />
+</animated-vector>

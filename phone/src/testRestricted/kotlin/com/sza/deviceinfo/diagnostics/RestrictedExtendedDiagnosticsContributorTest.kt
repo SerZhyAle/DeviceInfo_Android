@@ -7,6 +7,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import com.sza.deviceinfo.R
 import com.sza.deviceinfo.core.systeminfo.BatteryDetailsCollector
+import com.sza.deviceinfo.core.systeminfo.ExtendedDiagnosticsContributor
 import com.sza.deviceinfo.core.systeminfo.ExtendedDiagnosticsSection
 import com.sza.deviceinfo.core.systeminfo.MediaAudioDiagnosticsCollector
 import com.sza.deviceinfo.core.systeminfo.PlatformDetailsCollector
@@ -137,22 +138,28 @@ class RestrictedExtendedDiagnosticsContributorTest {
     }
 
     @Test
-    fun `sensitive values are masked in the masked text and shown only in the full text`() {
-        val report = useCaseWith(RestrictedExtendedDiagnosticsContributor(context)).invoke()
+    fun `sensitive values are masked in sections and masked text and shown only in the full text`() {
+        val contributedSections = RestrictedExtendedDiagnosticsContributor(context).sections()
+        val rawByLabel = contributedSections.flatMap { it.fields }.associate { it.label to it.value }
+        val report = useCaseWith(object : ExtendedDiagnosticsContributor {
+            override fun sections(): List<ExtendedDiagnosticsSection> = contributedSections
+        }).invoke()
 
         assertTrue(report.hasSensitive)
         val restricted = report.sections.filter { it.group in expectedGroups }
         assertEquals(expectedGroups.size, restricted.size)
         expectedSensitiveLabels.forEach { label ->
-            val value = restricted.flatMap { it.fields }.single { it.first == label }.second
+            val sectionValue = restricted.flatMap { it.fields }.single { it.first == label }.second
+            val rawValue = checkNotNull(rawByLabel[label]) { "raw value missing for $label" }
+            assertEquals("$label is redacted in sections", REDACTED, sectionValue)
             assertTrue("$label is redacted in the masked text", report.maskedText.contains("  $label: $REDACTED"))
-            assertFalse("$label value must not be in the masked text", report.maskedText.contains("  $label: $value"))
-            assertTrue("$label value is in the full text", report.fullText.contains("  $label: $value"))
+            assertFalse("$label value must not be in the masked text", report.maskedText.contains("  $label: $rawValue"))
+            assertTrue("$label value is in the full text", report.fullText.contains("  $label: $rawValue"))
             assertFalse("$label is not redacted in the full text", report.fullText.contains("  $label: $REDACTED"))
         }
     }
 
-    private fun useCaseWith(contributor: RestrictedExtendedDiagnosticsContributor) = GatherSystemInfoUseCase(
+    private fun useCaseWith(contributor: ExtendedDiagnosticsContributor) = GatherSystemInfoUseCase(
         context,
         setOf(contributor),
         GatherCameraDiagnosticsUseCase(context, CameraHardwareDataSource(context)),

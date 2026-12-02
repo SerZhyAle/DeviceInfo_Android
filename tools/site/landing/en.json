@@ -3,7 +3,6 @@
   "description": "See the full specification of your Android phone and Wear OS watch: hardware, battery charge speed, sensors, cameras and network.",
   "langAria": "Language",
   "navDocs": "Documentation",
-  "themeLabel": "Theme",
   "themeToLight": "Switch to light theme",
   "themeToDark": "Switch to dark theme",
   "getLabel": "Get it",
@@ -26,13 +25,13 @@
   "steps": [
     "Install DeviceInfo from Google Play on your phone.",
     "Open it. The report appears at once; tap the title of a group to fold or unfold it.",
-    "Use Copy, Save or Share in the toolbar for the whole report; one section can be copied on its own."
+    "Use Copy, Save or Share in the menu for the whole report; one section can be copied on its own."
   ],
   "watchTag": "Watch",
   "watchNote": "On a Wear OS watch, open the same Google Play listing to install the watch app, then tap Send to phone. It needs the watch paired with the phone and Google Play services on both; on Android 13 and later the phone asks once for permission to show the notification.",
   "featTitle": "What it shows",
   "featPhoneTitle": "On the phone",
-  "featPhoneText": "Grouped, collapsible sections of the device report, in the interface size you choose.",
+  "featPhoneText": "Grouped, collapsible sections of the device report, in the interface size and color theme you choose.",
   "phoneGroups": ["App", "Battery", "Cameras", "Device", "Display", "Hardware", "Locale", "Media and audio", "Memory", "Network", "OS", "Sensors", "Storage", "System", "Time", "User"],
   "featWatchTitle": "On the watch",
   "featWatchText": "Glanceable sections of the watch itself, remembered group choices, a choice of interface size, and Send to phone.",
@@ -75,12 +74,15 @@
   "types": [
     "Android media sorter",
     "Windows media and file manager",
+    "Browser media sorter",
     "Windows layout fixer",
     "Windows ebook converter",
     "Windows storage CLI",
     "Windows stream player",
     "Windows tray launcher",
     "AI-dev methodology",
+    "Android and Wear OS hiking kit",
+    "Android and Wear OS storage filler",
     "Portfolio"
   ]
 }

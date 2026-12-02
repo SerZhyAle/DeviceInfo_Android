@@ -73,9 +73,12 @@ The one-by-one notes table below must not be parsed as the matrix:
 $goodCatalog = @'
 {"id":"S0001","name":"draft-ticket","status":"Draft"}
 {"id":"S0009","name":"done-ticket","status":"Implemented"}
+{"id":"DEVINF-0003","name":"renamed-open-ticket","status":"Draft","formerIds":["S0003"]}
+{"id":"DEVINF-0005","name":"renamed-done-ticket","status":"Implemented","formerIds":["S0005"]}
 '@
 $goodArchive = @'
 {"id":"S0002","name":"old-ticket","status":"Archived"}
+{"id":"DEVINF-0006","name":"renamed-archived-ticket","status":"Archived","formerIds":["S0006"]}
 '@
 function New-GoodTree([string] $Root) {
     New-Item -ItemType Directory -Path $Root -Force | Out-Null
@@ -148,6 +151,52 @@ Set-Matrix $tree ($goodMatrix -replace 'planned deviceinfo-mob:S0001', 'planned 
 $json = Invoke-CheckJson $tree
 Expect 'planned cell with a foreign repo key exits 1' (Invoke-Check $tree) 1
 Expect-Contains 'planned foreign repo key reported' $json.mismatches 'deviceinfo-mob tickets only'
+
+# DEVINF-0056: the ticket prefix migration (DEVINF-0055) renamed open tickets to DEVINF-NNNN and kept the
+# old S-number in `formerIds`; a planned cell may carry either name.
+$tree = Join-Path $base 'planned-devinf-open'
+New-GoodTree $tree
+Set-Matrix $tree ($goodMatrix -replace 'planned deviceinfo-mob:S0001', 'planned deviceinfo-mob:DEVINF-0003')
+$json = Invoke-CheckJson $tree
+Expect 'planned cell with an open DEVINF id exits 0' (Invoke-Check $tree) 0
+Expect 'planned cell with an open DEVINF id is counted' $json.cells.phone.planned 1
+Expect 'planned cell with an open DEVINF id has no mismatch' $json.mismatches.Count 0
+
+$tree = Join-Path $base 'planned-former-open'
+New-GoodTree $tree
+Set-Matrix $tree ($goodMatrix -replace 'planned deviceinfo-mob:S0001', 'planned deviceinfo-mob:S0003')
+$json = Invoke-CheckJson $tree
+Expect 'planned cell with a former id of an open ticket exits 0' (Invoke-Check $tree) 0
+Expect 'planned cell with a former id is counted' $json.cells.phone.planned 1
+Expect 'planned cell with a former id has no mismatch' $json.mismatches.Count 0
+
+$tree = Join-Path $base 'planned-devinf-missing'
+New-GoodTree $tree
+Set-Matrix $tree ($goodMatrix -replace 'planned deviceinfo-mob:S0001', 'planned deviceinfo-mob:DEVINF-0099')
+$json = Invoke-CheckJson $tree
+Expect 'planned cell with a missing DEVINF ticket exits 1' (Invoke-Check $tree) 1
+Expect-Contains 'planned missing DEVINF ticket reported' $json.mismatches 'no such ticket in the store'
+
+$tree = Join-Path $base 'planned-former-closed'
+New-GoodTree $tree
+Set-Matrix $tree ($goodMatrix -replace 'planned deviceinfo-mob:S0001', 'planned deviceinfo-mob:S0005')
+$json = Invoke-CheckJson $tree
+Expect 'planned cell with a former id of a closed ticket exits 1' (Invoke-Check $tree) 1
+Expect-Contains 'planned former id of a closed ticket reported' $json.mismatches 'the ticket is Implemented'
+
+$tree = Join-Path $base 'planned-former-archived'
+New-GoodTree $tree
+Set-Matrix $tree ($goodMatrix -replace 'planned deviceinfo-mob:S0001', 'planned deviceinfo-mob:S0006')
+$json = Invoke-CheckJson $tree
+Expect 'planned cell with a former id of an archived ticket exits 1' (Invoke-Check $tree) 1
+Expect-Contains 'planned former id of an archived ticket reported' $json.mismatches 'archived'
+
+$tree = Join-Path $base 'planned-devinf-foreign'
+New-GoodTree $tree
+Set-Matrix $tree ($goodMatrix -replace 'planned deviceinfo-mob:S0001', 'planned fms_a:DEVINF-0003')
+$json = Invoke-CheckJson $tree
+Expect 'planned cell with a foreign repo key and a DEVINF id exits 1' (Invoke-Check $tree) 1
+Expect-Contains 'planned foreign repo key with a DEVINF id reported' $json.mismatches 'deviceinfo-mob tickets only'
 
 $tree = Join-Path $base 'duplicate-id'
 New-GoodTree $tree

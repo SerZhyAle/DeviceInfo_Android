@@ -2,6 +2,8 @@
 .kotlin/
 build/
 **/build/
+# Keep build helper scripts under tools/build/ trackable (tools/check-fast.ps1 and a.ps1 require them).
+!/tools/build/
 .idea/
 *.iml
 local.properties
@@ -22,3 +24,30 @@ play-service-account*.json
 *.snk
 /token
 /secret
+
+# Local specification workspace and archive.
+/PLAN/
+/PLAN/archive/
+
+# Local-only agent instructions, config, memory and portfolio/harness glue (REPO-LAYOUT 0.12 rule 8, RELEASE-LEDGER 0.3).
+/CLAUDE.md
+/AGENTS.md
+/GEMINI.md
+/.claude/
+/.agents/
+/.codex/
+/.gemini/
+/memory/
+/.sza-canon.json
+/.sza-profile.json
+/docs/contracts/
+/docs/DOCUMENT_REGISTRY.jsonl
+/docs/releases/
+/r0.ps1
+/r1.ps1
+/r2.ps1
+/r3.ps1
+/rm.ps1
+/rs.ps1
+/rw.ps1
+/tools/harness.ps1

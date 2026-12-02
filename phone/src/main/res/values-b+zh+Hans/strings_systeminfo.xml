@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- System info report: section titles -->
+    <string name="sysinfo_section_app">应用</string>
+    <string name="sysinfo_section_battery">电池</string>
+    <string name="sysinfo_section_benchmark">性能测试</string>
+    <string name="sysinfo_section_cameras">相机</string>
+    <string name="sysinfo_section_device">设备</string>
+    <string name="sysinfo_section_display">显示</string>
+    <string name="sysinfo_section_hardware">硬件</string>
+    <string name="sysinfo_section_locale">语言</string>
+    <string name="sysinfo_section_memory">内存</string>
+    <string name="sysinfo_section_network">网络</string>
+    <string name="sysinfo_section_os">操作系统</string>
+    <string name="sysinfo_section_storage">存储</string>
+    <string name="sysinfo_section_system">系统</string>
+    <string name="sysinfo_section_time">时间</string>
+    <string name="sysinfo_section_user">用户</string>
+
+    <!-- System info report: field labels -->
+    <string name="sysinfo_field_abis">ABI</string>
+    <string name="sysinfo_field_android_version">Android</string>
+    <string name="sysinfo_field_api_level">API 级别</string>
+    <string name="sysinfo_field_app_version">版本</string>
+    <string name="sysinfo_field_battery_health">健康度</string>
+    <string name="sysinfo_field_battery_level">电量</string>
+    <string name="sysinfo_field_battery_plug">电源</string>
+    <string name="sysinfo_field_battery_status">状态</string>
+    <string name="sysinfo_field_battery_technology">电池类型</string>
+    <string name="sysinfo_field_battery_temperature">温度</string>
+    <string name="sysinfo_field_battery_voltage">电压</string>
+    <string name="sysinfo_field_battery_current">电池电流</string>
+    <string name="sysinfo_field_battery_power">电池功率</string>
+    <string name="sysinfo_field_battery_saver">省电模式</string>
+    <string name="sysinfo_field_battery_capacity_estimate">估计容量</string>
+    <string name="sysinfo_field_battery_charge_time">充满所需时间</string>
+    <string name="sysinfo_field_battery_discharge_time">预计剩余时间</string>
+    <string name="sysinfo_field_bench_memory">内存速度</string>
+    <string name="sysinfo_field_bench_storage_read">存储读取</string>
+    <string name="sysinfo_field_bench_storage_write">存储写入</string>
+    <string name="sysinfo_field_boot_count">开机次数</string>
+    <string name="sysinfo_field_build">版本号</string>
+    <string name="sysinfo_field_build_type">构建类型</string>
+    <string name="sysinfo_field_camera_active_array">有效传感器区域</string>
+    <string name="sysinfo_field_camera_facing">朝向</string>
+    <string name="sysinfo_field_camera_focal">焦距</string>
+    <string name="sysinfo_field_camera_focus_distance">最近对焦</string>
+    <string name="sysinfo_field_camera_id">相机</string>
+    <string name="sysinfo_field_camera_max_photo">最大照片尺寸</string>
+    <string name="sysinfo_field_camera_max_photo_high_res">最大照片尺寸（高分辨率）</string>
+    <string name="sysinfo_field_camera_physical_of">物理透镜</string>
+    <string name="sysinfo_field_camera_sensor">传感器尺寸</string>
+    <string name="sysinfo_field_camera_zoom_range">变焦范围</string>
+    <string name="sysinfo_field_cpu_cores">CPU 核心数</string>
+    <string name="sysinfo_field_dark_mode">深色模式</string>
+    <string name="sysinfo_field_density">像素密度</string>
+    <string name="sysinfo_field_device_name">设备名称</string>
+    <string name="sysinfo_field_display_count">显示屏</string>
+    <string name="sysinfo_field_fingerprint">系统指纹</string>
+    <string name="sysinfo_field_first_install">首次安装</string>
+    <string name="sysinfo_field_font_scale">字体缩放</string>
+    <string name="sysinfo_field_gles">OpenGL ES</string>
+    <string name="sysinfo_field_hdr">HDR</string>
+    <string name="sysinfo_field_hour_format">小时制</string>
+    <string name="sysinfo_field_input_method">输入法</string>
+    <string name="sysinfo_field_installer">安装来源</string>
+    <string name="sysinfo_field_kernel">内核</string>
+    <string name="sysinfo_field_last_update">最后更新</string>
+    <string name="sysinfo_field_locale_current">当前</string>
+    <string name="sysinfo_field_locales">语言</string>
+    <string name="sysinfo_field_manufacturer">制造商</string>
+    <string name="sysinfo_field_max_heap">最大堆内存</string>
+    <string name="sysinfo_field_model">型号</string>
+    <string name="sysinfo_field_net_airplane">飞行模式</string>
+    <string name="sysinfo_field_net_ip">IP 地址</string>
+    <string name="sysinfo_field_net_metered">按流量计费</string>
+    <string name="sysinfo_field_net_transport">类型</string>
+    <string name="sysinfo_field_net_vpn">VPN</string>
+    <string name="sysinfo_field_orientation">屏幕方向</string>
+    <string name="sysinfo_field_process_bits">进程</string>
+    <string name="sysinfo_field_product">产品</string>
+    <string name="sysinfo_field_ram_available">可用内存</string>
+    <string name="sysinfo_field_ram_total">内存总量</string>
+    <string name="sysinfo_field_refresh_rate">刷新率</string>
+    <string name="sysinfo_field_resolution">分辨率</string>
+    <string name="sysinfo_field_security_patch">安全补丁</string>
+    <string name="sysinfo_field_smallest_width">最小宽度</string>
+    <string name="sysinfo_field_soc">SoC</string>
+    <string name="sysinfo_field_storage_available">可用</string>
+    <string name="sysinfo_field_storage_total">总量</string>
+    <string name="sysinfo_field_tags">构建标签</string>
+    <string name="sysinfo_field_time_current">当前</string>
+    <string name="sysinfo_field_timezone">时区</string>
+    <string name="sysinfo_field_user_name">名称</string>
+    <string name="sysinfo_field_wide_gamut">广色域</string>
+
+    <!-- System info screen and actions -->
+    <string name="settings_system_info_title">系统信息</string>
+    <string name="sysinfo_search_hint">搜索系统参数..</string>
+    <string name="sysinfo_search_empty">没有符合搜索条件的参数</string>
+    <string name="sysinfo_action_collapse_all">全部收起</string>
+    <string name="sysinfo_action_expand_all">全部展开</string>
+    <string name="sysinfo_action_copy_section">复制分区</string>
+    <string name="sysinfo_toast_section_copied">已复制分区：%s</string>
+    <string name="export_logs_no_share_target">没有可用于共享日志存档的应用程序</string>
+    <string name="s0116_toast_saved_to_downloads">已保存至下载：%1$s</string>
+    <string name="system_info_save_failed">无法将系统信息保存到“下载”文件夹</string>
+    <string name="system_info_reveal_confirm_title">能否复制完整报告？</string>
+    <string name="system_info_reveal_confirm_message">副本将包含敏感信息（签名哈希值、本地地址、挂载路径）。是否继续？</string>
+    <string name="system_info_copy_full_report">完整报告副本</string>
+    <string name="copy">复制</string>
+    <string name="save">保存</string>
+    <string name="share">分享</string>
+    <string name="help">帮助</string>
+    <string name="cancel">取消</string>
+    <string name="copied_to_clipboard">已复制到剪贴板</string>
+    <string name="sysinfo_battery_unavailable">不可用</string>
+    <string name="sysinfo_battery_saver_on">开</string>
+    <string name="sysinfo_battery_saver_off">关闭</string>
+    <string name="sysinfo_battery_duration">%1$d 小时 %2$d 分钟</string>
+
+    <!-- Wear OS system info report receiver strings (S0005) -->
+    <string name="wear_system_info_channel_name">手表系统信息</string>
+    <string name="wear_system_info_notification_title">已收到手表报告</string>
+    <string name="wear_system_info_notification_text">点按以打开或发送报告</string>
+    <string name="wear_system_info_share_subject">Fast Media Sorter &amp; Organizer 手表系统信息</string>
+
+    <!-- Notification permission request on the System info screen (S0011) -->
+    <string name="notifications_prompt_title">允许通知？</string>
+    <string name="notifications_prompt_message">当手表发送系统信息报告时，DeviceInfo 会显示一条通知，您可以从通知中打开或分享该报告。通知关闭期间，手表上的“发送到手机”将被拒绝。</string>
+    <string name="notifications_prompt_continue">继续</string>
+    <string name="notifications_prompt_later">以后再说</string>
+    <string name="notifications_denied_message">通知已关闭，因此来自手表的报告会被拒绝</string>
+    <string name="notifications_open_settings">设置</string>
+    <string name="sysinfo_action_notifications">开启通知</string>
+    <string name="sysinfo_action_interface_size">界面大小</string>
+    <string name="sysinfo_interface_size_option">%1$d %%</string>
+    <string name="sysinfo_action_color_theme">颜色主题</string>
+    <string-array name="sysinfo_color_theme_options">
+        <item>自动（跟随设备）</item>
+        <item>浅色</item>
+        <item>深色</item>
+        <item>深绿</item>
+        <item>深蓝</item>
+        <item>深红</item>
+        <item>浅绿</item>
+        <item>浅蓝</item>
+        <item>浅红</item>
+    </string-array>
+    <!-- Extended metrics of the base sections, Sensors and Media &amp; Audio -->
+    <string name="sysinfo_battery_on_external_power">外接电源</string>
+    <string name="sysinfo_field_accessibility">无障碍 / TalkBack</string>
+    <string name="sysinfo_field_animation_scales">动画缩放</string>
+    <string name="sysinfo_field_app_storage_size">应用 / 数据 / 缓存大小</string>
+    <string name="sysinfo_field_audio_capabilities">音频功能</string>
+    <string name="sysinfo_field_audio_outputs">音频输出</string>
+    <string name="sysinfo_field_audio_ringer">铃声模式</string>
+    <string name="sysinfo_field_audio_sample_rate">原生采样率 / 缓冲区</string>
+    <string name="sysinfo_field_auto_time">自动时间 / 自动时区</string>
+    <string name="sysinfo_field_awake_deep_sleep">唤醒 / 深度睡眠</string>
+    <string name="sysinfo_field_baseband">基带</string>
+    <string name="sysinfo_field_battery_charge_counter">电量计数器</string>
+    <string name="sysinfo_field_battery_charging_policy">充电模式</string>
+    <string name="sysinfo_field_battery_current_avg">平均电流</string>
+    <string name="sysinfo_field_battery_cycles">循环次数</string>
+    <string name="sysinfo_field_bench_cpu_multi">CPU 多线程</string>
+    <string name="sysinfo_field_bench_cpu_single">CPU 单线程</string>
+    <string name="sysinfo_field_board">主板</string>
+    <string name="sysinfo_field_brand">品牌</string>
+    <string name="sysinfo_field_brightness">亮度</string>
+    <string name="sysinfo_field_camera_apertures">光圈</string>
+    <string name="sysinfo_field_camera_capabilities">RAW / 10 位</string>
+    <string name="sysinfo_field_camera_flash">闪光灯</string>
+    <string name="sysinfo_field_camera_hw_level">硬件级别</string>
+    <string name="sysinfo_field_camera_max_video">最大视频</string>
+    <string name="sysinfo_field_camera_stabilization">防抖</string>
+    <string name="sysinfo_field_cpu_frequencies">CPU 频率</string>
+    <string name="sysinfo_field_dev_adb">开发者选项 / ADB</string>
+    <string name="sysinfo_field_display_cutout">屏幕挖孔</string>
+    <string name="sysinfo_field_display_diagonal">物理尺寸</string>
+    <string name="sysinfo_field_drm_widevine">Widevine DRM</string>
+    <string name="sysinfo_field_env_light">环境光</string>
+    <string name="sysinfo_field_env_magnetic">磁场</string>
+    <string name="sysinfo_field_env_pressure">大气压</string>
+    <string name="sysinfo_field_first_day_of_week">每周第一天</string>
+    <string name="sysinfo_field_form_factor">外形规格</string>
+    <string name="sysinfo_field_hardware_name">硬件</string>
+    <string name="sysinfo_field_hdr_types">HDR 格式和亮度</string>
+    <string name="sysinfo_field_hw_features">硬件功能</string>
+    <string name="sysinfo_field_hw_video_codecs">硬件视频编解码器</string>
+    <string name="sysinfo_field_jvm_heap_used">Java 堆（已用 / 最大）</string>
+    <string name="sysinfo_field_jvm_version">Java 虚拟机</string>
+    <string name="sysinfo_field_last_exit_reason">上次退出原因</string>
+    <string name="sysinfo_field_measurement_system">度量单位制</string>
+    <string name="sysinfo_field_media_perf_class">媒体性能等级</string>
+    <string name="sysinfo_field_memory_class">内存级别</string>
+    <string name="sysinfo_field_native_heap">原生堆</string>
+    <string name="sysinfo_field_navigation_mode">导航模式</string>
+    <string name="sysinfo_field_net_bandwidth">链路带宽（下行 / 上行）</string>
+    <string name="sysinfo_field_net_bt_nfc">蓝牙 / NFC</string>
+    <string name="sysinfo_field_net_dns">DNS / 私人 DNS</string>
+    <string name="sysinfo_field_net_ipv6">IPv6 地址</string>
+    <string name="sysinfo_field_net_validated">已验证 / 强制门户</string>
+    <string name="sysinfo_field_net_wifi_capabilities">Wi-Fi 频段和标准</string>
+    <string name="sysinfo_field_net_wifi_details">Wi-Fi 链路</string>
+    <string name="sysinfo_field_os_codename">代号</string>
+    <string name="sysinfo_field_os_incremental">增量版本</string>
+    <string name="sysinfo_field_package_name">软件包</string>
+    <string name="sysinfo_field_play_services">Google Play 服务</string>
+    <string name="sysinfo_field_ram_threshold">低内存阈值</string>
+    <string name="sysinfo_field_ram_used">已用 RAM</string>
+    <string name="sysinfo_field_refresh_rate_range">刷新率范围</string>
+    <string name="sysinfo_field_screen_timeout">屏幕超时</string>
+    <string name="sysinfo_field_sdk_target_min">目标 / 最低 SDK</string>
+    <string name="sysinfo_field_sensors_count">传感器总数</string>
+    <string name="sysinfo_field_sensors_key">关键传感器</string>
+    <string name="sysinfo_field_sensors_list">传感器硬件</string>
+    <string name="sysinfo_field_sku">SKU</string>
+    <string name="sysinfo_field_standby_bucket">待机分组</string>
+    <string name="sysinfo_field_storage_data_partition">数据分区</string>
+    <string name="sysinfo_field_storage_encryption">文件加密</string>
+    <string name="sysinfo_field_storage_used">已用</string>
+    <string name="sysinfo_field_storage_volumes">存储卷</string>
+    <string name="sysinfo_field_swap_zram">交换 / ZRAM</string>
+    <string name="sysinfo_field_thermal_headroom">温度余量</string>
+    <string name="sysinfo_field_thermal_status">温控状态</string>
+    <string name="sysinfo_field_uptime">系统运行时间</string>
+    <string name="sysinfo_field_user_system">系统用户</string>
+    <string name="sysinfo_field_user_unlocked">存储已解锁</string>
+    <string name="sysinfo_field_user_work_profile">工作资料</string>
+    <string name="sysinfo_field_vulkan">Vulkan</string>
+    <string name="sysinfo_field_webview">WebView 提供程序</string>
+    <string name="sysinfo_section_media_audio">媒体和音频</string>
+    <string name="sysinfo_section_sensors">传感器</string>
+    <string name="sysinfo_group_expanded">已展开</string>
+    <string name="sysinfo_group_collapsed">已折叠</string>
+    <string name="sysinfo_search_shortcut_tooltip">搜索 (Ctrl+F)</string>
+    <string name="sysinfo_save_shortcut_tooltip">保存 (Ctrl+S)</string>
+    <string name="sysinfo_help_shortcut_tooltip">帮助 (F1)</string>
+
+    <!-- Help viewer (S0024) -->
+    <string name="help_open_on_site">在网站的新窗口中打开</string>
+    <string name="help_open_site_failed">没有可打开网站的应用</string>
+
+    <!-- Launch splash screen (DEVINF-0061) -->
+    <string name="splash_slogan">关于此设备的一切..</string>
+
+    <!-- About dialog (ABOUT-PAGE 1.1, DEVINF-0076 / DEVINF-0077) -->
+    <string name="sysinfo_action_about">关于 DeviceInfo</string>
+    <string name="sysinfo_about_description">在您的 Android 手机上显示完整的硬件、系统、电池、传感器、相机和网络信息，并接收来自 Wear OS 配套应用的手表报告。</string>
+    <string name="sysinfo_about_version">版本：%1$s (%2$d)</string>
+    <string name="sysinfo_about_author">作者：%1$s</string>
+    <string name="sysinfo_about_watch_app">DeviceInfo for Wear OS：提供适用于 Wear OS 手表的配套应用，可一目了然地显示手表硬件、健康、传感器、电池和 Wi-Fi 部分，并支持发送到手机。</string>
+    <string name="sysinfo_about_product_page">产品页面：%1$s</string>
+    <string name="sysinfo_about_help">帮助和文档：%1$s</string>
+    <string name="sysinfo_about_privacy">隐私政策：%1$s</string>
+    <string name="sysinfo_about_license">许可证 (MIT)：%1$s</string>
+    <string name="sysinfo_about_source">源代码：%1$s</string>
+</resources>

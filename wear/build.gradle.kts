@@ -44,7 +44,8 @@ android {
         // FROZEN since the Play Console app was created with it (2026-11-13). MUST stay identical to the phone's
         // applicationId: the Data Layer routes by (package name, signing certificate) and drops anything whose
         // package name differs across the two devices, below the app - a mismatch is invisible to both sides.
-        // Declared once in gradle.properties; no applicationIdSuffix on any build type.
+        // Declared once in gradle.properties; release keeps the bare id, while buildTypes.debug appends ".debug"
+        // symmetrically on both phone and wear (DEVINF-0075).
         applicationId = providers.gradleProperty("deviceinfo.applicationId").get()
         minSdk = libs.versions.min.sdk.wear.get().toInt()
         targetSdk = libs.versions.target.sdk.get().toInt()
@@ -64,6 +65,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // DEVINF-0075: phone-debug and wear-debug share com.sza.deviceinfo.debug for Wear Data Layer
+            // routing while installing side by side with the Google Play release build.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-DEBUG"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

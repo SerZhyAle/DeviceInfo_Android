@@ -64,6 +64,7 @@ watch together, and each new release bundle is checked against the previous base
 | --- | --- | --- | --- | --- | --- |
 | 1 | 2026-11-15 | 15 | phone `261115134`, watch `261115138`, countries, en-US/ru-RU/uk listings, App content, Wear OS opt-in, category | Off | Approved and live (observed 2026-11-30, confirmed 2026-12-01, `DEVINF-0014`) |
 | 2 | 2026-12-02 | 17 | phone `261202224` (`production`, 100%), watch `261202229` (`wear:production`, 100%), en-US/ru-RU/uk full description, icon, feature graphic, phone and Wear OS screenshots; AI asset declaration "Don't label" (owner, 2026-12-02) | On (observed 2026-12-02; was Off at batch 1) | Sent for review through Play Console 2026-12-02; rejected the same day (section 7); the 17 changes returned to "not yet submitted" (observed 2026-12-03, `DEVINF-0054`) |
+| 3 | 2026-12-03 | 17 | phone `261203002` (`production`, 100%), watch `261203007` (`wear:production`, 100%), release name `2.61.2030.023`, the listing changes of batch 2 unchanged | On | Sent for review through Play Console 2026-12-03; the Console's quick checks were running (`DEVINF-0054`) |
 
 ## 7. Review verdicts (rule 21)
 
@@ -73,7 +74,7 @@ ticket per claim.
 | Batch | Date | Outcome | Routing id | Named versionCodes | Claim | Carrier ticket |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 2026-12-01 | Approved (live) | - | `261115134`, `261115138` | Public Play listing HTTP 200 across `en-US`, `ru-RU`, `uk` (`read-play-public.ps1` PASS 3/3; version `2.61.1151.340`, Wear OS, price 0); Play API tracks `production` and `wear:production` lifecycle `PUBLISHED`, status `completed` | `DEVINF-0014` |
-| 2 | 2026-12-02 | Rejected (automated decision); `2.61.1151.340` stays available | `ZLFS` | `261202224` (the watch bundle is not named, the whole submission was not published) | "Invalid Data safety form": Personal info, Phone number, transmitted off device and not declared. Checked 2026-12-03 on the shipped packages: no `INTERNET`, `READ_PHONE_STATE`, `READ_PHONE_NUMBERS` or `READ_SMS` in either; no `TelephonyManager` or `SubscriptionManager` reference in either dex; no analytics or advertising library found in the phone dex | `DEVINF-0054` |
+| 2 | 2026-12-02 | Rejected (automated decision); `2.61.1151.340` stays available | `ZLFS` | `261202224` (the watch bundle is not named, the whole submission was not published) | "Invalid Data safety form": Personal info, Phone number, transmitted off device and not declared. Checked 2026-12-03 on the shipped packages: no `INTERNET`, `READ_PHONE_STATE`, `READ_PHONE_NUMBERS` or `READ_SMS` in either; no `TelephonyManager` or `SubscriptionManager` reference in either dex; no analytics or advertising library found in the phone dex. Appeal "I believe this is incorrect" submitted 2026-12-03 on the owner's order; answer pending | `DEVINF-0054` |
 
 ## 8. API publication record (GOOGLE-PLAY 0.4, DEVINF-0062, DEVINF-0063)
 

@@ -8,6 +8,9 @@ semantic version.
 
 ## [Unreleased]
 
+### Fixed
+- The System information groups stand in two columns in portrait in the Russian interface too, and on narrow phones; a title word that does not fit its tile is hyphenated.
+
 ## [2.61.2030.023] - 2026-12-03
 
 Phone versionCode 261203002, watch versionCode 261203007. It takes the place of 2.61.2022.246 on Google Play, whose review rejected that submission on 2026-12-02; for a Play user the changes of 2.61.2022.246 below arrive with this version.
@@ -17,7 +20,7 @@ Phone versionCode 261203002, watch versionCode 261203007. It takes the place of 
 
 ## [2.61.2022.246] - 2026-12-02
 
-Second release on Google Play and on GitHub: phone versionCode 261202224, watch versionCode 261202229.
+Second release on GitHub: phone versionCode 261202224, watch versionCode 261202229.
 
 ### Added
 - Ten more interface languages on the phone and on the watch - Arabic, Bengali, Chinese (Simplified), French, German, Hindi, Italian, Portuguese, Spanish and Urdu - beside English, Russian and Ukrainian; on Android 13 and later the system per-app language setting lists all thirteen. The help stays in English, Russian and Ukrainian.
@@ -50,9 +53,7 @@ First release on Google Play: phone versionCode 261115134, watch versionCode 261
   remembers which groups you left open.
 - The Battery section reports the charge speed in mA and watts, the power profile, the nominal profile, the estimated
   time to a full charge and the estimated runtime left, and says plainly when the device does not expose a value.
-- Copy, save and share the report, or copy one section. Values that identify the device in a network - the signature
-  hash, local addresses and mount paths - are hidden in the default copy and included only after you confirm copying the
-  full report.
+- Copy, save and share the report, or copy one section.
 - The phone app and the watch app share one look: the same blue accent, the same section header - a band with an
   accent marker and glyph and a plain title - and the same glyph before the title of the groups they have in common
   (App, Sensors, Memory, Storage, Wi-Fi and the paired phone on the watch). Every header of the watch list carries a

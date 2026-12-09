@@ -40,7 +40,7 @@
 <body>
 <div class="bg-blobs"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
 <header class="site-header">
-  <span class="brand">DeviceInfo<span class="dot">.</span></span>
+  <a class="brand" href="ru/">DeviceInfo<span class="dot">.</span></a>
   <div class="seg" role="group" aria-label="Язык">
     <button type="button" data-lang="ru" aria-pressed="true">RU</button>
     <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -52,7 +52,7 @@
   <noscript><p class="lang-links"><a href="privacy.html" hreflang="en">English</a> &middot; <a href="privacy-ru.html" hreflang="ru">Русский</a> &middot; <a href="privacy-uk.html" hreflang="uk">Українська</a></p></noscript>
   <article class="policy-card">
 <h1 id="politika-konfidencialnosti-deviceinfo">Политика конфиденциальности DeviceInfo</h1>
-<p><strong>Обновлено: 2 декабря 2026 г.</strong></p>
+<p><strong>Обновлено: 9 декабря 2026 г.</strong></p>
 <p>DeviceInfo показывает сведения об устройстве Android, на котором работает: система, оборудование, экран, память,
 батарея, датчики, камеры, состояние сети и диагностика. Это приложение для телефонов Android и приложение для часов
 Wear OS, опубликованные Serhii Zhyhunenko (SerZhyAle). Политика охватывает оба пакета и указывает, о
@@ -72,15 +72,15 @@ Wear OS, опубликованные Serhii Zhyhunenko (SerZhyAle). Полит�
 <li>Они не создают учётную запись и нигде не просят войти.</li>
 <li>Они не запрашивают ваше местоположение, контакты, фотографии, файлы, микрофон, камеру и номер телефона. Они
 перечисляют датчики и камеры устройства и их возможности; они не снимают фото и не записывают звук.</li>
-<li>Они не читают данные других приложений. Приложение на телефоне проверяет об одном стороннем приложении только то,
-установлены ли службы Google Play и какой они версии, потому что отчёт называет эту версию.</li>
+<li>Они не читают данные других приложений. Приложения читают только то, что Android сообщает любому приложению о другом программном обеспечении: на телефоне - установлены ли службы Google Play и какой они версии, пакет и версию системного WebView, идентификатор текущей клавиатуры по умолчанию и пакет установщика DeviceInfo; на часах - пакет установщика приложения.</li>
 </ul>
 <h2 id="what-the-apps-read">2. Что приложения читают на вашем устройстве</h2>
 <p>Приложения читают на самом устройстве то, что Android предоставляет любому приложению: версию и сборку системы,
 оборудование и процессор, экран, объёмы памяти и хранилища, состояние батареи, датчики и возможности камер, подключено ли
-устройство к сети и по какому типу связи, а также похожую диагностику. Значения, по которым можно опознать устройство или
-его место в сети - хеш подписи приложения, локальные сетевые адреса и пути монтирования хранилища, - по умолчанию скрыты в
-копии, которую вы делаете, и появляются, только когда вы сами выбираете копирование полного отчёта и подтверждаете его.</p>
+устройство к сети и по какому типу связи, имя устройства, заданное в настройках Android, настройки DNS и частного DNS,
+если система их сообщает, а также похожую диагностику. Действия «Копировать», «Сохранить» и «Поделиться» передают текст
+отчёта в том виде, как он показан на экране (включая имя устройства и строку DNS / частного DNS, если они доступны),
+поэтому просмотрите текст или скопируйте только нужные разделы перед публикацией.</p>
 <h2 id="what-the-apps-store">3. Что приложения хранят</h2>
 <ul>
 <li><strong>Телефон:</strong> какие разделы отчёта развёрнуты и на каком месте отчёта вы были, выбранные вами размер интерфейса и цветовую тему, отвечали ли вы на вопрос об уведомлениях, и отчёты, которые часы отправили на телефон. Отчёты - это файлы в
@@ -147,7 +147,7 @@ Dagger и Hilt, Gson, Timber, библиотеки Kotlin и службы Google
 <footer class="site-footer"><div class="container">
   <div class="footer-bottom">
     <span>&copy; 2026 <a href="https://sza.od.ua" rel="noopener">Serhii Zhyhunenko</a></span>
-    <span><a href="https://sza.od.ua" rel="noopener">sza.od.ua</a> &middot; <a href="https://github.com/SerZhyAle" rel="noopener">GitHub</a> &middot; <a href="mailto:sza@ukr.net">sza@ukr.net</a></span>
+    <span><a href="ru/">Главная</a> &middot; <a href="help/ru/">Справка</a> &middot; <a href="whats-new.html">Что нового</a> &middot; <a href="https://github.com/SerZhyAle/DeviceInfo_Android/issues" rel="noopener">Сообщить о проблеме</a> &middot; <a href="https://sza.od.ua" rel="noopener">sza.od.ua</a> &middot; <a href="https://github.com/SerZhyAle" rel="noopener">GitHub</a> &middot; <a href="mailto:sza@ukr.net">sza@ukr.net</a></span>
   </div>
 </div></footer>
 <button type="button" class="to-top" id="toTop" aria-label="Наверх"><span class="gi gi-top" aria-hidden="true"></span></button>

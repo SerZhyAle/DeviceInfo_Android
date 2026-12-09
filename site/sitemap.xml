@@ -39,4 +39,8 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://serzhyale.github.io/DeviceInfo_Android/privacy-ru.html"/>
     <xhtml:link rel="alternate" hreflang="uk" href="https://serzhyale.github.io/DeviceInfo_Android/privacy-uk.html"/>
   </url>
+  <url>
+    <loc>https://serzhyale.github.io/DeviceInfo_Android/whats-new.html</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
 </urlset>

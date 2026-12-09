@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>DeviceInfo help</title>
+<link rel="canonical" href="https://serzhyale.github.io/DeviceInfo_Android/help/en/">
+<meta http-equiv="refresh" content="0; url=en/">
+<script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get('theme');
+    var t = (q === 'light' || q === 'dark') ? q : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) { /* no script: help.css follows the system */ }
+})();
+</script>
+<link rel="stylesheet" href="sza-kit.css">
+<link rel="stylesheet" href="help.css">
+<link rel="icon" type="image/svg+xml" href="deviceinfo-mark.svg">
+</head>
+<body class="help">
+<main class="container">
+  <header class="hero">
+    <h1>DeviceInfo help</h1>
+    <p class="lead"><a href="en/">English</a> &middot; <a href="ru/">Русский</a> &middot; <a href="uk/">Українська</a></p>
+  </header>
+</main>
+</body>
+</html>

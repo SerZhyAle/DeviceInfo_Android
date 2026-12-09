@@ -44,7 +44,7 @@
 <div class="bg-blobs"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
 <header class="site-header">
   <span class="brand">DeviceInfo<span class="dot">.</span></span>
-  <a class="nav-link" href="https://github.com/SerZhyAle/DeviceInfo_Android#readme" rel="noopener">Документація<span class="gi gi-external" aria-hidden="true"></span></a>
+  <a class="nav-link" href="../help/uk/">Довідка</a>
   <div class="seg" role="group" aria-label="Мова">
     <button type="button" data-lang="ru" aria-pressed="false">RU</button>
     <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -65,6 +65,10 @@
     </div>
     <h1>Прочитайте повні характеристики вашого телефона Android і годинника Wear OS.</h1>
     <p class="lead">DeviceInfo показує все, що Android повідомляє застосунку про пристрій, на якому він працює: систему, обладнання та процесор, екран, пам'ять і сховище, батарею зі швидкістю заряджання, датчики, камери та мережу.</p>
+    <div class="btn-row hero-actions">
+      <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.sza.deviceinfo" rel="noopener">Google Play<span class="gi gi-external" aria-hidden="true"></span></a>
+      <a class="btn" href="#get">Усі завантаження та початок роботи</a>
+    </div>
     <p class="lead">Застосунок потрібен у ті хвилини, коли потрібні точні відомості про пристрій: ви хочете дізнатися, що насправді всередині телефона, порівнюєте зарядні пристрої або просите когось про допомогу й маєте описати свій пристрій.</p>
   </section>
   <section class="section" id="scenarios" aria-labelledby="scenarios-h">
@@ -72,16 +76,18 @@
     <div class="grid">
       <article class="card"><h3>Дізнайтеся, що всередині телефона</h3><p>Модель і збірка, процесор, пам'ять, сховище, екран і версія Android - у згрупованих розділах, що згортаються й розгортаються. Групи лишаються такими, якими ви їх залишили.</p></article>
       <article class="card"><h3>Виміряйте зарядний пристрій</h3><p>Розділ «Батарея» показує швидкість заряджання в мА та ватах, профіль живлення, номінальний профіль, оцінку часу до повного заряду й оцінку залишку роботи. Якщо пристрій не повідомляє значення, звіт каже про це.</p></article>
-      <article class="card"><h3>Опишіть пристрій тому, хто допомагає</h3><p>Копіюйте, зберігайте або надсилайте весь звіт чи копіюйте один розділ. Значення, за якими можна впізнати пристрій у мережі, - хеш підпису, локальні адреси й шляхи монтування, - приховані у звичайній копії й потрапляють у неї лише після вашого підтвердження.</p></article>
+      <article class="card"><h3>Опишіть пристрій тому, хто допомагає</h3><p>Копіюйте, зберігайте або надсилайте весь звіт чи копіюйте один розділ. У текст потрапляє те саме, що показано на екрані, зокрема ім'я пристрою й налаштування DNS, якщо система їх повідомляє, тож ви можете переглянути його або поділитися лише потрібними розділами.</p></article>
       <article class="card"><h3>Прочитайте годинник на телефоні</h3><p>На годиннику «Надіслати на телефон» передає звіт спареному телефону, який зберігає його й показує сповіщення, що відкриває звіт або дає змогу поділитися ним.</p></article>
       <article class="card"><h3>Дізнайтеся, що вміють датчики й камери</h3><p>Кожен датчик і кожна камера пристрою перелічені з їхніми можливостями. Застосунок не робить знімків і не записує звук.</p></article>
     </div>
   </section>
   <section class="get" id="get" aria-labelledby="get-h">
     <h2 id="get-h">Початок роботи</h2>
-    <p class="whatfor">Одна картка в Google Play містить обидва застосунки: для телефона й для годинника.</p>
+    <p class="whatfor">Одна картка в Google Play містить обидва застосунки: для телефона й для годинника. Підписані файли APK також доступні на GitHub Releases і на дзеркалі SourceForge.</p>
     <div class="channels">
       <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.sza.deviceinfo" rel="noopener">Google Play<span class="gi gi-external" aria-hidden="true"></span></a>
+      <a class="btn" href="https://github.com/SerZhyAle/DeviceInfo_Android/releases/latest" rel="noopener">GitHub Releases (APK)<span class="gi gi-external" aria-hidden="true"></span></a>
+      <a class="btn" href="https://sourceforge.net/projects/deviceinfo-android/files/" rel="noopener">Дзеркало на SourceForge (APK)<span class="gi gi-external" aria-hidden="true"></span></a>
     </div>
     <ol class="quickstart">
         <li>Установіть DeviceInfo з Google Play на телефон.</li>
@@ -89,6 +95,17 @@
         <li>Пункти «Копіювати», «Зберегти» й «Поділитися» в меню беруть із собою весь звіт; один розділ можна скопіювати окремо.</li>
     </ol>
     <div class="note"><span class="tag">Годинник</span><p>На годиннику Wear OS відкрийте ту саму картку в Google Play, щоб установити застосунок для годинника, і натисніть «Надіслати на телефон». Для цього годинник має бути спарений із телефоном, а на обох мають бути служби Google Play; на Android 13 і новіших телефон один раз запитає дозвіл на показ сповіщення.</p></div>
+    <div class="note"><span class="tag">Підпис APK</span><p>Файли APK для телефона та годинника на GitHub Releases і на дзеркалі SourceForge підписані ключем завантаження, а не ключем підпису Google Play. Вони не встановлюються оновленням поверх версії з Google Play і не оновлюються з Google Play без перевстановлення.</p></div>
+  </section>
+  <section class="section" id="demo" aria-labelledby="demo-h">
+    <h2 id="demo-h">Демонстрація за пів хвилини</h2>
+    <div class="screencast">
+      <video controls muted playsinline preload="none" width="540" height="1212" poster="../assets/phone-demo-poster.png" aria-labelledby="demo-h" aria-describedby="demo-text">
+        <source src="../assets/phone-demo.mp4" type="video/mp4">
+        <a href="../assets/phone-demo.mp4">Відкрити відео (MP4)</a>
+      </video>
+      <p class="intro" id="demo-text">Запис екрана застосунку для телефона без звуку, зроблений на емуляторі Android з англійським інтерфейсом: сітка груп, розділи «Батарея» та «Екран» і пошук за словом camera. Значення належать емулятору; на вашому телефоні звіт покаже те, що повідомляє ваш телефон.</p>
+    </div>
   </section>
   <section class="section" id="features" aria-labelledby="features-h">
     <h2 id="features-h">Що він показує</h2>
@@ -134,10 +151,9 @@
     <p class="intro">Розробник відповідає на повідомлення особисто; служби підтримки немає, і строку відповіді ніхто не гарантує.</p>
     <div class="btn-row">
       <a class="btn" href="../help/uk/">Відкрити довідку</a>
-      <a class="btn" href="https://github.com/SerZhyAle/DeviceInfo_Android#readme" rel="noopener">Документація<span class="gi gi-external" aria-hidden="true"></span></a>
       <a class="btn" href="https://github.com/SerZhyAle/DeviceInfo_Android" rel="noopener">Початковий код<span class="gi gi-external" aria-hidden="true"></span></a>
       <a class="btn" href="https://github.com/SerZhyAle/DeviceInfo_Android/issues" rel="noopener">Повідомити про проблему<span class="gi gi-external" aria-hidden="true"></span></a>
-      <a class="btn" href="https://github.com/SerZhyAle/DeviceInfo_Android/blob/main/CHANGELOG.md" rel="noopener">Що нового<span class="gi gi-external" aria-hidden="true"></span></a>
+      <a class="btn" href="../whats-new.html">Що нового</a>
       <a class="btn" href="mailto:sza@ukr.net"><span class="gi gi-email" aria-hidden="true"></span>sza@ukr.net</a>
     </div>
     <details class="sec" id="faq">
@@ -145,7 +161,7 @@
       <div class="qa"><h3>Значення показано як невідоме, або розділ «Батарея» пише, що пристрій його не повідомляє. Щось зламалося?</h3><p>Ні. Звіт показує те, що пристрій повідомляє про себе, і не вигадує цифр; значення, яке пристрій не повідомляє, показано як невідоме.</p></div>
       <div class="qa"><h3>«Надіслати на телефон» не показує сповіщення на телефоні.</h3><p>На Android 13 і новіших телефон один раз запитує дозвіл на його показ. Поки сповіщення вимкнені, в меню екрана «Відомості про систему» є пункт «Увімкнути сповіщення». Телефон зберігає звіт у будь-якому разі.</p></div>
       <div class="qa"><h3>«Надіслати на телефон» не доходить до телефона.</h3><p>Зв'язок між годинником і телефоном - це Wearable Data Layer служб Google Play, тому годинник має бути спарений із телефоном, а на обох мають бути служби Google Play.</p></div>
-      <div class="qa"><h3>Чого звичайна копія не містить?</h3><p>Хеша підпису застосунку, локальних мережевих адрес і шляхів монтування сховищ. Копіювання повного звіту спершу просить підтвердження.</p></div>
+      <div class="qa"><h3>Що потрапляє в «Копіювати», «Зберегти» та «Поділитися»?</h3><p>Звичайний текст звіту в тому вигляді, як він показаний на екрані, або один розділ, якщо ви копіюєте одну групу. Туди входять ім'я пристрою й рядок DNS / приватного DNS, якщо Android їх повідомляє, тож перегляньте текст або скопіюйте лише потрібні розділи.</p></div>
       <div class="qa"><h3>Чи залишає щось мій пристрій?</h3><p>Лише за дією, яку ви обрали: «Копіювати», «Зберегти», «Поділитися» або «Надіслати на телефон» на годиннику. Жоден із застосунків не має дозволу на доступ до інтернету.</p></div>
     </details>
     <details class="sec" id="technical">
@@ -154,7 +170,7 @@
         <li>Застосунок для телефона: Android 8.0 (API 26) і новіший. Застосунок для годинника: Wear OS на Android 9 (API 28) і новішому.</li>
         <li>Мови на телефоні та на годиннику: англійська, арабська, бенгальська, гінді, іспанська, італійська, китайська (спрощена), німецька, португальська, російська, українська, урду та французька. Довідка - англійською, російською й українською.</li>
         <li>Ідентифікатор застосунку: <code>com.sza.deviceinfo</code>, один для застосунку на телефоні й застосунку на годиннику.</li>
-        <li>Поширення: Google Play, телефон і годинник в одній картці.</li>
+        <li>Поширення: Google Play (телефон і годинник в одній картці), а також окремі файли APK із контрольними сумами SHA-256 на GitHub Releases і дзеркалі SourceForge (підписані іншим ключем і несумісні за підписом зі встановленням із Google Play).</li>
         <li>Дозволи: стан мережі та сповіщення на телефоні, стан Wi-Fi на годиннику. Більше нічого: ні інтернету, ні місцеперебування, ні контактів, ні сховища, ні камери, ні мікрофона.</li>
       </ul>
     </details>
@@ -178,6 +194,7 @@
     <a href="https://serzhyale.github.io/doc-html-translate/"><b>doc-html-translate</b><span>Конвертер електронних книг для Windows</span></a>
     <a href="https://serzhyale.github.io/FileDO/"><b>FileDO</b><span>Консольна утиліта для накопичувачів Windows</span></a>
     <a href="https://serzhyale.github.io/StreamsPlayer/"><b>STREAMS Player</b><span>Програвач потоків для Windows</span></a>
+    <a href="https://serzhyale.github.io/StreamsPlayer_Android/"><b>StreamsPlayer</b><span>Програвач потоків для Android і Wear OS</span></a>
     <a href="https://serzhyale.github.io/OneClickRunner/"><b>OneClickRunner</b><span>Запуск із трея для Windows</span></a>
     <a href="https://serzhyale.github.io/universal-agent-kit/"><b>Universal Agent Kit</b><span>Методологія розробки з ШІ</span></a>
     <a href="https://serzhyale.github.io/Tourist_Android/"><b>Tourist</b><span>Набір для походів на Android і Wear OS</span></a>

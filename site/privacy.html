@@ -40,7 +40,7 @@
 <body>
 <div class="bg-blobs"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
 <header class="site-header">
-  <span class="brand">DeviceInfo<span class="dot">.</span></span>
+  <a class="brand" href="./">DeviceInfo<span class="dot">.</span></a>
   <div class="seg" role="group" aria-label="Language">
     <button type="button" data-lang="ru" aria-pressed="false">RU</button>
     <button type="button" data-lang="en" aria-pressed="true">EN</button>
@@ -52,7 +52,7 @@
   <noscript><p class="lang-links"><a href="privacy.html" hreflang="en">English</a> &middot; <a href="privacy-ru.html" hreflang="ru">Русский</a> &middot; <a href="privacy-uk.html" hreflang="uk">Українська</a></p></noscript>
   <article class="policy-card">
 <h1 id="privacy-policy-for-deviceinfo">Privacy Policy for DeviceInfo</h1>
-<p><strong>Last updated: December 2, 2026</strong></p>
+<p><strong>Last updated: December 9, 2026</strong></p>
 <p>DeviceInfo shows information about the Android device it runs on: the system, the hardware, the display, the storage,
 the battery, the sensors, the cameras, the network state and diagnostics. It is an app for Android phones and an app for
 Wear OS watches, published by Serhii Zhyhunenko (SerZhyAle). This policy covers both packages and says which one it means
@@ -72,15 +72,15 @@ tracking library. The components they are built from are listed in section 8.</l
 <li>They create no account and ask you to sign in nowhere.</li>
 <li>They do not ask for your location, contacts, photos, files, microphone, camera or phone number. They list the sensors
 and the cameras of the device and what they can do; they take no pictures and record no sound.</li>
-<li>They do not read the data of other apps. The phone app checks one thing about another app: whether Google Play services is
-installed and which version it is, because the report names it.</li>
+<li>They do not read the data of other apps. They read only what Android shows every app about other software: the phone app reads whether Google Play services is installed and which version it is, the package name and version of the system WebView, the active default keyboard id, and which installer package installed DeviceInfo; the watch app reads which installer package installed it.</li>
 </ul>
 <h2 id="what-the-apps-read">2. What the apps read on your device</h2>
 <p>The apps read, on the device itself, what Android offers to any app: the system version and build, the hardware and the
 processor, the display, the memory and storage sizes, the battery state, the sensors and camera capabilities, whether the
-device is online and over which kind of link, and similar diagnostics. Values that identify your device or its place in a
-network - the signature hash of the app, local network addresses and storage mount paths - are hidden in the copy you make
-by default, and appear only when you choose to copy the full report and confirm it.</p>
+device is online and over which kind of link, the device name set in Android settings, DNS and Private DNS settings when
+exposed, and similar diagnostics. Copy, Save and Share export the report text as shown on screen (including the device
+name and the DNS / Private DNS row when exposed), so review the text or copy only the sections you want before sharing
+it publicly.</p>
 <h2 id="what-the-apps-store">3. What the apps store</h2>
 <ul>
 <li><strong>Phone:</strong> which sections of the report are expanded and where you were in the report, your choices of interface size and color theme, whether you have answered the question about notifications, and the reports your watch sent to the phone. The reports are files
@@ -145,7 +145,7 @@ at the top moves. The text on this page is the text of the version of the apps t
 <footer class="site-footer"><div class="container">
   <div class="footer-bottom">
     <span>&copy; 2026 <a href="https://sza.od.ua" rel="noopener">Serhii Zhyhunenko</a></span>
-    <span><a href="https://sza.od.ua" rel="noopener">sza.od.ua</a> &middot; <a href="https://github.com/SerZhyAle" rel="noopener">GitHub</a> &middot; <a href="mailto:sza@ukr.net">sza@ukr.net</a></span>
+    <span><a href="./">Home</a> &middot; <a href="help/en/">Help</a> &middot; <a href="whats-new.html">What's new</a> &middot; <a href="https://github.com/SerZhyAle/DeviceInfo_Android/issues" rel="noopener">Report a problem</a> &middot; <a href="https://sza.od.ua" rel="noopener">sza.od.ua</a> &middot; <a href="https://github.com/SerZhyAle" rel="noopener">GitHub</a> &middot; <a href="mailto:sza@ukr.net">sza@ukr.net</a></span>
   </div>
 </div></footer>
 <button type="button" class="to-top" id="toTop" aria-label="Back to top"><span class="gi gi-top" aria-hidden="true"></span></button>

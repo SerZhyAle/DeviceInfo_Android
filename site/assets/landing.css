@@ -8,6 +8,8 @@
   font-family:var(--font-heading);font-weight:700;font-size:.9rem;color:var(--text)}
 .nav-link:hover{color:var(--acc-strong)}
 
+.hero-actions{margin:0 0 1.2rem}
+
 .section h2,.get h2{font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800;margin-bottom:1rem}
 .card h3{font-size:1.05rem;font-weight:700;margin-bottom:.5rem}
 .card p{color:var(--text-2);font-size:.93rem}
@@ -29,3 +31,9 @@ ul.plain li{margin:.4rem 0;color:var(--text-2);font-size:.93rem}
 details.sec code{font-size:.88em;overflow-wrap:anywhere}
 
 .lang-links{margin:.5rem 0;color:var(--muted)}
+
+/* The phone recording is portrait (540 x 1212): the video element itself is sized, never its section or a wrapper.
+   The caption takes the rest of the row, and on a narrow screen it moves under the video. */
+.screencast{display:flex;flex-wrap:wrap;align-items:flex-start;gap:1.25rem}
+.screencast video{display:block;width:min(100%,17rem);height:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--card)}
+.screencast p{flex:1 1 16rem;margin:0}

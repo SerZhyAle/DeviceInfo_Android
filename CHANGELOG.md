@@ -8,8 +8,25 @@ semantic version.
 
 ## [Unreleased]
 
+### Added
+- The watch has a status tile for the Wear OS carousel: battery level and temperature, thermal state, free memory and free storage at a glance, a Refresh button, and a tap that opens the full watch screen. It reads the watch only when the tile is shown or refreshed, and follows the watch color scheme.
+
+- The phone can save snapshots of the device report and compare them: Save snapshot and Snapshots in the overflow menu keep up to 20 named, dated snapshots in the app's own storage (local addresses and names stay hidden), and a comparison with the current report or another snapshot lists only the changed, added and removed rows by section, with the clock, uptime, free memory and benchmark speeds hidden by default. The comparison can be copied or shared as text.
+
+- Refresh on the phone and the watch: a Refresh action and pull to refresh reread the report, and Live updates keep the changing values current while the screen is open.
+- The phone shows the history of the reports a watch has sent and opens each one.
+- A display and touch check on the phone and the watch: full-screen color fields for dead or stuck pixels and a touch trace across the whole screen, all offline.
+- Android TV support: the phone app runs on Android TV and is driven with the remote control.
+- The watch launch splash screen shows the DeviceInfo icon.
+
+### Changed
+- Group headers: a separator line above the phone report headers, row counts no longer bold on the phone and the watch, and the watch report viewer on the phone has the same collapsible headers as the report, remembers what was open and opens its search with Ctrl+F or the remote's Search key.
+- The phone report hides local addresses, DNS details, and device and user names in the display and ordinary exports. Copy full report asks before putting those values on the clipboard.
+
 ### Fixed
 - The System information groups stand in two columns in portrait in the Russian interface too, and on narrow phones; a title word that does not fit its tile is hyphenated.
+- Search finds the Wi-Fi rows when typed as `wifi`.
+- The About window lays out its lines without overlap.
 
 ## [2.61.2030.023] - 2026-12-03
 

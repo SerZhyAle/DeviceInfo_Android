@@ -5,12 +5,16 @@ import android.content.res.ColorStateList
 import android.graphics.drawable.InsetDrawable
 import android.text.TextUtils
 import android.util.AttributeSet
+import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.appcompat.widget.ActionMenuView
 import androidx.core.content.res.use
 import androidx.core.view.children
+import androidx.core.view.doOnPreDraw
 import com.google.android.material.appbar.MaterialToolbar
 import com.sza.deviceinfo.R
 import com.sza.deviceinfo.util.dimenIgnoringFontScale
@@ -49,6 +53,35 @@ class StandardToolbar @JvmOverloads constructor(
 
     fun setUpNavigation(activity: ComponentActivity) {
         setNavigationOnClickListener { activity.onBackPressedDispatcher.onBackPressed() }
+    }
+
+    /**
+     * DEVINF-0097: ensures navigation, action and overflow buttons draw a clear focus ring under D-pad / TV remote
+     * navigation (`INPUT-PARITY` 0.9 rule 2). Re-applied on layout changes so lazily inflated menu items get it too.
+     */
+    fun applyFocusHighlights() {
+        val apply = { applyFocusHighlightToButtons() }
+        apply()
+        doOnPreDraw { apply() }
+        addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> apply() }
+    }
+
+    private fun applyFocusHighlightToButtons() {
+        for (child in children) {
+            if (child is ActionMenuView) {
+                for (menuChild in child.children) {
+                    applyFocusForegroundIfInteractive(menuChild)
+                }
+            } else {
+                applyFocusForegroundIfInteractive(child)
+            }
+        }
+    }
+
+    private fun applyFocusForegroundIfInteractive(view: View) {
+        if ((view.isClickable || view.isFocusable) && view !is ViewGroup && view.foreground == null) {
+            view.foreground = AppCompatResources.getDrawable(context, R.drawable.focus_button_background)
+        }
     }
 
     /**

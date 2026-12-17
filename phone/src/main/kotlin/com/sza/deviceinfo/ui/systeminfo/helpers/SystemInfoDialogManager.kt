@@ -9,16 +9,17 @@ import androidx.lifecycle.LifecycleOwner
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.sza.deviceinfo.R
 import com.sza.deviceinfo.core.clipboard.copyTextToClipboard
+import com.sza.deviceinfo.core.systeminfo.SystemInfoGroup
 import com.sza.deviceinfo.core.systeminfo.SystemInfoReport
 import com.sza.deviceinfo.domain.usecase.GatherSystemInfoUseCase
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.runInterruptible
 import timber.log.Timber
 import javax.inject.Inject
 
 /**
  * Coordinates gathering the system-information report off the main thread and confirming the
- * unmasked full-report copy when sensitive extended-diagnostics fields are present.
+ * unmasked full-report copy when the report holds masked fields.
  *
  * Deliberate differences from the FastMediaSorter original: DeviceInfo has no capture screen, so
  * [gather] omits CameraX app-view reporting; [confirmAndCopyFullReport] guards finishing/destroyed
@@ -29,10 +30,17 @@ class SystemInfoDialogManager @Inject constructor(
     private val gatherSystemInfoUseCase: GatherSystemInfoUseCase,
 ) {
 
-    /** Collects the report off the main thread. The use case reads disk and binders and never throws. */
+    /** Collects the report off the main thread and interrupts its wait when the caller cancels. */
     suspend fun gather(context: Context): SystemInfoReport {
-        return withContext(Dispatchers.IO) {
+        return runInterruptible(Dispatchers.IO) {
             gatherSystemInfoUseCase()
+        }
+    }
+
+    /** DEVINF-0108: re-reads [groups] only; the other sections keep their last values (see `GatherSystemInfoUseCase.refresh`). */
+    suspend fun refresh(groups: Set<SystemInfoGroup>): SystemInfoReport {
+        return runInterruptible(Dispatchers.IO) {
+            gatherSystemInfoUseCase.refresh(groups)
         }
     }
 
@@ -40,21 +48,18 @@ class SystemInfoDialogManager @Inject constructor(
     fun confirmAndCopyFullReport(context: Context, fullText: String) {
         val hostActivity = context.findActivity()
         if (hostActivity != null && (hostActivity.isFinishing || hostActivity.isDestroyed)) {
-            Timber.d("DEVINF-0083: confirmAndCopyFullReport skipped for finishing/destroyed host")
             return
         }
         val owner = context.findLifecycleOwner()
         if (owner?.lifecycle?.currentState == Lifecycle.State.DESTROYED) {
-            Timber.d("DEVINF-0083: confirmAndCopyFullReport skipped for destroyed LifecycleOwner")
             return
         }
 
-        Timber.d("DEVINF-0083: confirmAndCopyFullReport showing confirmation dialog")
         val dialog = MaterialAlertDialogBuilder(context)
             .setTitle(R.string.system_info_reveal_confirm_title)
             .setMessage(R.string.system_info_reveal_confirm_message)
             .setPositiveButton(R.string.system_info_copy_full_report) { _, _ ->
-                context.copyTextToClipboard("System info", fullText)
+                context.copyTextToClipboard("System info", fullText, sensitive = true)
             }
             .setNegativeButton(R.string.cancel, null)
             .show()

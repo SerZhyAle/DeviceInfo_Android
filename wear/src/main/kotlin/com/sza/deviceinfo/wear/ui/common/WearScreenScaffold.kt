@@ -186,7 +186,6 @@ fun WearScreenScaffold(
                     // omit it altogether once the list scrolls past the centre line.
                     val clockAtRest = rememberClockAtRest(scrollState)
                     LaunchedEffect(clockAtRest, batteryLevel) {
-                        Timber.d("DEVINF-0080: scaffold clockAtRest=%b batteryLevel=%d", clockAtRest, batteryLevel)
                     }
                     if (clockAtRest) {
                         Box(modifier = Modifier.fillMaxSize()) {

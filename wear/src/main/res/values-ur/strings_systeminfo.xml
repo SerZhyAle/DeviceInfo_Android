@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="system_info_title">سسٹم کی معلومات</string>
     <string name="system_info_section_device">ڈیوائس</string>
@@ -110,4 +110,13 @@
     <string name="system_info_about_product_page">پروڈکٹ صفحہ: %1$s</string>
     <string name="system_info_about_help">مدد: %1$s</string>
     <string name="system_info_about_privacy">رازداری کی پالیسی: %1$s</string>
+    <string name="system_info_live_updates">لائیو اپ ڈیٹ</string>
+    <string name="system_info_live_updates_on">لائیو اپ ڈیٹ آن ہے</string>
+    <string name="display_check_title">ڈسپلے اور ٹچ کی جانچ</string>
+    <string name="display_check_colors">اسکرین کے رنگ</string>
+    <string name="display_check_touch">ٹچ ٹیسٹ</string>
+    <string name="display_check_colors_hint">رنگ بدلنے کے لیے ٹیپ کریں، نکلنے کے لیے پیچھے سوائپ کریں</string>
+    <string name="display_check_touch_count">انگلیاں: %1$d</string>
+    <string name="display_check_touch_crown">کراؤن: %1$s</string>
+    <string name="display_check_exit_hint">نکلنے کے لیے پیچھے سوائپ کریں یا سائیڈ بٹن دبائیں۔</string>
 </resources>

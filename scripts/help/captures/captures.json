@@ -1,0 +1,396 @@
+{
+  "schemaVersion": 1,
+  "records": {
+    "system-info": {
+      "en": {
+        "version": "2.61.2171.858",
+        "date": "2026-12-17",
+        "device": "sdk_gphone64_x86_64, Android 15 (API 35), 1080x2424, 420 dpi",
+        "themes": [
+          "dark",
+          "light"
+        ],
+        "image": {
+          "width": 540,
+          "height": 1212
+        },
+        "images": {
+          "dark": "989c1bedb76f87327a273bdcd83e097b6f1c27102b291685ef74799acf1876d9",
+          "light": "eba5cbbf656b21f04e5fcf8ad5e4f5fd7106b5cd65b9f48d0943a783ed9b1ccf"
+        },
+        "pins": [
+          {
+            "id": "help",
+            "x": 80.72,
+            "y": 9.28
+          },
+          {
+            "id": "search",
+            "x": 2.0,
+            "y": 15.39
+          },
+          {
+            "id": "groups",
+            "x": 2.66,
+            "y": 20.79
+          },
+          {
+            "id": "copy-section",
+            "x": 90.07,
+            "y": 20.79
+          },
+          {
+            "id": "field",
+            "x": 2.0,
+            "y": 26.2
+          }
+        ],
+        "shots": [
+          {
+            "id": "menu",
+            "image": {
+              "width": 540,
+              "height": 1212
+            },
+            "images": {
+              "dark": "cf2a18abf54695a668deec36f017599136e2d873a937a335163ec174e8250625",
+              "light": "3f7f135a67944581be6bd174e14bca6fa830be79a247d7d812914efe9093ab37"
+            },
+            "pins": [
+              {
+                "id": "copy",
+                "x": 51.78,
+                "y": 25.76
+              },
+              {
+                "id": "save",
+                "x": 51.78,
+                "y": 36.16
+              },
+              {
+                "id": "expand-collapse",
+                "x": 51.78,
+                "y": 41.36
+              },
+              {
+                "id": "share",
+                "x": 51.78,
+                "y": 46.56
+              },
+              {
+                "id": "notifications",
+                "x": 51.78,
+                "y": 51.75
+              },
+              {
+                "id": "interface-size",
+                "x": 51.78,
+                "y": 56.95
+              }
+            ]
+          }
+        ],
+        "absent": [],
+        "inputsHash": "e4b6913093842780f29284e70c1210da3fc4608e0e0e0eecc830e112bc00f206"
+      },
+      "ru": {
+        "version": "2.61.2171.858",
+        "date": "2026-12-17",
+        "device": "sdk_gphone64_x86_64, Android 15 (API 35), 1080x2424, 420 dpi",
+        "themes": [
+          "dark",
+          "light"
+        ],
+        "image": {
+          "width": 540,
+          "height": 1212
+        },
+        "images": {
+          "dark": "c285be87e278477026250a341ed7223da22ceebb69ea980e7b001c69a519a1b2",
+          "light": "993de3cf427ce1952f5755fbefabdceaaf259527a5da5940ce9d7cbe1d1a058f"
+        },
+        "pins": [
+          {
+            "id": "help",
+            "x": 80.72,
+            "y": 9.28
+          },
+          {
+            "id": "search",
+            "x": 2.0,
+            "y": 15.39
+          },
+          {
+            "id": "groups",
+            "x": 2.66,
+            "y": 20.79
+          },
+          {
+            "id": "copy-section",
+            "x": 90.07,
+            "y": 20.79
+          },
+          {
+            "id": "field",
+            "x": 2.0,
+            "y": 26.2
+          }
+        ],
+        "shots": [
+          {
+            "id": "menu",
+            "image": {
+              "width": 540,
+              "height": 1212
+            },
+            "images": {
+              "dark": "442ed138ab714c821020ac5af1d3fa74fcbee835f45ee79582ea0fbcd26759c0",
+              "light": "5cb6778eb0d783677f856c7c65925101bd45e6665739ec8e635b6c7855ca4578"
+            },
+            "pins": [
+              {
+                "id": "copy",
+                "x": 22.99,
+                "y": 25.76
+              },
+              {
+                "id": "save",
+                "x": 22.99,
+                "y": 36.16
+              },
+              {
+                "id": "expand-collapse",
+                "x": 22.99,
+                "y": 41.36
+              },
+              {
+                "id": "share",
+                "x": 22.99,
+                "y": 46.56
+              },
+              {
+                "id": "notifications",
+                "x": 22.99,
+                "y": 51.75
+              },
+              {
+                "id": "interface-size",
+                "x": 22.99,
+                "y": 56.95
+              }
+            ]
+          }
+        ],
+        "absent": [],
+        "inputsHash": "ef6a303bdbfc98b808312e2409bcb94321b09dc412fada0e65c586ebd0c64bd0"
+      },
+      "uk": {
+        "version": "2.61.2171.858",
+        "date": "2026-12-17",
+        "device": "sdk_gphone64_x86_64, Android 15 (API 35), 1080x2424, 420 dpi",
+        "themes": [
+          "dark",
+          "light"
+        ],
+        "image": {
+          "width": 540,
+          "height": 1212
+        },
+        "images": {
+          "dark": "2c346d6dab28000a525f062793dc740dc30c01a651d57645a02e0834cb7d1e42",
+          "light": "9d3e424d743857e321c7e163796c2232cae0092c9b45fb1e962427df1c717854"
+        },
+        "pins": [
+          {
+            "id": "help",
+            "x": 80.72,
+            "y": 9.28
+          },
+          {
+            "id": "search",
+            "x": 2.0,
+            "y": 15.39
+          },
+          {
+            "id": "groups",
+            "x": 2.66,
+            "y": 20.79
+          },
+          {
+            "id": "copy-section",
+            "x": 90.07,
+            "y": 20.79
+          },
+          {
+            "id": "field",
+            "x": 2.0,
+            "y": 26.2
+          }
+        ],
+        "shots": [
+          {
+            "id": "menu",
+            "image": {
+              "width": 540,
+              "height": 1212
+            },
+            "images": {
+              "dark": "d7b12ca698243bad75cdaff42f515829270d7af5a93d70479593fa06415a6deb",
+              "light": "15db3f51793ca55751d4b254c6f5f1d629869d02380c722c33bd45b472f5bdbe"
+            },
+            "pins": [
+              {
+                "id": "copy",
+                "x": 22.99,
+                "y": 25.76
+              },
+              {
+                "id": "save",
+                "x": 22.99,
+                "y": 36.16
+              },
+              {
+                "id": "expand-collapse",
+                "x": 22.99,
+                "y": 41.36
+              },
+              {
+                "id": "share",
+                "x": 22.99,
+                "y": 46.56
+              },
+              {
+                "id": "notifications",
+                "x": 22.99,
+                "y": 51.75
+              },
+              {
+                "id": "interface-size",
+                "x": 22.99,
+                "y": 56.95
+              }
+            ]
+          }
+        ],
+        "absent": [],
+        "inputsHash": "dde2226f890c752d72e350472a21849bf110bad3278eb009ea3b40e105f6fa44"
+      }
+    },
+    "watch-system-info": {
+      "en": {
+        "version": "2.61.2171.858",
+        "date": "2026-12-17",
+        "device": "sdk_gwear_x86_64, Android 17 (API 37), 454x454, 320 dpi",
+        "themes": [
+          "dark"
+        ],
+        "image": {
+          "width": 454,
+          "height": 454
+        },
+        "images": {
+          "dark": "743e48cfaa1a795232f971be43b01dedbd27133938c1e34e9ba47c5a85bd6cb0"
+        },
+        "pins": [
+          {
+            "id": "refresh",
+            "x": 44.93,
+            "y": 28.74
+          },
+          {
+            "id": "send",
+            "x": 34.8,
+            "y": 78.08
+          },
+          {
+            "id": "groups",
+            "x": 50.88,
+            "y": 97.8
+          }
+        ],
+        "absent": [
+          "row",
+          "interface-size",
+          "help-row"
+        ],
+        "inputsHash": "db343288eabe3d3c833b13ba67932b3c752e649b9ab0d60532c926ff3310e9d8"
+      },
+      "ru": {
+        "version": "2.61.2171.858",
+        "date": "2026-12-17",
+        "device": "sdk_gwear_x86_64, Android 17 (API 37), 454x454, 320 dpi",
+        "themes": [
+          "dark"
+        ],
+        "image": {
+          "width": 454,
+          "height": 454
+        },
+        "images": {
+          "dark": "7421dc27c2e17b1156e79d8cfda8136be8b5f2bcd0b2b8c1c47ecf932725b391"
+        },
+        "pins": [
+          {
+            "id": "refresh",
+            "x": 41.19,
+            "y": 28.74
+          },
+          {
+            "id": "send",
+            "x": 25.33,
+            "y": 78.08
+          },
+          {
+            "id": "groups",
+            "x": 45.81,
+            "y": 97.91
+          }
+        ],
+        "absent": [
+          "row",
+          "interface-size",
+          "help-row"
+        ],
+        "inputsHash": "ca82ab03d3eda80874b2ac836b3012117aeae93e3fd71fed3bfb4997e5806714"
+      },
+      "uk": {
+        "version": "2.61.2171.858",
+        "date": "2026-12-17",
+        "device": "sdk_gwear_x86_64, Android 17 (API 37), 454x454, 320 dpi",
+        "themes": [
+          "dark"
+        ],
+        "image": {
+          "width": 454,
+          "height": 454
+        },
+        "images": {
+          "dark": "d1db17e96991ad674e2955acef1121bb7ef8ba20c871288e6a601f067dd68abf"
+        },
+        "pins": [
+          {
+            "id": "refresh",
+            "x": 43.17,
+            "y": 28.74
+          },
+          {
+            "id": "send",
+            "x": 25.33,
+            "y": 78.08
+          },
+          {
+            "id": "groups",
+            "x": 48.24,
+            "y": 97.91
+          }
+        ],
+        "absent": [
+          "row",
+          "interface-size",
+          "help-row"
+        ],
+        "inputsHash": "d0a8b1369a7c2c74ace19ccf2a2791aac60746e8ef86cac8e1da248bde6463f6"
+      }
+    }
+  }
+}

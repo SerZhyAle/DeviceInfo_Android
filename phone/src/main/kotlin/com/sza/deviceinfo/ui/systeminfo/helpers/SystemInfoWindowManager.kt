@@ -11,10 +11,12 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.text.TextPaint
+import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
+import androidx.appcompat.widget.Toolbar
 import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.MenuItemCompat
 import androidx.lifecycle.lifecycleScope
@@ -22,6 +24,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.sza.deviceinfo.R
 import com.sza.deviceinfo.core.clipboard.copyTextToClipboard
+import com.sza.deviceinfo.core.systeminfo.SystemInfoGroup
 import com.sza.deviceinfo.core.systeminfo.SystemInfoReport
 import com.sza.deviceinfo.core.systeminfo.SystemInfoSection
 import com.sza.deviceinfo.core.systeminfo.renderSystemInfo
@@ -30,6 +33,7 @@ import com.sza.deviceinfo.databinding.ActivitySystemInfoBinding
 import com.sza.deviceinfo.di.IoDispatcher
 import com.sza.deviceinfo.domain.repository.SystemInfoGroupStateRepository
 import com.sza.deviceinfo.ui.common.ColorThemePrefs
+import com.sza.deviceinfo.ui.common.TvDevice
 import com.sza.deviceinfo.ui.help.HelpLauncher
 import com.sza.deviceinfo.ui.help.HelpSurfaces
 import com.sza.deviceinfo.ui.systeminfo.adapter.SystemInfoAdapter
@@ -40,6 +44,9 @@ import com.sza.deviceinfo.util.keepHintOnOneLine
 import com.sza.deviceinfo.util.queryIntentActivitiesCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -91,19 +98,112 @@ class SystemInfoWindowManager @Inject constructor(
     /** The saved viewport is applied once per screen instance, after the first list is on screen. */
     private var viewportPending = true
 
+    /** Header key to re-focus after expand/collapse reflows the grid under D-pad/keyboard navigation (DEVINF-0097). */
+    private var pendingFocusStateKey: String? = null
+
+    /** Places initial focus on the first list item on Android TV once the report renders (DEVINF-0097). */
+    private var initialFocusPending = false
+
     suspend fun gather(context: Context): SystemInfoReport = systemInfoDialogManager.gather(context)
 
     /** Raises the one-time notification explanation once the report is on screen. */
     fun onScreenShown(activity: AppCompatActivity) = notificationPermission.onScreenShown(activity)
 
-    /** Re-reads whether notifications are on, so the menu entry follows a return from the system settings. */
-    fun onResume(binding: ActivitySystemInfoBinding) = notificationPermission.refreshMenu(binding)
+    /**
+     * Re-reads whether notifications are on, so the menu entry follows a return from the system settings, and
+     * resumes the live updates the user switched on (DEVINF-0108).
+     */
+    fun onResume(activity: AppCompatActivity, binding: ActivitySystemInfoBinding) {
+        notificationPermission.refreshMenu(binding)
+        if (liveEnabled) startLive(activity, binding)
+    }
+
+    /** Live updates never run while the screen is not in the foreground (DEVINF-0108). */
+    fun onPause() = stopLive()
+
+    /** DEVINF-0108: whether the user switched Live updates on; it lasts for this screen instance only. */
+    private var liveEnabled = false
+    private var liveJob: Job? = null
+    private var refreshing = false
+
+    private fun startLive(activity: AppCompatActivity, binding: ActivitySystemInfoBinding) {
+        if (liveJob?.isActive == true) return
+        binding.systemInfoToolbar.subtitle = activity.getString(R.string.sysinfo_live_updates_active)
+        liveJob = activity.lifecycleScope.launch {
+            while (isActive) {
+                delay(LIVE_INTERVAL_MS)
+                refreshGroups(activity, binding, LIVE_GROUPS, showIndicator = false)
+            }
+        }
+    }
+
+    private fun stopLive() {
+        liveJob?.cancel()
+        liveJob = null
+    }
+
+    private fun setLive(activity: AppCompatActivity, binding: ActivitySystemInfoBinding, enabled: Boolean) {
+        liveEnabled = enabled
+        binding.systemInfoToolbar.menu.findItem(R.id.action_system_info_live)?.isChecked = enabled
+        if (enabled) {
+            startLive(activity, binding)
+        } else {
+            stopLive()
+            binding.systemInfoToolbar.subtitle = null
+        }
+    }
+
+    /**
+     * Re-reads [groups] off the main thread and renders the result in place: the list is diffed, so the scroll
+     * position, the open groups and the focus stay. A read still running is not doubled up.
+     */
+    private suspend fun refreshGroups(
+        activity: AppCompatActivity,
+        binding: ActivitySystemInfoBinding,
+        groups: Set<SystemInfoGroup>,
+        showIndicator: Boolean,
+    ) {
+        if (refreshing || currentReport == null) {
+            binding.systemInfoSwipeRefresh.isRefreshing = false
+            return
+        }
+        refreshing = true
+        if (showIndicator) binding.systemInfoSwipeRefresh.isRefreshing = true
+        try {
+            val report = systemInfoDialogManager.refresh(groups)
+            if (!activity.isFinishing && !activity.isDestroyed) render(binding, report)
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            e.rethrowIfCancellation()
+            Timber.w(e, "SystemInfoWindowManager: refreshing the report failed")
+        } finally {
+            refreshing = false
+            binding.systemInfoSwipeRefresh.isRefreshing = false
+        }
+    }
+
+    private fun refreshNow(activity: AppCompatActivity, binding: ActivitySystemInfoBinding, groups: Set<SystemInfoGroup>) {
+        activity.lifecycleScope.launch { refreshGroups(activity, binding, groups, showIndicator = true) }
+    }
+
+    /** The Refresh action and its shortcuts (menu, Ctrl+R, F5, pull-down): everything except the benchmarks. */
+    fun refreshReport(activity: AppCompatActivity, binding: ActivitySystemInfoBinding) =
+        refreshNow(activity, binding, REFRESH_GROUPS)
 
     fun bind(activity: AppCompatActivity, binding: ActivitySystemInfoBinding) {
         notificationPermission.bind(activity, binding)
+        val isTv = TvDevice.isTelevision(activity)
+        initialFocusPending = isTv
+        if (isTv) {
+            val h = activity.resources.getDimensionPixelSize(R.dimen.tv_overscan_horizontal)
+            val v = activity.resources.getDimensionPixelSize(R.dimen.tv_overscan_vertical)
+            binding.root.setPadding(h, v, h, v)
+        }
         binding.root.applySystemBarInsetPadding()
         binding.systemInfoToolbar.setUpNavigation(activity)
+        binding.systemInfoToolbar.applyFocusHighlights()
+        binding.systemInfoToolbar.menu.setQwertyMode(true)
         binding.systemInfoToolbar.setOnMenuItemClickListener { item -> onAction(activity, binding, item.itemId) }
+        binding.systemInfoSwipeRefresh.setOnRefreshListener { refreshReport(activity, binding) }
         // FMS_A S5045: at a large font scale the title wraps and the search hint shrinks, so neither is cut.
         val fitFloorPx = activity.resources.dimenIgnoringFontScale(R.dimen.text_size_small)
         binding.systemInfoToolbar.wrapTitle(maxLines = 2)
@@ -132,7 +232,6 @@ class SystemInfoWindowManager @Inject constructor(
         val initialMinTileWidthPx = minCollapsedTileWidthPx(resources, longestCaptionWordPx)
         val initialUsableWidth = (resources.configuration.screenWidthDp * resources.displayMetrics.density).toInt()
         val initialSpans = SystemInfoGridColumns.spanCountFor(initialUsableWidth, initialMinTileWidthPx, isLandscape)
-        Timber.d("DEVINF-0069: bind colorTheme=%s gridSpans=%d", ColorThemePrefs.getMode(activity), initialSpans)
         val manager = GridLayoutManager(activity, initialSpans)
         manager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
             override fun getSpanSize(position: Int): Int {
@@ -158,6 +257,7 @@ class SystemInfoWindowManager @Inject constructor(
 
         list.apply {
             layoutManager = manager
+            addItemDecoration(SystemInfoHeaderRule(context))
             adapter = systemInfoAdapter
         }
 
@@ -179,6 +279,9 @@ class SystemInfoWindowManager @Inject constructor(
     private fun onAction(activity: AppCompatActivity, binding: ActivitySystemInfoBinding, itemId: Int): Boolean {
         val report = currentReport
         when (itemId) {
+            R.id.action_system_info_refresh -> refreshReport(activity, binding)
+            R.id.action_system_info_live -> setLive(activity, binding, !liveEnabled)
+            R.id.action_system_info_rerun_benchmarks -> refreshNow(activity, binding, setOf(SystemInfoGroup.BENCHMARKS))
             R.id.action_system_info_copy -> report?.let(::copyReport)
             R.id.action_system_info_copy_full ->
                 report?.takeIf { it.hasSensitive }?.let {
@@ -190,6 +293,16 @@ class SystemInfoWindowManager @Inject constructor(
             R.id.action_system_info_notifications -> notificationPermission.onMenuAction(activity)
             R.id.action_system_info_interface_size -> InterfaceScalePicker.show(activity)
             R.id.action_system_info_color_theme -> ColorThemePicker.show(activity)
+            R.id.action_system_info_save_snapshot ->
+                report?.let { com.sza.deviceinfo.ui.snapshots.SnapshotSaver.show(activity, it) }
+            R.id.action_system_info_snapshots ->
+                activity.startActivity(com.sza.deviceinfo.ui.snapshots.SnapshotsActivity.createIntent(activity))
+            R.id.action_system_info_watch_reports ->
+                activity.startActivity(com.sza.deviceinfo.ui.watchreports.WatchReportsActivity.createIntent(activity))
+            R.id.action_system_info_display_check ->
+                activity.startActivity(
+                    com.sza.deviceinfo.ui.displaycheck.DisplayTouchCheckActivity.createIntent(activity),
+                )
             R.id.action_system_info_about -> AboutDialog.show(activity)
             R.id.action_help -> HelpLauncher.open(activity, HelpSurfaces.SYSTEM_INFO)
             else -> return false
@@ -201,7 +314,6 @@ class SystemInfoWindowManager @Inject constructor(
         currentReport = report
         applySpanCount(binding.root.resources, report)
         binding.systemInfoToolbar.menu.findItem(R.id.action_system_info_copy_full)?.isVisible = report.hasSensitive
-        Timber.d("DEVINF-0083: render hasSensitive=%s", report.hasSensitive)
         updateExpandCollapseIcon(binding)
         filterAndSubmit(currentQuery)
     }
@@ -219,8 +331,23 @@ class SystemInfoWindowManager @Inject constructor(
      * open, so the activation only closes or reopens that group for this search and leaves the remembered state
      * alone. Either way the activated header stays the viewport anchor.
      */
+    /**
+     * Scrolls the report list by one page (75% of viewport height) for TV remote Channel/Page Up/Down keys (DEVINF-0097).
+     */
+    fun scrollPage(up: Boolean): Boolean {
+        val list = recyclerView ?: return false
+        val step = (list.height * PAGE_SCROLL_FRACTION).toInt().coerceAtLeast(1)
+        val dy = if (up) -step else step
+        if (!list.canScrollVertically(dy)) return false
+        list.smoothScrollBy(0, dy)
+        return true
+    }
+
     private fun onToggleSection(binding: ActivitySystemInfoBinding, stateKey: String) {
         val anchor = captureHeaderAnchor(stateKey)
+        if (!binding.root.isInTouchMode || recyclerView?.findFocus() != null) {
+            pendingFocusStateKey = stateKey
+        }
         if (currentQuery.isSearching()) {
             if (!searchCollapsed.add(stateKey)) searchCollapsed.remove(stateKey)
         } else {
@@ -295,12 +422,17 @@ class SystemInfoWindowManager @Inject constructor(
             searchCollapsed.clear()
         }
 
+        val normalizedQuery = normalizeSystemInfoSearch(trimmedQuery)
         report.sections.filter { it.fields.isNotEmpty() }.forEach { section ->
+            val sectionTitleMatches = isSearch && matchesSystemInfoSearch(section.title, trimmedQuery, normalizedQuery)
             val matchingFields = if (isSearch) {
-                section.fields.filter { (label, value) ->
-                    label.contains(trimmedQuery, ignoreCase = true) ||
-                        value.contains(trimmedQuery, ignoreCase = true) ||
-                        section.title.contains(trimmedQuery, ignoreCase = true)
+                if (sectionTitleMatches) {
+                    section.fields
+                } else {
+                    section.fields.filter { (label, value) ->
+                        matchesSystemInfoSearch(label, trimmedQuery, normalizedQuery) ||
+                            matchesSystemInfoSearch(value, trimmedQuery, normalizedQuery)
+                    }
                 }
             } else {
                 section.fields
@@ -347,6 +479,37 @@ class SystemInfoWindowManager @Inject constructor(
         systemInfoAdapter?.submitList(items) {
             val restore = anchor ?: savedViewportOnce(isSearch)
             if (restore != null) restoreAnchor(items, restore)
+            val focusKey = pendingFocusStateKey
+            pendingFocusStateKey = null
+            if (focusKey != null) {
+                restoreSectionFocus(items, focusKey)
+            } else if (initialFocusPending && items.isNotEmpty()) {
+                initialFocusPending = false
+                focusFirstListItem()
+            }
+        }
+    }
+
+    private fun restoreSectionFocus(items: List<SystemInfoListItem>, stateKey: String) {
+        val list = recyclerView ?: return
+        val position = items.indexOfFirst { it is SystemInfoListItem.SectionHeader && it.stateKey == stateKey }
+        if (position < 0) return
+        list.post {
+            val holder = list.findViewHolderForAdapterPosition(position) ?: return@post
+            val toggle = holder.itemView.findViewById<View>(R.id.csh_toggleRow)
+            (toggle ?: holder.itemView).requestFocus()
+        }
+    }
+
+    private fun focusFirstListItem() {
+        val list = recyclerView ?: return
+        list.post {
+            // the platform's default focus is the toolbar's Back arrow, where a remote's first OK closes the app
+            val focused = list.rootView?.findFocus()
+            if (focused != null && focused.parent !is Toolbar) return@post
+            val holder = list.findViewHolderForAdapterPosition(0) ?: return@post
+            val toggle = holder.itemView.findViewById<View>(R.id.csh_toggleRow)
+            (toggle ?: holder.itemView).requestFocus()
         }
     }
 
@@ -433,14 +596,13 @@ class SystemInfoWindowManager @Inject constructor(
         val minWidth = minCollapsedTileWidthPx(resources, longestCaptionWordPx)
         val spanCount = SystemInfoGridColumns.spanCountFor(listWidth, minWidth, isLandscape)
         if (grid.spanCount != spanCount) grid.spanCount = spanCount
-        Timber.d("DEVINF-0088: render longestCaptionWordPx=%d gridSpans=%d", longestCaptionWordPx, grid.spanCount)
     }
 
     /**
      * The caption column cannot be a fixed width: the system text scale is non-linear above the default, so
      * a dimension in sp stops tracking the 14 sp caption and words broke mid-word at the largest scale. The
-     * longest word of the real titles, measured at the caption's own size and weight, is the column's floor
-     * (carried from FMS_A S5045).
+     * longest word of the real titles, measured at the caption's own size and weight, sets the column's floor
+     * (carried from FMS_A S5045; [SystemInfoGridColumns.captionFloorPx] takes two thirds of it, DEVINF-0096).
      */
     private fun longestCaptionWordPx(resources: Resources, report: SystemInfoReport): Int {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -462,12 +624,38 @@ class SystemInfoWindowManager @Inject constructor(
             resources.getDimensionPixelSize(R.dimen.settings_help_icon_size) +
             resources.getDimensionPixelSize(R.dimen.system_info_group_leading_spacing) +
             resources.getDimensionPixelSize(R.dimen.system_info_group_copy_button_width) +
-            maxOf(
-                resources.getDimensionPixelSize(R.dimen.system_info_group_caption_min_width),
-                longestWordPx,
+            SystemInfoGridColumns.captionFloorPx(
+                captionMinPx = resources.getDimensionPixelSize(R.dimen.system_info_group_caption_min_width),
+                longestWordPx = longestWordPx,
             )
 
     private companion object {
         val WHITESPACE = Regex("\\s+")
+        const val PAGE_SCROLL_FRACTION = 0.75f
+
+        /** DEVINF-0108: the default live interval, counted from the end of one read to the start of the next. */
+        const val LIVE_INTERVAL_MS = 2_000L
+
+        /** The fast-changing readings: battery, memory, network and the ambient sensors. */
+        val LIVE_GROUPS = setOf(
+            SystemInfoGroup.BATTERY,
+            SystemInfoGroup.MEMORY,
+            SystemInfoGroup.NETWORK,
+            SystemInfoGroup.SENSORS,
+        )
+
+        /** A manual refresh re-reads every group but the benchmarks, which only the Re-run action repeats. */
+        val REFRESH_GROUPS = SystemInfoGroup.entries.toSet() - SystemInfoGroup.BENCHMARKS
     }
 }
+
+internal fun normalizeSystemInfoSearch(text: String): String =
+    text.filter { it.isLetterOrDigit() }.lowercase(Locale.ROOT)
+
+internal fun matchesSystemInfoSearch(
+    text: String,
+    trimmedQuery: String,
+    normalizedQuery: String = normalizeSystemInfoSearch(trimmedQuery),
+): Boolean =
+    text.contains(trimmedQuery, ignoreCase = true) ||
+        (normalizedQuery.isNotEmpty() && normalizeSystemInfoSearch(text).contains(normalizedQuery))

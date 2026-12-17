@@ -6,8 +6,11 @@ import com.sza.deviceinfo.wear.R
 import com.sza.deviceinfo.wear.data.wear.WearLogReportRefusalReasons
 import com.sza.deviceinfo.wear.domain.repository.WearSystemInfoReportOutcome
 import com.sza.deviceinfo.wear.domain.usecase.GatherWearSystemInfoUseCase
+import com.sza.deviceinfo.wear.domain.systeminfo.WearSystemInfoOrder
 import com.sza.deviceinfo.wear.domain.usecase.SendWearSystemInfoReportUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,6 +35,34 @@ class SystemInfoViewModel @Inject constructor(
         read()
     }
 
+    private var liveJob: Job? = null
+    private var foreground = false
+
+    /** DEVINF-0108: the Live updates switch. Ticks run only while the screen is in the foreground. */
+    fun setLive(enabled: Boolean) {
+        state.update { current -> current.copy(live = enabled) }
+        syncLive()
+    }
+
+    /** Called by the screen on resume and pause, so no tick runs while the watch screen is not visible. */
+    fun setForeground(visible: Boolean) {
+        foreground = visible
+        syncLive()
+    }
+
+    private fun syncLive() {
+        liveJob?.cancel()
+        liveJob = null
+        if (!state.value.live || !foreground) return
+        liveJob = viewModelScope.launch {
+            while (true) {
+                delay(LIVE_INTERVAL_MS)
+                val sections = gatherWearSystemInfo.refresh(LIVE_ORDERS)
+                state.update { shown -> shown.copy(sections = sections) }
+            }
+        }
+    }
+
     /** Ignored while a read is already in flight - the report cannot be more current than the read. */
     fun refresh() {
         if (state.value.refreshing) {
@@ -39,6 +70,18 @@ class SystemInfoViewModel @Inject constructor(
         }
         state.update { current -> current.copy(refreshing = true) }
         read()
+    }
+
+    private companion object {
+        /** The default live interval, counted from the end of one read to the start of the next. */
+        const val LIVE_INTERVAL_MS = 2_000L
+
+        /** Health, environment and memory: the readings that change while the watch is looked at. */
+        val LIVE_ORDERS = setOf(
+            WearSystemInfoOrder.HEALTH,
+            WearSystemInfoOrder.MEMORY,
+            WearSystemInfoOrder.ENVIRONMENT,
+        )
     }
 
     /**

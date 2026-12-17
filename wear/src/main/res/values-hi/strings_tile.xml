@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_status_title">डिवाइस की स्थिति</string>
+    <string name="tile_status_battery">बैटरी</string>
+    <string name="tile_status_memory">खाली मेमोरी</string>
+    <string name="tile_status_storage">खाली स्टोरेज</string>
+</resources>

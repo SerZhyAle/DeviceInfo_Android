@@ -6,6 +6,7 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import android.provider.Settings
 import com.sza.deviceinfo.BuildConfig
 import com.sza.deviceinfo.R
 import com.sza.deviceinfo.core.systeminfo.BatteryDetailsCollector
@@ -16,6 +17,10 @@ import com.sza.deviceinfo.core.systeminfo.MediaAudioDiagnosticsCollector
 import com.sza.deviceinfo.core.systeminfo.PlatformDetailsCollector
 import com.sza.deviceinfo.core.systeminfo.REDACTED
 import com.sza.deviceinfo.core.systeminfo.SensorsDiagnosticsCollector
+import com.sza.deviceinfo.core.systeminfo.SYSTEM_INFO_UNAVAILABLE
+import com.sza.deviceinfo.core.systeminfo.SystemInfoGroup
+import com.sza.deviceinfo.core.systeminfo.SystemInfoSection
+import com.sza.deviceinfo.core.systeminfo.redacted
 import com.sza.deviceinfo.data.camera.CameraHardwareDataSource
 import com.sza.deviceinfo.data.repository.DischargeRateBatteryRuntimeEstimator
 import org.junit.Assert.assertEquals
@@ -84,11 +89,24 @@ class GatherSystemInfoUseCaseTest {
     }
 
     @Test
-    fun `invoke with no contributors keeps masked equal to full`() {
-        val report = useCase()
+    fun `invoke masks the owner-supplied device name in the base report`() {
+        val deviceName = "Owner Phone 7391"
+        Settings.Global.putString(context.contentResolver, Settings.Global.DEVICE_NAME, deviceName)
 
-        assertTrue("masked must equal full when no contributor is present", report.maskedText == report.fullText)
-        assertTrue("hasSensitive must be false when no contributor is present", !report.hasSensitive)
+        val report = useCase()
+        val fields = report.sections.single { it.group == SystemInfoGroup.SYSTEM }.fields.toMap()
+
+        assertEquals(REDACTED, fields[context.getString(R.string.sysinfo_field_device_name)])
+        assertFalse(report.maskedText.contains(deviceName))
+        assertTrue(report.fullText.contains(deviceName))
+        assertTrue(report.hasSensitive)
+    }
+
+    @Test
+    fun `redacted leaves the unavailable placeholder readable`() {
+        val section = SystemInfoSection("Network", listOf("Local IP" to SYSTEM_INFO_UNAVAILABLE))
+
+        assertEquals(section, section.redacted(listOf("Local IP")))
     }
 
     @Test

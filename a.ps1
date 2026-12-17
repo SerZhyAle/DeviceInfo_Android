@@ -19,7 +19,7 @@
     DEVICEINFO_TIER=Fast forces the refusal in any shell.
 
     A Gradle-backed command whose stdout is redirected (a pipe or a file, which is an agent's call) runs through
-    tools/build/invoke-isolated.ps1, so a Gradle daemon cannot keep the caller's pipe open after the build is done.
+    scripts/build/invoke-isolated.ps1, so a Gradle daemon cannot keep the caller's pipe open after the build is done.
     DEVICEINFO_ISOLATE_STDOUT=1 forces that, 0 turns it off.
 
 .PARAMETER Command
@@ -55,28 +55,30 @@ $wearChecks = ':wear:compileDebugKotlin :wear:processDebugResources'
 # Tier: fast | pass | release. Gradle: the target starts Gradle, so a redirected stdout is isolated.
 $scripts = [ordered]@{
     # --- Build the debug APKs and copy them to Drive (c:\GD\WORK\DeviceInfo) -----------------------------------
-    'd'    = @{ Group = 'Debug APKs (build, then copy to c:\GD\WORK\DeviceInfo)'; Path = 'tools\build\build-debug.ps1'; Args = @{ Variant = 'store' }; Tier = 'release'; Gradle = $true; Help = 'Phone store debug APK' }
-    'nd'   = @{ Path = 'tools\build\build-debug.ps1'; Args = @{ Variant = 'restricted' }; Tier = 'release'; Gradle = $true; Help = 'Phone restricted debug APK (the seven extended diagnostics sections)' }
-    'wd'   = @{ Path = 'tools\build\build-debug.ps1'; Args = @{ Variant = 'wear' }; Tier = 'release'; Gradle = $true; Help = 'Wear OS debug APK' }
-    'da'   = @{ Path = 'tools\build\build-debug.ps1'; Args = @{ Variant = 'all' }; Tier = 'release'; Gradle = $true; Help = 'All three debug APKs' }
-    'db'   = @{ Path = 'tools\build\build-debug.ps1'; Args = @{ Variant = 'all'; NoCopy = $true }; Tier = 'release'; Gradle = $true; Help = 'All three debug APKs, no Drive copy' }
-    'cp'   = @{ Path = 'tools\build\copy-apk.ps1'; Args = @{}; Tier = 'fast'; Help = 'Copy the already built debug APKs to Drive (-Variant, -DriveDir, -DryRun)' }
+    'd'    = @{ Group = 'Debug APKs (build, then copy to c:\GD\WORK\DeviceInfo)'; Path = 'scripts\build\build-debug.ps1'; Args = @{ Variant = 'store' }; Tier = 'release'; Gradle = $true; Help = 'Phone store debug APK' }
+    'nd'   = @{ Path = 'scripts\build\build-debug.ps1'; Args = @{ Variant = 'restricted' }; Tier = 'release'; Gradle = $true; Help = 'Phone restricted debug APK (the seven extended diagnostics sections)' }
+    'wd'   = @{ Path = 'scripts\build\build-debug.ps1'; Args = @{ Variant = 'wear' }; Tier = 'release'; Gradle = $true; Help = 'Wear OS debug APK' }
+    'da'   = @{ Path = 'scripts\build\build-debug.ps1'; Args = @{ Variant = 'all' }; Tier = 'release'; Gradle = $true; Help = 'All three debug APKs' }
+    'db'   = @{ Path = 'scripts\build\build-debug.ps1'; Args = @{ Variant = 'all'; NoCopy = $true }; Tier = 'release'; Gradle = $true; Help = 'All three debug APKs, no Drive copy' }
+    'cp'   = @{ Path = 'scripts\build\copy-apk.ps1'; Args = @{}; Tier = 'fast'; Help = 'Copy the already built debug APKs to Drive (-Variant, -DriveDir, -DryRun)' }
 
     # --- Compile and test (Build lock) -------------------------------------------------------------------------
-    'fc'   = @{ Group = 'Compile checks and tests (each call takes the Build lock)'; Path = 'tools\build\run-gradle.ps1'; Args = @{ Tasks = "$phoneChecks $wearChecks"; GradleArgs = '--continue' }; Tier = 'pass'; Gradle = $true; Help = 'The declared compile check: Kotlin and resources, both phone flavors and wear' }
-    'fk'   = @{ Path = 'tools\build\run-gradle.ps1'; Args = @{ Tasks = ':phone:compileStoreDebugKotlin' }; Tier = 'pass'; Gradle = $true; Help = 'Kotlin compile, phone store' }
-    'fkn'  = @{ Path = 'tools\build\run-gradle.ps1'; Args = @{ Tasks = ':phone:compileRestrictedDebugKotlin' }; Tier = 'pass'; Gradle = $true; Help = 'Kotlin compile, phone restricted' }
-    'fr'   = @{ Path = 'tools\build\run-gradle.ps1'; Args = @{ Tasks = ':phone:processStoreDebugResources' }; Tier = 'pass'; Gradle = $true; Help = 'Resources and manifest, phone store' }
-    'frn'  = @{ Path = 'tools\build\run-gradle.ps1'; Args = @{ Tasks = ':phone:processRestrictedDebugResources' }; Tier = 'pass'; Gradle = $true; Help = 'Resources and manifest, phone restricted' }
-    'fw'   = @{ Path = 'tools\build\run-gradle.ps1'; Args = @{ Tasks = ':wear:compileDebugKotlin' }; Tier = 'pass'; Gradle = $true; Help = 'Kotlin compile, wear (a change under wear/ needs this, the phone targets do not look at it)' }
-    'fwr'  = @{ Path = 'tools\build\run-gradle.ps1'; Args = @{ Tasks = ':wear:processDebugResources' }; Tier = 'pass'; Gradle = $true; Help = 'Resources and manifest, wear' }
-    'fu'   = @{ Path = 'tools\build\run-gradle.ps1'; Args = @{ Tasks = ':phone:testStoreDebugUnitTest :phone:testRestrictedDebugUnitTest' }; Tier = 'release'; Gradle = $true; Help = 'Phone unit tests, both flavors (-GradleArgs "--tests <class>" narrows)' }
-    'fwu'  = @{ Path = 'tools\build\run-gradle.ps1'; Args = @{ Tasks = ':wear:testDebugUnitTest' }; Tier = 'release'; Gradle = $true; Help = 'Wear unit tests' }
-    'fb'   = @{ Path = 'tools\build\run-gradle.ps1'; Args = @{ Tasks = 'test'; GradleArgs = '--project-dir buildSrc' }; Tier = 'release'; Gradle = $true; Help = 'buildSrc unit tests (VersionStamp, ReleaseSigning)' }
+    'fc'   = @{ Group = 'Compile checks and tests (each call takes the Build lock)'; Path = 'scripts\build\run-gradle.ps1'; Args = @{ Tasks = "$phoneChecks $wearChecks"; GradleArgs = '--continue' }; Tier = 'pass'; Gradle = $true; Help = 'The declared compile check: Kotlin and resources, both phone flavors and wear' }
+    'fk'   = @{ Path = 'scripts\build\run-gradle.ps1'; Args = @{ Tasks = ':phone:compileStoreDebugKotlin' }; Tier = 'pass'; Gradle = $true; Help = 'Kotlin compile, phone store' }
+    'fkn'  = @{ Path = 'scripts\build\run-gradle.ps1'; Args = @{ Tasks = ':phone:compileRestrictedDebugKotlin' }; Tier = 'pass'; Gradle = $true; Help = 'Kotlin compile, phone restricted' }
+    'fr'   = @{ Path = 'scripts\build\run-gradle.ps1'; Args = @{ Tasks = ':phone:processStoreDebugResources' }; Tier = 'pass'; Gradle = $true; Help = 'Resources and manifest, phone store' }
+    'frn'  = @{ Path = 'scripts\build\run-gradle.ps1'; Args = @{ Tasks = ':phone:processRestrictedDebugResources' }; Tier = 'pass'; Gradle = $true; Help = 'Resources and manifest, phone restricted' }
+    'fw'   = @{ Path = 'scripts\build\run-gradle.ps1'; Args = @{ Tasks = ':wear:compileDebugKotlin' }; Tier = 'pass'; Gradle = $true; Help = 'Kotlin compile, wear (a change under wear/ needs this, the phone targets do not look at it)' }
+    'fwr'  = @{ Path = 'scripts\build\run-gradle.ps1'; Args = @{ Tasks = ':wear:processDebugResources' }; Tier = 'pass'; Gradle = $true; Help = 'Resources and manifest, wear' }
+    'fu'   = @{ Path = 'scripts\build\run-gradle.ps1'; Args = @{ Tasks = ':phone:testStoreDebugUnitTest :phone:testRestrictedDebugUnitTest' }; Tier = 'release'; Gradle = $true; Help = 'Phone unit tests, both flavors (-GradleArgs "--tests <class>" narrows)' }
+    'fwu'  = @{ Path = 'scripts\build\run-gradle.ps1'; Args = @{ Tasks = ':wear:testDebugUnitTest' }; Tier = 'release'; Gradle = $true; Help = 'Wear unit tests' }
+    'fb'   = @{ Path = 'scripts\build\run-gradle.ps1'; Args = @{ Tasks = 'test'; GradleArgs = '--project-dir buildSrc' }; Tier = 'release'; Gradle = $true; Help = 'buildSrc unit tests (VersionStamp, ReleaseSigning)' }
 
     # --- Gates and queue ---------------------------------------------------------------------------------------
-    'fg'   = @{ Group = 'Gates and the ticket queue'; Path = 'tools\check-fast.ps1'; Args = @{}; Tier = 'fast'; Help = 'Every fast-tier gate of CLAUDE.md section 6 in one pass (-Only <text>, -List, -Show)' }
-    'ss'   = @{ Path = 'tools\harness.ps1'; Args = @('spec_catalog/release-queue', '-List'); Tier = 'fast'; Help = 'Show the release queue (work remaining); -Ready shows the ready set' }
+    'ship' = @{ Group = 'Release (one-way: only on the owner''s order for the exact version)'; Path = 'scripts\release\ship.ps1'; Args = @{}; Tier = 'release'; Help = 'Ship a prepared release: -Version <v> lists the steps; -Mode Ship -Execute -AuthorizationSha256 <hash> publishes' }
+
+    'fg'   = @{ Group = 'Gates and the ticket queue'; Path = 'scripts\check-fast.ps1'; Args = @{}; Tier = 'fast'; Help = 'Every fast-tier gate of CLAUDE.md section 6 in one pass (-Only <text>, -List, -Show)' }
+    'ss'   = @{ Path = 'scripts\harness.ps1'; Args = @('spec_catalog/release-queue', '-List'); Tier = 'fast'; Help = 'Show the release queue (work remaining); -Ready shows the ready set' }
 
     # --- Queue runners (the root launchers rendered by the harness) -------------------------------------------
     'r0'   = @{ Group = 'Queue runners'; Path = 'r0.ps1'; Args = @{}; Help = 'Portfolio worker for this repository (pq); -DryRun shows what would start' }
@@ -88,8 +90,8 @@ $scripts = [ordered]@{
     'rw'   = @{ Path = 'rw.ps1'; Args = @{}; Help = 'Portfolio dispatcher scoped to this repository' }
 
     # --- Locks -------------------------------------------------------------------------------------------------
-    'ub'   = @{ Group = 'Locks'; Path = 'tools\harness.ps1'; Args = @('locks/clear-agent-lock', '-Name', 'Build'); Tier = 'fast'; Help = 'Unlock build: clear a stale or dead Build lock (refuses a live holder; -Force once the holder is gone)' }
-    'uc'   = @{ Path = 'tools\harness.ps1'; Args = @('locks/clear-agent-lock', '-Name', 'Code'); Tier = 'fast'; Help = 'Unlock code: the same for the Code locks' }
+    'ub'   = @{ Group = 'Locks'; Path = 'scripts\harness.ps1'; Args = @('locks/clear-agent-lock', '-Name', 'Build'); Tier = 'fast'; Help = 'Unlock build: clear a stale or dead Build lock (refuses a live holder; -Force once the holder is gone)' }
+    'uc'   = @{ Path = 'scripts\harness.ps1'; Args = @('locks/clear-agent-lock', '-Name', 'Code'); Tier = 'fast'; Help = 'Unlock code: the same for the Code locks' }
 }
 
 function Resolve-ActiveTier {
@@ -236,7 +238,7 @@ $isolate = switch ($env:DEVICEINFO_ISOLATE_STDOUT) {
     default { [bool]$entry.Gradle -and [Console]::IsOutputRedirected }
 }
 if ($isolate) {
-    & (Join-Path $ProjectRoot 'tools\build\invoke-isolated.ps1') -ScriptPath $scriptPath -Arguments $childArgs
+    & (Join-Path $ProjectRoot 'scripts\build\invoke-isolated.ps1') -ScriptPath $scriptPath -Arguments $childArgs
 }
 else {
     & pwsh -NoProfile -File $scriptPath @childArgs

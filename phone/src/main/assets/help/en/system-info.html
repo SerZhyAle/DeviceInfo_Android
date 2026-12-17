@@ -44,6 +44,20 @@
     <figcaption>Demo content. Select a number to read about that part of the window.</figcaption>
   </figure>
 
+  <figure class="shot" style="margin-block-start:1rem">
+    <div class="frame" style="max-width:540px;margin-inline:auto">
+      <img class="on-dark" src="system-info-menu-dark.png" width="540" height="1212" alt="The System information window with its overflow menu open and its entries numbered: 1 Copy, 2 Save, 3 Expand all / Collapse all, 4 Share, 6 Turn on notifications, 7 Interface size.">
+      <img class="on-light" src="system-info-menu-light.png" width="540" height="1212" alt="">
+      <a class="pin" style="--x:51.78%;--y:25.76%" href="#copy" aria-label="1, Copy">1</a>
+      <a class="pin" style="--x:51.78%;--y:36.16%" href="#save" aria-label="2, Save">2</a>
+      <a class="pin" style="--x:51.78%;--y:41.36%" href="#expand-collapse" aria-label="3, Expand all / Collapse all">3</a>
+      <a class="pin" style="--x:51.78%;--y:46.56%" href="#share" aria-label="4, Share">4</a>
+      <a class="pin" style="--x:51.78%;--y:51.75%" href="#notifications" aria-label="6, Turn on notifications">6</a>
+      <a class="pin" style="--x:51.78%;--y:56.95%" href="#interface-size" aria-label="7, Interface size">7</a>
+    </div>
+    <figcaption>Demo content with notifications off: the overflow menu at the right end of the top bar is open. Select a number to read about that entry.</figcaption>
+  </figure>
+
   <h2>In this order</h2>
   <ol class="order">
     <li>Open a section by its title <a class="ref" href="#groups">9</a>, or open all of them with <a class="ref" href="#expand-collapse">3</a>. Sections stay open or closed the way you left them.</li>
@@ -58,7 +72,8 @@
     <details class="el" id="copy">
       <summary><span class="mk">1</span><span><span class="name"><svg class="control-glyph" data-glyph="action.copy" viewBox="0 0 24 24" width="1.1em" height="1.1em" style="vertical-align:middle;margin-inline-end:.25em" aria-hidden="true" focusable="false"><path d="M16,1L4,1C2.9,1 2,1.9 2,3L2,17L4,17L4,3L16,3L16,1ZM19,5L8,5C6.9,5 6,5.9 6,7L6,21C6,22.1 6.9,23 8,23L19,23C20.1,23 21,22.1 21,21L21,7C21,5.9 20.1,5 19,5ZM19,21L8,21L8,7L19,7L19,21Z" fill="currentColor"/></svg>Copy</span><span class="one">Puts the whole report on the clipboard.</span></span></summary>
       <div class="full">
-        <p>Available from the overflow menu at the right end of the top bar. Copies every value of every section as plain text, with the section titles, so you can paste it into a message or a note.</p>
+        <p>Copy, save or share the whole report, or copy one section. Ordinary exports hide local network addresses, DNS details, and device and user names.</p>
+        <p>The phone report hides local network addresses, DNS details, and device and user names. Choose Copy full report and confirm to copy those values.</p>
         <dl class="facts">
           <dt>Why</dt><dd>A question about your device is easier to answer when you paste the exact values instead of describing them.</dd>
           <dt>Next</dt><dd>A message confirms the copy, and the report stays on the clipboard until you copy something else.</dd>
@@ -201,8 +216,8 @@
   </ul>
 
 <footer class="help-foot">
-  <span>Revised 2026-12-01.</span>
-  <span>Captured against DeviceInfo 2.61.2022.246, 2026-12-02.</span>
+  <span>Revised 2026-12-13.</span>
+  <span>Captured against DeviceInfo 2.61.2171.858, 2026-12-17.</span>
   <a href="index.html">Help index</a>
   <a href="https://github.com/SerZhyAle/DeviceInfo_Android/issues" rel="noopener">Ask a question or report a problem</a>
 </footer>

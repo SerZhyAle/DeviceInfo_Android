@@ -25,21 +25,30 @@ import com.sza.deviceinfo.BuildConfig
 import com.sza.deviceinfo.R
 import com.sza.deviceinfo.core.systeminfo.BatteryDetails
 import com.sza.deviceinfo.core.systeminfo.BatteryDetailsCollector
+import com.sza.deviceinfo.core.systeminfo.DEFAULT_COLLECTOR_TIMEOUT_MS
+import com.sza.deviceinfo.core.systeminfo.ExtendedDiagnosticsField
 import com.sza.deviceinfo.core.systeminfo.ExtendedDiagnosticsContributor
 import com.sza.deviceinfo.core.systeminfo.ExtendedDiagnosticsSection
 import com.sza.deviceinfo.core.systeminfo.MediaAudioDiagnosticsCollector
 import com.sza.deviceinfo.core.systeminfo.PlatformDetailsCollector
+import com.sza.deviceinfo.core.systeminfo.SYSTEM_INFO_STATUS_LABEL
+import com.sza.deviceinfo.core.systeminfo.SYSTEM_INFO_UNAVAILABLE
 import com.sza.deviceinfo.core.systeminfo.SensorsDiagnosticsCollector
 import com.sza.deviceinfo.core.systeminfo.SystemInfoAccessClassifier
 import com.sza.deviceinfo.core.systeminfo.SystemInfoBenchmark
 import com.sza.deviceinfo.core.systeminfo.SystemInfoGroup
 import com.sza.deviceinfo.core.systeminfo.SystemInfoReport
 import com.sza.deviceinfo.core.systeminfo.SystemInfoSection
+import com.sza.deviceinfo.core.systeminfo.boundedSystemInfoFields
+import com.sza.deviceinfo.core.systeminfo.boundedSystemInfoSection
+import com.sza.deviceinfo.core.systeminfo.redacted
+import com.sza.deviceinfo.core.systeminfo.runBoundedCollector
 import com.sza.deviceinfo.core.systeminfo.renderSystemInfo
 import com.sza.deviceinfo.core.systeminfo.toSystemInfoSections
 import com.sza.deviceinfo.util.dottedBuildNumber
 import com.sza.deviceinfo.util.getPackageInfoCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import timber.log.Timber
 import java.net.Inet4Address
 import java.net.NetworkInterface
@@ -51,11 +60,26 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 /**
+ * Base-report fields masked until the confirmed full-report copy (SYSTEM-INFO-REPORT rule 2): local
+ * network addresses and the names the owner or user typed. Keyed by section, since a label such as
+ * "Name" is only sensitive where it names a person.
+ */
+private val SENSITIVE_BASE_FIELDS = mapOf(
+    SystemInfoGroup.USER to listOf(R.string.sysinfo_field_user_name),
+    SystemInfoGroup.NETWORK to listOf(
+        R.string.sysinfo_field_net_ip,
+        R.string.sysinfo_field_net_ipv6,
+        R.string.sysinfo_field_net_dns,
+    ),
+    SystemInfoGroup.SYSTEM to listOf(R.string.sysinfo_field_device_name),
+)
+
+/**
  * Collects easy-to-obtain device, OS, application, memory, storage, display, locale and time
  * facts into one grouped, human-readable report.
  *
  * Section and field labels are localized. Each system source is read defensively: a
- * failing source yields "unknown" instead of throwing, so the report is always complete.
+ * failing source yields "unknown", and a timed-out section remains visible as unavailable.
  * Called off the main thread by the screen that shows it.
  *
  * Differences from the FastMediaSorter original, each recorded where it applies: the capture screen's own camera
@@ -64,29 +88,92 @@ import javax.inject.Inject
  *
  * The Build row shows the versionCode with dots (DEVINF-0091), where upstream prints the bare integer.
  */
-class GatherSystemInfoUseCase @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val extendedDiagnosticsContributors: Set<@JvmSuppressWildcards ExtendedDiagnosticsContributor>,
+class GatherSystemInfoUseCase internal constructor(
+    private val context: Context,
+    private val extendedDiagnosticsContributors: Set<ExtendedDiagnosticsContributor>,
     private val cameraDiagnostics: GatherCameraDiagnosticsUseCase,
     private val batteryDetails: BatteryDetailsCollector,
     private val platformDetails: PlatformDetailsCollector,
     private val sensorsDiagnostics: SensorsDiagnosticsCollector,
     private val mediaAudioDiagnostics: MediaAudioDiagnosticsCollector,
+    private val collectorTimeoutMs: Long,
 ) {
 
-    operator fun invoke(): SystemInfoReport {
-        val base = buildSections()
-        // Collect contributed sections defensively: a throwing contributor degrades the
-        // extended part to empty, never breaking the base report (matches safe/safeList style).
-        val extended: List<ExtendedDiagnosticsSection> = try {
-            extendedDiagnosticsContributors.flatMap { it.sections() }
-        } catch (e: Exception) {
-            Timber.w(e, "System info: failed to collect extended diagnostics")
-            emptyList()
+    @Inject constructor(
+        @ApplicationContext context: Context,
+        extendedDiagnosticsContributors: Set<@JvmSuppressWildcards ExtendedDiagnosticsContributor>,
+        cameraDiagnostics: GatherCameraDiagnosticsUseCase,
+        batteryDetails: BatteryDetailsCollector,
+        platformDetails: PlatformDetailsCollector,
+        sensorsDiagnostics: SensorsDiagnosticsCollector,
+        mediaAudioDiagnostics: MediaAudioDiagnosticsCollector,
+    ) : this(
+        context = context,
+        extendedDiagnosticsContributors = extendedDiagnosticsContributors,
+        cameraDiagnostics = cameraDiagnostics,
+        batteryDetails = batteryDetails,
+        platformDetails = platformDetails,
+        sensorsDiagnostics = sensorsDiagnostics,
+        mediaAudioDiagnostics = mediaAudioDiagnostics,
+        collectorTimeoutMs = DEFAULT_COLLECTOR_TIMEOUT_MS,
+    )
+
+    /** The unmasked base sections and extended sections of the last read, so a partial refresh can merge into them. */
+    private var cachedBase: List<SystemInfoSection>? = null
+    private var cachedExtended: List<ExtendedDiagnosticsSection>? = null
+
+    /** The full report, benchmarks included (the first read when the screen opens). */
+    @Synchronized
+    operator fun invoke(): SystemInfoReport = assemble(null)
+
+    /**
+     * DEVINF-0108: re-reads only [groups] and keeps every other section of the last read. The benchmarks run again
+     * only when [SystemInfoGroup.BENCHMARKS] is named (the Re-run action); a refresh and a live tick leave them out.
+     * Without a previous read it falls back to the full report.
+     */
+    @Synchronized
+    fun refresh(groups: Set<SystemInfoGroup>): SystemInfoReport =
+        if (cachedBase == null) assemble(null) else assemble(groups)
+
+    private fun assemble(groups: Set<SystemInfoGroup>?): SystemInfoReport {
+        val previousBase = cachedBase
+        val fresh = buildSections(groups)
+        val base = if (groups == null || previousBase == null) {
+            fresh
+        } else {
+            val byGroup = fresh.associateBy { it.group }
+            previousBase.map { old -> if (old.group in groups) byGroup[old.group] ?: old else old }
         }
-        val maskedSections = base + extended.toSystemInfoSections(reveal = false)
+        cachedBase = base
+        // Collect each flavor-contributed source under its own timeout and exception boundary so one
+        // hanging or throwing contributor degrades only its own slot, never the base report.
+        val extended: List<ExtendedDiagnosticsSection> = cachedExtended.takeIf { groups != null }
+            ?: extendedDiagnosticsContributors.flatMap { contributor ->
+            val contributorName = contributor::class.java.simpleName.ifEmpty { "Extended diagnostics" }
+            runBoundedCollector(
+                name = contributorName,
+                timeoutMs = collectorTimeoutMs,
+                block = { contributor.sections() },
+                onTimeout = {
+                    listOf(
+                        ExtendedDiagnosticsSection(
+                            title = contributorName,
+                            fields = listOf(
+                                ExtendedDiagnosticsField(SYSTEM_INFO_STATUS_LABEL, SYSTEM_INFO_UNAVAILABLE)
+                            ),
+                        )
+                    )
+                },
+                onError = { emptyList() },
+            )
+        }
+        cachedExtended = extended
+        val maskedBase = base.map { section ->
+            section.redacted(SENSITIVE_BASE_FIELDS[section.group].orEmpty().map(::label))
+        }
+        val maskedSections = maskedBase + extended.toSystemInfoSections(reveal = false)
         val fullSections = base + extended.toSystemInfoSections(reveal = true)
-        val hasSensitive = extended.any { section -> section.fields.any { it.sensitive } }
+        val hasSensitive = maskedBase != base || extended.any { section -> section.fields.any { it.sensitive } }
         return SystemInfoReport(
             sections = maskedSections,
             maskedText = maskedSections.renderSystemInfo(),
@@ -95,69 +182,68 @@ class GatherSystemInfoUseCase @Inject constructor(
         )
     }
 
-    private fun buildSections(): List<SystemInfoSection> = listOf(
-        SystemInfoSection(
-            label(R.string.sysinfo_section_device),
-            listOf(
-                label(R.string.sysinfo_field_manufacturer) to safe { sanitize(Build.MANUFACTURER) },
-                label(R.string.sysinfo_field_model) to safe { sanitize(Build.MODEL) },
-                label(R.string.sysinfo_field_product) to safe { sanitize(Build.PRODUCT, sanitize(Build.DEVICE)) },
-            ) + platformDetails.extraDeviceFields(),
-            SystemInfoGroup.DEVICE,
-        ),
-        SystemInfoSection(
-            label(R.string.sysinfo_section_user),
-            listOf(
-                label(R.string.sysinfo_field_user_name) to safe { userName() },
-            ) + platformDetails.extraUserFields(),
-            SystemInfoGroup.USER,
-        ),
-        SystemInfoSection(
-            label(R.string.sysinfo_section_os),
-            listOf(
-                label(R.string.sysinfo_field_android_version) to safe {
-                    sanitize(Build.VERSION.RELEASE, Build.VERSION.SDK_INT.toString())
-                },
-                label(R.string.sysinfo_field_api_level) to safe { Build.VERSION.SDK_INT.toString() },
-            ) + platformDetails.extraOsFields(),
-            SystemInfoGroup.OS,
-        ),
-        // The upstream section also lists the product flavor ("Edition"); not ported, see the class KDoc.
-        SystemInfoSection(
-            label(R.string.sysinfo_section_app),
-            listOf(
-                label(R.string.sysinfo_field_app_version) to safe { BuildConfig.VERSION_NAME },
-                label(R.string.sysinfo_field_build) to safe { dottedBuildNumber(BuildConfig.VERSION_CODE.toLong()) },
-            ) + platformDetails.extraAppFields(),
-            SystemInfoGroup.APP,
-        ),
-        SystemInfoSection(label(R.string.sysinfo_section_hardware), hardwareFields(), SystemInfoGroup.HARDWARE),
-        sensorsDiagnostics.collectSection(),
-        cameraSection(),
-        mediaAudioDiagnostics.collectSection(),
-        SystemInfoSection(label(R.string.sysinfo_section_battery), batteryFields(), SystemInfoGroup.BATTERY),
-        SystemInfoSection(label(R.string.sysinfo_section_memory), memoryFields(), SystemInfoGroup.MEMORY),
-        SystemInfoSection(label(R.string.sysinfo_section_storage), storageFields(), SystemInfoGroup.STORAGE),
-        SystemInfoSection(label(R.string.sysinfo_section_network), networkFields(), SystemInfoGroup.NETWORK),
-        SystemInfoSection(label(R.string.sysinfo_section_display), displayFields(), SystemInfoGroup.DISPLAY),
-        SystemInfoSection(
-            label(R.string.sysinfo_section_locale),
-            listOf(
-                label(R.string.sysinfo_field_locale_current) to safe { Locale.getDefault().toLanguageTag() },
-            ) + platformDetails.extraLocaleFields(),
-            SystemInfoGroup.LOCALE,
-        ),
-        SystemInfoSection(
-            label(R.string.sysinfo_section_time),
-            listOf(
-                label(R.string.sysinfo_field_time_current) to safe { currentTime() },
-                label(R.string.sysinfo_field_timezone) to safe { timezone() },
-            ) + platformDetails.extraTimeFields(),
-            SystemInfoGroup.TIME,
-        ),
-        SystemInfoSection(label(R.string.sysinfo_section_system), systemFields(), SystemInfoGroup.SYSTEM),
-        SystemInfoSection(label(R.string.sysinfo_section_benchmark), benchmarkFields(), SystemInfoGroup.BENCHMARKS),
-    )
+    private fun buildSections(only: Set<SystemInfoGroup>? = null): List<SystemInfoSection> {
+        fun skipped(@StringRes res: Int, group: SystemInfoGroup) =
+            SystemInfoSection(title = label(res), fields = emptyList(), group = group)
+        fun fields(@StringRes res: Int, group: SystemInfoGroup, block: () -> List<Pair<String, String>>) =
+            if (only != null && group !in only) skipped(res, group)
+            else boundedSystemInfoFields(label(res), group, collectorTimeoutMs, block)
+        fun section(@StringRes res: Int, group: SystemInfoGroup, block: () -> SystemInfoSection) =
+            if (only != null && group !in only) skipped(res, group)
+            else boundedSystemInfoSection(label(res), group, collectorTimeoutMs, block)
+        return listOf(
+            fields(R.string.sysinfo_section_device, SystemInfoGroup.DEVICE) {
+                listOf(
+                    label(R.string.sysinfo_field_manufacturer) to safe { sanitize(Build.MANUFACTURER) },
+                    label(R.string.sysinfo_field_model) to safe { sanitize(Build.MODEL) },
+                    label(R.string.sysinfo_field_product) to safe { sanitize(Build.PRODUCT, sanitize(Build.DEVICE)) },
+                ) + platformDetails.extraDeviceFields()
+            },
+            fields(R.string.sysinfo_section_user, SystemInfoGroup.USER) {
+                listOf(label(R.string.sysinfo_field_user_name) to safe { userName() }) +
+                    platformDetails.extraUserFields()
+            },
+            fields(R.string.sysinfo_section_os, SystemInfoGroup.OS) {
+                listOf(
+                    label(R.string.sysinfo_field_android_version) to safe {
+                        sanitize(Build.VERSION.RELEASE, Build.VERSION.SDK_INT.toString())
+                    },
+                    label(R.string.sysinfo_field_api_level) to safe { Build.VERSION.SDK_INT.toString() },
+                ) + platformDetails.extraOsFields()
+            },
+            fields(R.string.sysinfo_section_app, SystemInfoGroup.APP) {
+                listOf(
+                    label(R.string.sysinfo_field_app_version) to safe { BuildConfig.VERSION_NAME },
+                    label(R.string.sysinfo_field_build) to safe { dottedBuildNumber(BuildConfig.VERSION_CODE.toLong()) },
+                ) + platformDetails.extraAppFields()
+            },
+            fields(R.string.sysinfo_section_hardware, SystemInfoGroup.HARDWARE, ::hardwareFields),
+            section(R.string.sysinfo_section_sensors, SystemInfoGroup.SENSORS, sensorsDiagnostics::collectSection),
+            section(R.string.sysinfo_section_cameras, SystemInfoGroup.CAMERAS, ::cameraSection),
+            section(
+                R.string.sysinfo_section_media_audio,
+                SystemInfoGroup.MEDIA_AUDIO,
+                mediaAudioDiagnostics::collectSection,
+            ),
+            fields(R.string.sysinfo_section_battery, SystemInfoGroup.BATTERY, ::batteryFields),
+            fields(R.string.sysinfo_section_memory, SystemInfoGroup.MEMORY, ::memoryFields),
+            fields(R.string.sysinfo_section_storage, SystemInfoGroup.STORAGE, ::storageFields),
+            fields(R.string.sysinfo_section_network, SystemInfoGroup.NETWORK, ::networkFields),
+            fields(R.string.sysinfo_section_display, SystemInfoGroup.DISPLAY, ::displayFields),
+            fields(R.string.sysinfo_section_locale, SystemInfoGroup.LOCALE) {
+                listOf(label(R.string.sysinfo_field_locale_current) to safe { Locale.getDefault().toLanguageTag() }) +
+                    platformDetails.extraLocaleFields()
+            },
+            fields(R.string.sysinfo_section_time, SystemInfoGroup.TIME) {
+                listOf(
+                    label(R.string.sysinfo_field_time_current) to safe { currentTime() },
+                    label(R.string.sysinfo_field_timezone) to safe { timezone() },
+                ) + platformDetails.extraTimeFields()
+            },
+            fields(R.string.sysinfo_section_system, SystemInfoGroup.SYSTEM, ::systemFields),
+            fields(R.string.sysinfo_section_benchmark, SystemInfoGroup.BENCHMARKS, ::benchmarkFields),
+        )
+    }
 
     /**
      * A refused camera read degrades to an empty section, which the formatter drops entirely.
@@ -498,6 +584,7 @@ class GatherSystemInfoUseCase @Inject constructor(
     private inline fun safe(block: () -> String): String = try {
         block()
     } catch (e: Exception) {
+        if (e is CancellationException) throw e
         if (SystemInfoAccessClassifier.isExpectedAccessDenial(e)) {
             Timber.i("System info: device field unavailable on this device (${e.javaClass.simpleName})")
         } else {
@@ -509,6 +596,7 @@ class GatherSystemInfoUseCase @Inject constructor(
     private inline fun safeList(block: () -> List<Pair<String, String>>): List<Pair<String, String>>? = try {
         block()
     } catch (e: Exception) {
+        if (e is CancellationException) throw e
         if (SystemInfoAccessClassifier.isExpectedAccessDenial(e)) {
             Timber.i("System info: device section unavailable on this device (${e.javaClass.simpleName})")
         } else {

@@ -12,6 +12,5 @@ class DeviceInfoWearApplication : Application() {
         if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
         }
-        Timber.d("DEVINF-0085: app locale %s", resources.configuration.locales[0])
     }
 }

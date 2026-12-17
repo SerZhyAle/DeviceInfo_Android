@@ -26,7 +26,6 @@ class WearColorSchemeStore @Inject constructor(@ApplicationContext context: Cont
         private set
 
     fun select(requested: WearColorScheme) {
-        Timber.d("DEVINF-0082: wear color scheme selected=%s", requested.name)
         scheme = requested
         preferences.edit().putString(KEY_SCHEME, requested.name).apply()
     }

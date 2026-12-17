@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- DEVINF-0111: shared by the snapshot list, one snapshot and the comparison; the content is built in code like
+         the watch reports viewer. -->
+    <com.sza.deviceinfo.ui.common.widget.StandardToolbar
+        android:id="@+id/snapshots_toolbar"
+        style="@style/Widget.DeviceInfo.Toolbar.Flat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:title="@string/snapshot_action_list"
+        app:navigationIcon="@drawable/ic_arrow_back" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/snapshots_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp" />
+    </ScrollView>
+
+</LinearLayout>

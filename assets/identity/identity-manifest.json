@@ -9,7 +9,7 @@
     "background": "#303F9F",
     "sha256": "3c192fff355ec65fe731bc82d0ce88bf2b40a6b515157cf54116b7747bfabb4b"
   },
-  "generator": "pwsh -NoProfile -File tools/identity/build-identity.ps1",
+  "generator": "pwsh -NoProfile -File scripts/identity/build-identity.ps1",
   "renditions": [
     {
       "surface": "app.launcher",
@@ -40,6 +40,14 @@
       "path": "phone/src/debug/res/drawable/ic_launcher_monochrome.xml",
       "format": "xml",
       "sha256": "c278804fcf9590865f86e491b680d3b3695eedccb66d17c5042c0d79a32f1678"
+    },
+    {
+      "surface": "app.launcher",
+      "path": "phone/src/main/res/drawable-xhdpi/tv_banner.png",
+      "format": "png",
+      "width": 320,
+      "height": 180,
+      "sha256": "79d309df0271d018d53fd51969167168817c950d8e4bb7431cfda4f71fc27e66"
     },
     {
       "surface": "app.wear",
@@ -157,19 +165,27 @@
     },
     {
       "surface": "play.icon",
-      "path": "docs/play/icon-512.png",
+      "path": "publishing/play/listing/icon-512.png",
       "format": "png",
       "width": 512,
       "height": 512,
-      "sha256": "7e0b2dbde4c4ab1b573cb7900b1386e83a425c7f77ade0622f41177bee912636"
+      "sha256": "4500681fd5e1be0491d35b8739da2271b33b568382cb8dd80ecfae5f7e27ed3a"
     },
     {
       "surface": "play.feature-graphic",
-      "path": "docs/play/feature-graphic-1024x500.png",
+      "path": "publishing/play/listing/feature-graphic-1024x500.png",
       "format": "png",
       "width": 1024,
       "height": 500,
-      "sha256": "7eeae630d678653f3a82843ca8898b17638ac9fbb44d17bca990905cd3f8365c"
+      "sha256": "d4d332ece96077300f0881800004976123ba18e171c3f5ee3efa0a0591d37b8f"
+    },
+    {
+      "surface": "other.play-tv-banner",
+      "path": "publishing/play/listing/tv-banner-1280x720.png",
+      "format": "png",
+      "width": 1280,
+      "height": 720,
+      "sha256": "c4aa081ba445696c61b5d4bd141e4f57409638947064999d58f844ba7c4f8d62"
     },
     {
       "surface": "github.social-preview",
@@ -177,7 +193,7 @@
       "format": "png",
       "width": 1280,
       "height": 640,
-      "sha256": "08f66592ab52d322427200f11f44bbd550482ad138ffbc9e2456f32936f4d194"
+      "sha256": "0858c17dcb50adae307e3b407fcefd0533372bc1fa3c44fdee33b81f84419df6"
     },
     {
       "surface": "site.identity",
@@ -185,7 +201,7 @@
       "format": "png",
       "width": 512,
       "height": 512,
-      "sha256": "7e0b2dbde4c4ab1b573cb7900b1386e83a425c7f77ade0622f41177bee912636"
+      "sha256": "4500681fd5e1be0491d35b8739da2271b33b568382cb8dd80ecfae5f7e27ed3a"
     },
     {
       "surface": "hub.card",
@@ -193,7 +209,7 @@
       "format": "png",
       "width": 512,
       "height": 512,
-      "sha256": "7e0b2dbde4c4ab1b573cb7900b1386e83a425c7f77ade0622f41177bee912636"
+      "sha256": "4500681fd5e1be0491d35b8739da2271b33b568382cb8dd80ecfae5f7e27ed3a"
     },
     {
       "surface": "web.og-image",
@@ -201,7 +217,7 @@
       "format": "png",
       "width": 1200,
       "height": 630,
-      "sha256": "01f7d3e41ae2c7f8495f29e84f2df3a8d64adda68940c306132fbacf4130a364"
+      "sha256": "4e371d271cad1e7d507d37ced5339fec390fdfc473d75cdfadbe6bf02fabf2b4"
     },
     {
       "surface": "web.favicon-svg",

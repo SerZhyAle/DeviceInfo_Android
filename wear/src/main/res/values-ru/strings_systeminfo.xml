@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="system_info_title">Сведения о системе</string>
     <string name="system_info_section_device">Устройство</string>
@@ -110,4 +110,13 @@
     <string name="system_info_about_product_page">Страница продукта: %1$s</string>
     <string name="system_info_about_help">Справка: %1$s</string>
     <string name="system_info_about_privacy">Политика конфиденциальности: %1$s</string>
+    <string name="system_info_live_updates">Живое обновление</string>
+    <string name="system_info_live_updates_on">Живое обновление включено</string>
+    <string name="display_check_title">Проверка экрана и касаний</string>
+    <string name="display_check_colors">Цвета экрана</string>
+    <string name="display_check_touch">Проверка касаний</string>
+    <string name="display_check_colors_hint">Коснитесь, чтобы сменить цвет, свайп назад - выход</string>
+    <string name="display_check_touch_count">Пальцев: %1$d</string>
+    <string name="display_check_touch_crown">Колесо: %1$s</string>
+    <string name="display_check_exit_hint">Смахните назад или нажмите боковую кнопку, чтобы выйти.</string>
 </resources>

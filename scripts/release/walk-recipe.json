@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "comment": "DEVINF-0127: the scripted walk of the minified release build run by scripts/release/prepare.ps1. Each screen is opened from the screen before it; 'text' names a string resource of values/strings.xml (the device runs in English), 'desc' a content description. A step that finds no node fails the walk; the crash buffer is read after every family.",
+  "phone": {
+    "package": "com.sza.deviceinfo",
+    "activity": "com.sza.deviceinfo.MainActivity",
+    "screens": [
+      { "id": "system-info", "steps": [ { "wait": 4 }, { "tapText": "notifications_prompt_later" }, { "wait": 2 } ] },
+      { "id": "help", "steps": [ { "tapDesc": "Help (F1)" }, { "wait": 2 }, { "back": true } ] },
+      { "id": "snapshots", "steps": [ { "tapDesc": "More options" }, { "tapText": "snapshot_action_list" }, { "wait": 2 }, { "back": true } ] },
+      { "id": "watch-reports", "steps": [ { "tapDesc": "More options" }, { "tapText": "watch_reports_title" }, { "wait": 2 }, { "back": true } ] },
+      { "id": "display-check", "steps": [ { "tapDesc": "More options" }, { "tapText": "display_check_title" }, { "wait": 2 }, { "back": true } ] },
+      { "id": "about", "steps": [ { "tapDesc": "More options" }, { "tapText": "sysinfo_action_about" }, { "wait": 2 }, { "back": true } ] }
+    ]
+  },
+  "wear": {
+    "package": "com.sza.deviceinfo",
+    "activity": "com.sza.deviceinfo.wear.MainActivity",
+    "screens": [
+      { "id": "watch-system-info", "steps": [ { "wait": 4 }, { "swipeUp": 3 } ] }
+    ]
+  }
+}

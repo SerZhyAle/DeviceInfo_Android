@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_status_title">Стан годинника</string>
+    <string name="tile_status_battery">Батарея</string>
+    <string name="tile_status_memory">Вільно ОЗП</string>
+    <string name="tile_status_storage">Вільне місце</string>
+</resources>

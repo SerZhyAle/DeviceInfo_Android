@@ -26,11 +26,33 @@
 
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/Theme.DeviceInfoWear.Launch">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- DEVINF-0112: the offline Display & Touch check; no permission, nothing is saved or sent. -->
+        <activity
+            android:name=".ui.displaycheck.WearDisplayCheckActivity"
+            android:exported="false"
+            android:label="@string/display_check_title" />
+
+        <!-- DEVINF-0110: the status tile. Bound only by the system tile host (the permission), it reads the
+             watch on request and holds no permission of its own beyond the one the app already declares. -->
+        <service
+            android:name=".tile.StatusTileService"
+            android:exported="true"
+            android:label="@string/tile_status_title"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/tile_preview_status" />
+        </service>
     </application>
 </manifest>

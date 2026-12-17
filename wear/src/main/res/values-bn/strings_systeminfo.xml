@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="system_info_title">সিস্টেম তথ্য</string>
     <string name="system_info_section_device">ডিভাইস</string>
@@ -110,4 +110,13 @@
     <string name="system_info_about_product_page">পণ্যের পাতা: %1$s</string>
     <string name="system_info_about_help">সহায়তা: %1$s</string>
     <string name="system_info_about_privacy">গোপনীয়তা নীতি: %1$s</string>
+    <string name="system_info_live_updates">লাইভ আপডেট</string>
+    <string name="system_info_live_updates_on">লাইভ আপডেট চালু আছে</string>
+    <string name="display_check_title">ডিসপ্লে ও টাচ পরীক্ষা</string>
+    <string name="display_check_colors">স্ক্রিনের রং</string>
+    <string name="display_check_touch">টাচ পরীক্ষা</string>
+    <string name="display_check_colors_hint">রং বদলাতে ট্যাপ করুন, বের হতে পেছনে সোয়াইপ করুন</string>
+    <string name="display_check_touch_count">আঙুল: %1$d</string>
+    <string name="display_check_touch_crown">ক্রাউন: %1$s</string>
+    <string name="display_check_exit_hint">বের হতে পেছনে সোয়াইপ করুন বা পাশের বোতাম চাপুন।</string>
 </resources>

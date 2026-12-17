@@ -31,6 +31,13 @@ class SystemInfoGridColumnsTest {
     }
 
     @Test
+    fun `a caption may break once so a long word does not cost a column`() {
+        assertEquals(164, SystemInfoGridColumns.captionFloorPx(captionMinPx = 147, longestWordPx = 245))
+        assertEquals(147, SystemInfoGridColumns.captionFloorPx(captionMinPx = 147, longestWordPx = 210))
+        assertEquals(147, SystemInfoGridColumns.captionFloorPx(captionMinPx = 147, longestWordPx = 0))
+    }
+
+    @Test
     fun `an item is found by its group and label and not by its position`() {
         val items = listOf(
             header("device"),

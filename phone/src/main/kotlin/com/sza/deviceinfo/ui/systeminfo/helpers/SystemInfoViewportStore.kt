@@ -42,7 +42,6 @@ class SystemInfoViewportStore @Inject constructor(@ApplicationContext context: C
 
     fun load(): SystemInfoViewportAnchor? {
         val key = preferences.getString(KEY_ANCHOR, null) ?: return null
-        Timber.d("DEVINF-0023: phone viewport load, anchor=%s", key)
         return SystemInfoViewportAnchor(key, preferences.getInt(KEY_OFFSET, 0))
     }
 

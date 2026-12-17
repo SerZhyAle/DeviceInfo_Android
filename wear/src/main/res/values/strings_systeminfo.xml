@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="system_info_title">System information</string>
     <string name="system_info_section_device">Device</string>
@@ -112,4 +112,13 @@
     <string name="system_info_about_product_page">Product page: %1$s</string>
     <string name="system_info_about_help">Help: %1$s</string>
     <string name="system_info_about_privacy">Privacy policy: %1$s</string>
+    <string name="system_info_live_updates">Live updates</string>
+    <string name="system_info_live_updates_on">Live updates on</string>
+    <string name="display_check_title">Display &amp; Touch check</string>
+    <string name="display_check_colors">Screen colors</string>
+    <string name="display_check_touch">Touch test</string>
+    <string name="display_check_colors_hint">Tap to change color, swipe back to exit</string>
+    <string name="display_check_touch_count">Fingers: %1$d</string>
+    <string name="display_check_touch_crown">Crown: %1$s</string>
+    <string name="display_check_exit_hint">Swipe back or press the side button to exit.</string>
 </resources>

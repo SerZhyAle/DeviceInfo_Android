@@ -2,12 +2,16 @@
 .kotlin/
 build/
 **/build/
-# Keep build helper scripts under tools/build/ trackable (tools/check-fast.ps1 and a.ps1 require them).
-!/tools/build/
+# Keep build helper scripts under scripts/build/ trackable (scripts/check-fast.ps1 and a.ps1 require them).
+!/scripts/build/
 .idea/
 *.iml
 local.properties
 temp/
+/tmp/
+/.scratchpad/
+/release-verdicts/
+/dist/
 *.apk
 *.aab
 *.jks
@@ -27,9 +31,9 @@ play-service-account*.json
 
 # Local specification workspace and archive.
 /PLAN/
-/PLAN/archive/
+/PLAN/DONE/
 
-# Local-only agent instructions, config, memory and portfolio/harness glue (REPO-LAYOUT 0.12 rule 8, RELEASE-LEDGER 0.3).
+# Local-only agent instructions, config, memory, store copy/shots and portfolio/harness glue (REPO-LAYOUT 0.13 rule 8, RELEASE-LEDGER 0.5).
 /CLAUDE.md
 /AGENTS.md
 /GEMINI.md
@@ -40,9 +44,7 @@ play-service-account*.json
 /memory/
 /.sza-canon.json
 /.sza-profile.json
-/docs/contracts/
-/docs/DOCUMENT_REGISTRY.jsonl
-/docs/releases/
+/.vscode/
 /r0.ps1
 /r1.ps1
 /r2.ps1
@@ -50,8 +52,12 @@ play-service-account*.json
 /rm.ps1
 /rs.ps1
 /rw.ps1
-/tools/harness.ps1
+/scripts/harness.ps1
 /dev/
+/publishing/play/listing/
+/publishing/store/
+/store/
+/store_assets/
 /.mcp.json
 
 # Interpreter caches of the generator helpers.

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="system_info_title">Informations système</string>
     <string name="system_info_section_device">Appareil</string>
@@ -110,4 +110,13 @@
     <string name="system_info_about_product_page">Page du produit : %1$s</string>
     <string name="system_info_about_help">Aide : %1$s</string>
     <string name="system_info_about_privacy">Politique de confidentialité : %1$s</string>
+    <string name="system_info_live_updates">Mise à jour en direct</string>
+    <string name="system_info_live_updates_on">Mise à jour en direct activée</string>
+    <string name="display_check_title">Test de l\'écran et du tactile</string>
+    <string name="display_check_colors">Couleurs de l\'écran</string>
+    <string name="display_check_touch">Test tactile</string>
+    <string name="display_check_colors_hint">Touchez pour changer de couleur, balayez en arrière pour quitter</string>
+    <string name="display_check_touch_count">Doigts : %1$d</string>
+    <string name="display_check_touch_crown">Couronne : %1$s</string>
+    <string name="display_check_exit_hint">Balayez en arrière ou appuyez sur le bouton latéral pour quitter.</string>
 </resources>

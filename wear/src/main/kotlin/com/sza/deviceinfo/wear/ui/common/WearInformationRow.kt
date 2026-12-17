@@ -116,7 +116,6 @@ fun WearInformationRow(
     ) {
         val stacked = narrow || pairNeedsFullWidth(label, value, constraints)
         LaunchedEffect(label, stacked) {
-            Timber.d("DEVINF-0081: information row caption=%s stacked=%b", label, stacked)
         }
         InformationRowContent(label, value, accentColor, stacked)
     }

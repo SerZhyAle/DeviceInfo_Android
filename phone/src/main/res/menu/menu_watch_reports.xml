@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_watch_reports_search"
+        android:title="@string/watch_reports_search"
+        app:actionViewClass="androidx.appcompat.widget.SearchView"
+        app:showAsAction="ifRoom|collapseActionView" />
+
+    <item
+        android:id="@+id/action_watch_reports_copy"
+        android:title="@string/copy"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_watch_reports_save"
+        android:title="@string/save"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_watch_reports_share"
+        android:title="@string/share"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_watch_reports_delete"
+        android:title="@string/watch_reports_delete"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_watch_reports_clear"
+        android:title="@string/watch_reports_clear_all"
+        app:showAsAction="never" />
+</menu>

@@ -3,6 +3,26 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <!-- DEVINF-0069 (FMS_A S4798): report actions sit in overflow so the toolbar title is not clipped in portrait. -->
+    <!-- DEVINF-0108: refresh, live updates and benchmark re-run sit in the overflow popup without glyphs, like the
+         other title-only entries below. -->
+    <item
+        android:id="@+id/action_system_info_refresh"
+        android:alphabeticShortcut="r"
+        android:alphabeticModifiers="CTRL"
+        android:title="@string/sysinfo_action_refresh"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_system_info_live"
+        android:checkable="true"
+        android:title="@string/sysinfo_action_live_updates"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_system_info_rerun_benchmarks"
+        android:title="@string/sysinfo_action_rerun_benchmarks"
+        app:showAsAction="never" />
+
     <item
         android:id="@+id/action_system_info_copy"
         android:icon="@drawable/ic_copy"
@@ -63,6 +83,29 @@
     <item
         android:id="@+id/action_system_info_color_theme"
         android:title="@string/sysinfo_action_color_theme"
+        app:showAsAction="never" />
+
+    <!-- DEVINF-0111: save the report as a local snapshot and open the saved ones; title only like their siblings. -->
+    <item
+        android:id="@+id/action_system_info_save_snapshot"
+        android:title="@string/snapshot_action_save"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_system_info_snapshots"
+        android:title="@string/snapshot_action_list"
+        app:showAsAction="never" />
+
+    <!-- DEVINF-0109: always listed, title only like its overflow siblings. -->
+    <item
+        android:id="@+id/action_system_info_watch_reports"
+        android:title="@string/watch_reports_title"
+        app:showAsAction="never" />
+
+    <!-- DEVINF-0112: opens the offline Display & Touch check; title only like its overflow siblings. -->
+    <item
+        android:id="@+id/action_system_info_display_check"
+        android:title="@string/display_check_title"
         app:showAsAction="never" />
 
     <item

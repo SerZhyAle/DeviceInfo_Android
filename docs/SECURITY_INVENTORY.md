@@ -2,7 +2,7 @@
 
 Reconciled 2026-11-13 (S0008) against `phone/src/main/AndroidManifest.xml`, `wear/src/main/AndroidManifest.xml` and the
 code of both modules. The hosted privacy pages (`site/privacy*.html`), the in-app wording and the Play Data safety answers
-(`docs/play/PLAY_DATA_SAFETY.md`) are renders of these two inventories; a change here moves all three in one edit.
+(`publishing/play/listing/PLAY_DATA_SAFETY.md`) are renders of these two inventories; a change here moves all three in one edit.
 
 ## 1. Permission inventory
 
@@ -23,7 +23,7 @@ Not permissions, and listed so the inventory is complete: the phone manifest's `
 and the `FileProvider` of the phone app (`exported="false"`, temporary grants only for a report the user shares).
 
 Neither package declares `INTERNET`, location, contacts, storage, camera or microphone permissions. The merged release
-manifests are read back from the built packages by `tools/release/read-package-info.ps1 -AllowedPermissions ..`, which
+manifests are read back from the built packages by `scripts/release/read-package-info.ps1 -AllowedPermissions ..`, which
 refuses `INTERNET` and every permission outside the list; that check is part of the release (`docs/RELEASE.md`).
 
 ## 2. Network-surface inventory
@@ -35,7 +35,7 @@ refuses `INTERNET` and every permission outside the list; that check is part of 
 | Wearable Data Layer message, watch to phone (`/deviceinfo/watch/system_info_report`) | off | The user taps **Send to phone** on the watch. | One message per tap. | The text of the watch report, to the paired phone, through Google Play services. |
 | Wearable Data Layer message, phone to watch (`/deviceinfo/phone/system_info_report_ack`) | off | A report arrived from the watch. | One short answer per report. | An accepted or refused flag with a reason code, to the watch that sent the report. |
 | Android share sheet (`ACTION_SEND`) | off | The user taps **Share**, or taps the "Watch report received" notification. | One intent. | The text of the report, or the stored report file through a temporary `FileProvider` grant, to the app the user picks. |
-| Clipboard | off | The user taps **Copy** or **Copy section**. | Until the clipboard is replaced. | The text of the report or of one section, to whatever the user pastes it into. A full copy that includes sensitive values asks for confirmation first. |
+| Clipboard | off | The user taps **Copy** or **Copy section**. | Until the clipboard is replaced. | The text of the report or of one section, to whatever the user pastes it into. The phone report masks local addresses, DNS details, and device and user names. Copy full report requires confirmation and marks the clip as sensitive on Android 13 and later. |
 | Downloads folder | off | The user taps **Save**. | One file. | A text file on the phone; nothing leaves the device. |
 
 Third-party loader on an owned page: none. The hosted pages carry no analytics, advertising or tracking script; their only

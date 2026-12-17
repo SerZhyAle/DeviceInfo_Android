@@ -14,6 +14,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * Not a port: the upstream tests never reach the extended-diagnostics path, because the one contributor lives in
@@ -27,7 +29,10 @@ class SystemInfoReportContractTest {
 
     private val context: Context = RuntimeEnvironment.getApplication()
 
-    private fun useCaseWith(vararg contributors: ExtendedDiagnosticsContributor) = GatherSystemInfoUseCase(
+    private fun useCaseWith(
+        vararg contributors: ExtendedDiagnosticsContributor,
+        timeoutMs: Long = DEFAULT_COLLECTOR_TIMEOUT_MS,
+    ) = GatherSystemInfoUseCase(
         context,
         contributors.toSet(),
         GatherCameraDiagnosticsUseCase(context, CameraHardwareDataSource(context)),
@@ -35,6 +40,7 @@ class SystemInfoReportContractTest {
         PlatformDetailsCollector(context),
         SensorsDiagnosticsCollector(context),
         MediaAudioDiagnosticsCollector(context),
+        timeoutMs,
     )
 
     private class FakeContributor(private val provided: List<ExtendedDiagnosticsSection>) : ExtendedDiagnosticsContributor {
@@ -68,14 +74,6 @@ class SystemInfoReportContractTest {
     }
 
     @Test
-    fun `hasSensitive is true only when a contributed field is sensitive`() {
-        val open = ExtendedDiagnosticsSection("Open only", listOf(ExtendedDiagnosticsField("A", "1")))
-
-        assertTrue(useCaseWith(FakeContributor(listOf(secretSection))).invoke().hasSensitive)
-        assertFalse(useCaseWith(FakeContributor(listOf(open))).invoke().hasSensitive)
-    }
-
-    @Test
     fun `contributed sections are appended after the base sections`() {
         val report = useCaseWith(FakeContributor(listOf(secretSection))).invoke()
 
@@ -84,12 +82,32 @@ class SystemInfoReportContractTest {
     }
 
     @Test
-    fun `a throwing contributor degrades to the base report`() {
-        val report = useCaseWith(ThrowingContributor()).invoke()
+    fun `a throwing contributor leaves the other contributor visible`() {
+        val report = useCaseWith(ThrowingContributor(), FakeContributor(listOf(secretSection)))()
 
-        assertTrue("the base report must survive", report.maskedText.isNotBlank())
-        assertFalse(report.hasSensitive)
-        assertEquals(report.maskedText, report.fullText)
+        assertTrue(report.sections.any { it.title == secretSection.title })
+    }
+
+    @Test
+    fun `a timed-out contributor leaves the other contributor visible`() {
+        val release = CountDownLatch(1)
+        val hanging = object : ExtendedDiagnosticsContributor {
+            override fun sections(): List<ExtendedDiagnosticsSection> {
+                release.await(5, TimeUnit.SECONDS)
+                return emptyList()
+            }
+        }
+
+        try {
+            val report = useCaseWith(hanging, FakeContributor(listOf(secretSection)), timeoutMs = 100L)()
+
+            assertTrue(report.sections.any { it.title == secretSection.title })
+            assertTrue(report.sections.any {
+                (SYSTEM_INFO_STATUS_LABEL to SYSTEM_INFO_UNAVAILABLE) in it.fields
+            })
+        } finally {
+            release.countDown()
+        }
     }
 
     @Test

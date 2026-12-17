@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="system_info_title">सिस्टम जानकारी</string>
     <string name="system_info_section_device">डिवाइस</string>
@@ -110,4 +110,13 @@
     <string name="system_info_about_product_page">उत्पाद पृष्ठ: %1$s</string>
     <string name="system_info_about_help">सहायता: %1$s</string>
     <string name="system_info_about_privacy">गोपनीयता नीति: %1$s</string>
+    <string name="system_info_live_updates">लाइव अपडेट</string>
+    <string name="system_info_live_updates_on">लाइव अपडेट चालू है</string>
+    <string name="display_check_title">डिस्प्ले और टच जाँच</string>
+    <string name="display_check_colors">स्क्रीन रंग</string>
+    <string name="display_check_touch">टच परीक्षण</string>
+    <string name="display_check_colors_hint">रंग बदलने के लिए टैप करें, बाहर निकलने के लिए पीछे स्वाइप करें</string>
+    <string name="display_check_touch_count">उँगलियाँ: %1$d</string>
+    <string name="display_check_touch_crown">क्राउन: %1$s</string>
+    <string name="display_check_exit_hint">बाहर निकलने के लिए पीछे स्वाइप करें या साइड बटन दबाएँ।</string>
 </resources>

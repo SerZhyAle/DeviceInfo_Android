@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "absent": {
+    "watch-system-info": {
+      "en": [
+        "help-row",
+        "interface-size",
+        "row"
+      ],
+      "ru": [
+        "help-row",
+        "interface-size",
+        "row"
+      ],
+      "uk": [
+        "help-row",
+        "interface-size",
+        "row"
+      ]
+    }
+  }
+}

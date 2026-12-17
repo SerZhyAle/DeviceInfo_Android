@@ -127,6 +127,7 @@ kotlin {
 
 dependencies {
     implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.swiperefreshlayout)
     implementation(libs.google.material)
 
     implementation(libs.timber)

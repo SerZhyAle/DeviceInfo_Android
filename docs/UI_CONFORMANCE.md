@@ -31,8 +31,9 @@ Packing is enabled on both surfaces, because the report has many groups and a us
 topics at once (COLLAPSIBLE-GROUP 1.3 section 4 rule 3). On the phone, `CANONR-0181` (2026-11-25) recorded a permanent
 supported variant for the phone System information report (`DEVINF-0069`): collapsed group headers stand in an
 equal-width grid (`SystemInfoGridColumns`), two columns in portrait and four in landscape, stepping down when the
-usable width or text/interface-scaled caption minimum (`system_info_group_caption_min_width`, `56sp`) cannot fit a
-readable wrapped caption alongside the 16 dp marker, 24 dp icon and 48 dp copy button. Expanded headers, their rows
+usable width or text/interface-scaled caption minimum (`system_info_group_caption_min_width`, `56sp`, or two thirds of
+the longest title word when that is wider, `DEVINF-0096`) cannot fit a readable wrapped caption alongside the 16 dp
+marker, 24 dp icon and 48 dp copy button; a word wider than its tile is hyphenated. Expanded headers, their rows
 and the empty state occupy the full width in flow. The watch packs consecutive collapsed headers into a wrapping flow:
 on a 192 dp screen a long heading can occupy its own row, while a 240 dp screen can fit more than one short heading.
 Actual bounds and line breaks on both widths are unmeasured. Both start with groups collapsed; users can open several

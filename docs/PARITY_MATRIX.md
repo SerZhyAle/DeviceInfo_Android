@@ -11,7 +11,7 @@ unchanged when the owner adds DeviceInfo's columns (ticket S0025 carries the reg
 The matrix records what the code of each app carries today. It is not a device-verified claim: a
 scenario that has not run on a device or an emulator stays an open manual check in its ticket
 (CLAUDE.md section 2, rule 4). The mechanical guard against a forgotten *port* is the port scope check
-(`tools/port-ledger/check-scope.ps1`, S0018); this matrix is the cross-form-factor view on top of it.
+(`scripts/port-ledger/check-scope.ps1`, S0018); this matrix is the cross-form-factor view on top of it.
 
 ## 1. Vocabulary (FUNCTION-PARITY 0.1, rule 1)
 
@@ -43,7 +43,7 @@ The columns: **Phone** describes the phone app - the `store` distribution flavor
 (the `restricted` build is not a release channel; the rows it alone carries read
 `not offered: owner-declined`, with the note). **Watch** describes the wear app.
 
-The check: `pwsh -NoProfile -File tools/parity/check-matrix.ps1` (fast tier, CLAUDE.md section 6). It
+The check: `pwsh -NoProfile -File scripts/parity/check-matrix.ps1` (fast tier, CLAUDE.md section 6). It
 reads this file and `PLAN/spec-catalog.jsonl` and fails when a row has no cell value, a cell is outside
 the grammar above, or a `planned` cell names a ticket that is closed or missing. A row where both sides
 read `not offered` is legitimate - PM-029 is one: the phone declines by owner decision, the watch by
@@ -86,24 +86,29 @@ charter.
 | PM-031 | Phone link (paired node name and id, this watch) | Phone link | none | not offered: subset | offered |
 | PM-032 | Report notification on the phone | Notifications | none | offered | not offered: subset |
 | PM-033 | Run-time notification permission request | Notifications | none | offered | not offered: subset |
-| PM-034 | Sensitive-value masking (masked view until revealed) | Report | SYSTEM-INFO-REPORT | offered | not offered: subset |
+| PM-034 | Sensitive-value masking (phone: hides local network addresses, DNS details, device and user names, and flagged extended fields until confirmed full copy) | Report | SYSTEM-INFO-REPORT | offered | not offered: subset |
 | PM-035 | Copy to clipboard (phone: the whole report; watch: one row) | Report | SYSTEM-INFO-REPORT | offered | offered |
 | PM-036 | Save report to file | Report | SYSTEM-INFO-REPORT | offered | not offered: subset |
 | PM-037 | Share report | Report | SYSTEM-INFO-REPORT | offered | not offered: form-factor |
 | PM-038 | Collapsible sections with persisted expansion | UI | UNIFIED-UI | offered | offered |
 | PM-039 | In-app help (phone: the Help action and F1 open a help page; watch: a Help row at the end of the list shows a short text, and the phone page names the watch screen. Both help pages show the product mark and control glyphs) | Help | CONTEXT-HELP | offered | offered |
-| PM-040 | Product identity: color tokens, section header treatment, launcher icon (both), splash and small notification icon (phone) | UI | PRODUCT-IDENTITY | offered | offered |
+| PM-040 | Product identity: color tokens, section header treatment, launcher icon and launch splash (both; watch carries the 48 dp launcher icon on black per WO-V15, `DEVINF-0093`), small notification icon (phone) | UI | PRODUCT-IDENTITY | offered | offered |
 | PM-041 | Group glyphs before section titles (S0022; the watch carries the glyphs of the groups it shares with the phone and, S0035, its own glyph on Device, Health, Environment and the Help row, so every header has one) | UI | ICON-SET | offered | offered |
 | PM-042 | Interface size: one app-wide scale of 100, 115, 130 and 150 percent, independent of the system text size (S0023; phone: a choice in the overflow menu that re-creates the screen; watch: a button at the end of the list that steps to the next size) | UI | UI-SIZING | offered | offered |
 | PM-043 | Launch splash screen with app mark, wordmark and localized slogan across all 13 phone locales (DEVINF-0061, DEVINF-0089) | UI | none | offered | not offered: form-factor |
 | PM-044 | About surface: product description, running version from build metadata, author block (Serhii Zhyhunenko and https://sza.od.ua), product/help/privacy links and reciprocal phone/watch companion mention and link (DEVINF-0077; phone: an About DeviceInfo dialog from the overflow menu; watch: an About DeviceInfo button and inline panel at the end of the list) | UI | ABOUT-PAGE | offered | offered |
 | PM-045 | Color theme selector: phone `ColorThemePicker` (Auto indigo default, Light, Dark, and six tinted light/dark themes, `DEVINF-0069`) and watch `ColorSchemeEntry` (`DEVINF-0058` indigo default plus eight `FMS_A` light and dark palettes, `DEVINF-0082`) | UI | PRODUCT-IDENTITY | offered | offered |
 | PM-046 | Watch screen chrome and rotary navigation: curved top clock with scroll hiding, live battery charge bar, round-display proportional insets, edge scaling, opening anchor and crown/bezel rotary scroll (`DEVINF-0080`) | UI | UI-SIZING | not offered: form-factor | offered |
+| PM-047 | Android TV and remote control support: Leanback launcher entry, optional touchscreen/orientation features, 320x180 TV banner, TV overscan safe padding, initial TV focus, toggle-focus restoration, visible D-pad focus rings, and remote Menu/Help/Info/Search/Channel/Page navigation (`DEVINF-0097`) | UI | INPUT-PARITY | offered | not offered: form-factor |
+| PM-048 | Watch reports viewer on the phone: list of the 10 newest stored watch reports, collapsible sections, search, copy, save, share and delete; the report notification opens it (`DEVINF-0109`) | Notifications | none | offered | not offered: subset |
+| PM-049 | Wear OS status tile: battery level and temperature, thermal state, free memory and free storage on a round-screen tile in the watch carousel, with a Refresh tap and tap-to-open the full watch screen; readings gathered on request only, palette follows the selected watch color scheme (`DEVINF-0110`) | UI | none | not offered: os-only | offered |
+| PM-051 | Display & Touch check: Screen colors cycle and touch test (phone multi-touch grid; watch touch grid and rotary crown count), offline, no permission, nothing saved (`DEVINF-0112`) | UI | none | offered | offered |
+| PM-050 | Local snapshots on the phone: Save snapshot and Snapshots in the overflow menu, up to 20 masked snapshots kept in app storage, compare with the current report or two snapshots, changed/added/removed rows by section, live-changing values hidden by default, copy and share of the comparison (`DEVINF-0111`) | UI | none | offered | not offered: form-factor |
 
 Where a row's two sides read the same category with different data, the difference is named in the row
 (PM-014, PM-021, PM-035); the sections behind each cell are named in the notes below. The contract
 column names the shared contract the row is governed by, or `none`; the pointers live in
-`docs/contracts/`.
+`dev/contracts/`.
 
 ## 3. The scope decisions of the past tickets (the standing rule applied backwards)
 
@@ -148,7 +153,7 @@ four one-sided tickets this product already had, applied to the matrix:
   sides.
 - **S0032** (help page screenshots, 2026-11-14) - both. The two help pages (the phone report window and the watch
   screen) carry a picture of the real screen with numbered pins, per locale and per theme (the watch app has one
-  theme, so its page has one picture), captured on a device by `tools/help/capture-help.ps1`. One page set serves
+  theme, so its page has one picture), captured on a device by `scripts/help/capture-help.ps1`. One page set serves
   both sides, so the change is not one-sided. The row: PM-039 stays `offered` on both sides; no cell flips.
 - **S0023** (UI conformance, 2026-11-14) - both for the interface size (exception E1): the phone and the watch carry
   the same four steps and the same rule that an unsupported value reads as 100 percent; each side offers the choice in
@@ -207,6 +212,42 @@ four one-sided tickets this product already had, applied to the matrix:
   watch About surfaces, the watch app line of a received watch report and the watch's Build number row show the
   `versionCode` as `26.12.02.22.4`, not as one run of nine digits; the Data Layer payload still carries the integer.
   Rows `PM-008` and `PM-044` stay `offered` on both sides.
+- **DEVINF-0093** (Wear OS splash screen app icon on black, 2026-12-03) - watch (`wear/`). Ports upstream
+  FastMediaSorter S4950 (`wear_splash_icon.xml`, `wear_splash_window.xml`, `values/themes.xml`, `values-v31/themes.xml`)
+  so the watch launcher activity uses `Theme.DeviceInfoWear.Launch` (48 dp `@mipmap/ic_launcher` on black for API 28-30
+  starting windows and `windowSplashScreenBackground`/`windowSplashScreenAnimatedIcon` for API 31+) and switches to
+  `Theme.DeviceInfoWear` before `super.onCreate`. Phone already carries its 13-locale branded splash (`DEVINF-0061`,
+  `DEVINF-0089`, row `PM-043`); watch keeps `PM-043` as `not offered: form-factor` because WO-V15 requires the launcher
+  icon itself on black. Row `PM-040` stays `offered` on both sides.
+- **DEVINF-0096** (two columns in every interface language, 2026-12-08) - phone. The collapsed group grid keeps two
+  columns in portrait where a long title word lowered it to one (Russian at 411 dp): the caption floor is two thirds
+  of the longest word, a word that does not fit is hyphenated, and the tile spacing and horizontal padding are 4 dp.
+  The watch has no column grid. Row `PM-038` stays `offered` on both sides.
+- **DEVINF-0097** (full Android TV and remote control support, 2026-12-09) - phone (`phone/`). Adds Android TV
+  compatibility (`touchscreen`, `faketouch`, `leanback`, `screen.portrait`, `screen.landscape` marked
+  `required="false"`), `LEANBACK_LAUNCHER` on `MainActivity`, the 320x180 xhdpi `tv_banner.png` rendered from
+  `assets/identity/master/mark.svg`, `TvDevice` TV detection and remote key mapping (`Menu`, `F1`/`Help`/`Info`,
+  `Search`, `Channel`/`Page` Up/Down), TV overscan safe padding (48 dp horizontal, 27 dp vertical), first-open watch
+  notification suppression on TV, initial TV list focus, toggle-focus restoration across grid reflows, clear focus
+  highlights across toolbar buttons, search bar, headers, copy controls, field rows and About links, and remote/D-pad
+  scrolling in `HelpActivity`. Wear OS is a wrist-worn watch form factor and never runs on Android TV. Row `PM-047`
+  (`offered` on Phone, `not offered: form-factor` on Watch).
+
+- **DEVINF-0103** (phone and watch) - phone base-report masking is part of PM-034 to PM-037. Watch retains its subset and does not have the phone identity-field disclosure flow. Phone and watch isolate collection failures per source. The PM-028 phone benchmark proceeds even when the worker starts after its shared budget.
+- **DEVINF-0110** (Wear OS status tile, 2026-12-15) - watch (`wear/`) only. Adds `StatusTileService`, a native Wear OS
+  tile that shows the battery level with its temperature, the thermal state (highlighted from `SEVERE` up, the same
+  line as the Health section), free memory and free storage, with a Refresh button and a tap that opens `MainActivity`.
+  Readings are read when the system asks for the tile, never on a timer; a reading the watch will not give shows a dash.
+  The palette follows the watch color scheme of PM-045. No permission, network access or stored data is added. The phone
+  gets nothing: tiles are a Wear OS form-factor surface and a phone has no tile host, so the phone cell of the row
+  reads `not offered: os-only`. The row: PM-049.
+- **DEVINF-0112** (Display & Touch check, 2026-12-15) - phone and watch. An offline, zero-permission check that saves
+  nothing: Screen colors (solid black, white, red, green, blue and mid-gray panels, with a 2-second entry hint and Back
+  to leave) and a touch test (phone: multi-touch finger count, crosshairs and a 6 by 10 cell grid; watch: finger
+  count, a 5 by 5 grid and a crown or bezel tick count). The phone offers it from the overflow menu, with a Max
+  brightness toggle that is off by default, and hides the touch test on a device with no touchscreen or on Android TV,
+  where Screen colors works with the remote. The watch offers it from a button at the end of the list and has no
+  brightness toggle, because the watch keeps its own brightness policy. Row `PM-051` (`offered` on both).
 
 ## 4. The S0006 battery details, one by one
 
@@ -232,6 +273,7 @@ none of these was ever in it. The owner can order one, and the cells flip to `pl
 | Battery wear metrics (cycle count, charging mode, charge counter, average current) | offered | offered for the charge counter, not offered: subset for the rest | subset | The charge counter is PM-012 (also in the watch Health section, S0006); the other three follow the S4529 scope decision above (PM-011). |
 | CPU benchmark rows (single, multi thread) | offered | not offered: subset | subset | The Benchmarks section is a phone sub-app function (PM-028). |
 | Base-section expansions (the extra fields of the 12 base sections: Wi-Fi details and capabilities, BT/NFC, IPv6, bandwidth, DNS, display diagonal and refresh range, locales list, hour format, boot count, security patch, fingerprint, tags, build type, installer, install dates, device name, input method) | offered | offered for the categories the watch carries (PM-001 to PM-003, PM-008, PM-012, PM-018, PM-021, PM-024), not offered: subset for the rest | subset | The upstream watch sub-app carries its own field set per section. |
+| Manual refresh and Live updates (DEVINF-0108: Refresh action, pull-to-refresh and Ctrl+R/F5 on the phone; Live updates every 2 s while visible, benchmarks re-run only on request) | offered | offered: the Refresh button existed, Live updates toggle added for Health, Environment and Memory | both | Same function on both sides; the watch has no pull-to-refresh or benchmarks section. |
 
 ## 6. First-pass result and maintenance
 
@@ -250,6 +292,6 @@ Maintenance, per the standing rule (CLAUDE.md section 4):
   stamp is left for the release that first ships it.
 - A new function gets its row in the same step it is specified (`FUNCTION-PARITY` rule 3), with both
   cells filled: `planned` with the ticket, or `not offered` with its reason.
-- `pwsh -NoProfile -File tools/parity/check-matrix.ps1` runs after any matrix edit and at every
+- `pwsh -NoProfile -File scripts/parity/check-matrix.ps1` runs after any matrix edit and at every
   release start; it fails on an unfilled cell, a cell outside the grammar, and a `planned` cell whose
   ticket is closed or missing.

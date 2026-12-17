@@ -1,9 +1,12 @@
 package com.sza.deviceinfo.ui.systeminfo.adapter
 
+import android.graphics.Typeface
 import android.text.Layout
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.TextPaint
 import android.text.style.ForegroundColorSpan
+import android.text.style.MetricAffectingSpan
 import android.text.style.RelativeSizeSpan
 import android.view.LayoutInflater
 import android.view.View
@@ -28,7 +31,8 @@ import com.google.android.material.R as MaterialR
  *
  * DEVINF-0069 / CANONR-0181: aligns with the equal-width collapsed grid without caching packed header widths, while
  * preserving the full 48 dp copy target (`system_info_group_copy_button_width`), tooltip, focus ring, and unbounded
- * wrapped captions.
+ * wrapped captions. DEVINF-0096 deliberate difference from upstream: a caption word that does not fit its tile is
+ * hyphenated.
  */
 class SystemInfoAdapter(
     private val onToggleSection: (String) -> Unit,
@@ -108,6 +112,7 @@ class SystemInfoAdapter(
             header.setLeadingSpacing(header.resources.getDimensionPixelSize(R.dimen.system_info_group_leading_spacing))
             header.setTitleTextSizePx(header.resources.getDimension(R.dimen.system_info_group_title_text_size))
             header.setTitleBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
+            header.setTitleHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_FULL)
             header.setTitleUnbounded()
         }
 
@@ -133,6 +138,17 @@ class SystemInfoAdapter(
                 append("(${item.count})")
                 setSpan(RelativeSizeSpan(COUNT_RELATIVE_SIZE), countStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 setSpan(ForegroundColorSpan(countColor), countStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(BodyWeightSpan(), countStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+
+        /** Takes the count out of the caption's bold (COLLAPSIBLE-GROUP section 10 item J). */
+        private class BodyWeightSpan : MetricAffectingSpan() {
+            override fun updateDrawState(paint: TextPaint) = updateMeasureState(paint)
+
+            override fun updateMeasureState(paint: TextPaint) {
+                paint.typeface = Typeface.create(paint.typeface, Typeface.NORMAL)
+                paint.isFakeBoldText = false
             }
         }
 

@@ -21,15 +21,17 @@ object NotificationPromptPolicy {
 
     /**
      * Whether the screen raises the explanation by itself. Only on Android 13 or later (below it the
-     * permission does not exist), only while notifications are off, and only until the user answered the
-     * explanation or the system prompt once.
+     * permission does not exist), never on Android TV (no Wear OS watch is paired to a TV, DEVINF-0097),
+     * only while notifications are off, and only until the user answered the explanation or the system
+     * prompt once.
      */
     fun shouldExplainOnOpen(
         sdkInt: Int,
         notificationsEnabled: Boolean,
         explained: Boolean,
         systemPromptAnswered: Boolean,
-    ): Boolean = hasRuntimePermission(sdkInt) && !notificationsEnabled && !explained && !systemPromptAnswered
+        isTelevision: Boolean = false,
+    ): Boolean = !isTelevision && hasRuntimePermission(sdkInt) && !notificationsEnabled && !explained && !systemPromptAnswered
 
     /** The menu entry exists exactly while notifications are off. */
     fun isMenuEntryVisible(notificationsEnabled: Boolean): Boolean = !notificationsEnabled

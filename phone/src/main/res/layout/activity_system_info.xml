@@ -16,21 +16,33 @@
         app:navigationIcon="@drawable/ic_arrow_back"
         app:menu="@menu/menu_system_info" />
 
+    <!-- DEVINF-0097: Keep search in the TV remote focus path from the toolbar to the report list. -->
     <androidx.appcompat.widget.SearchView
         android:id="@+id/systemInfoSearchView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/colorSurfaceVariant"
+        android:foreground="@drawable/focus_button_background"
+        android:nextFocusDown="@id/systemInfoRecyclerView"
+        android:nextFocusUp="@id/system_info_toolbar"
         android:queryHint="@string/sysinfo_search_hint"
         app:iconifiedByDefault="false"
         app:queryHint="@string/sysinfo_search_hint" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/systemInfoRecyclerView"
+    <!-- DEVINF-0108: pull down from the top of the report to refresh it. -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/systemInfoSwipeRefresh"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingBottom="@dimen/margin_large" />
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/systemInfoRecyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:descendantFocusability="afterDescendants"
+            android:paddingBottom="@dimen/margin_large" />
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
 </LinearLayout>

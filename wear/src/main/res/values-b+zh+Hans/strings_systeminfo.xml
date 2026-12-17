@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="system_info_title">系统信息</string>
     <string name="system_info_section_device">设备</string>
@@ -110,4 +110,13 @@
     <string name="system_info_about_product_page">产品页面：%1$s</string>
     <string name="system_info_about_help">帮助：%1$s</string>
     <string name="system_info_about_privacy">隐私政策：%1$s</string>
+    <string name="system_info_live_updates">实时更新</string>
+    <string name="system_info_live_updates_on">实时更新已开启</string>
+    <string name="display_check_title">屏幕与触摸检测</string>
+    <string name="display_check_colors">屏幕颜色</string>
+    <string name="display_check_touch">触摸测试</string>
+    <string name="display_check_colors_hint">点按切换颜色，向后滑动退出</string>
+    <string name="display_check_touch_count">手指：%1$d</string>
+    <string name="display_check_touch_crown">表冠：%1$s</string>
+    <string name="display_check_exit_hint">向后滑动或按侧边按钮退出。</string>
 </resources>

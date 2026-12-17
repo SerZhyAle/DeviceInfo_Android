@@ -36,12 +36,92 @@
       ]
     },
     {
+      "id": "display-touch-check",
+      "module": "phone",
+      "source": "activity:.ui.displaycheck.DisplayTouchCheckActivity",
+      "nameRef": "display_check_title",
+      "form": "none",
+      "reason": "A starter card with two named checks, a plain intro and the exit instruction, then full-screen checks that carry their own hint and always leave with Back; the card text is the whole explanation (CONTEXT-HELP rule 4)."
+    },
+    {
+      "id": "watch-display-touch-check",
+      "module": "wear",
+      "source": "activity:.ui.displaycheck.WearDisplayCheckActivity",
+      "nameRef": "display_check_title",
+      "form": "none",
+      "reason": "A starter card with two named checks and the exit instruction, then full-screen checks that carry their own hint and always leave with a back swipe or the side button; the card text is the whole explanation (CONTEXT-HELP rule 4)."
+    },
+    {
       "id": "help-viewer",
       "module": "phone",
       "source": "activity:.ui.help.HelpActivity",
       "nameRef": "help",
       "form": "none",
       "reason": "The help viewer is the answer, not a surface that asks: it shows a help page and nothing else, with Back to return and one action that opens the same page on the site."
+    },
+    {
+      "id": "watch-reports",
+      "module": "phone",
+      "source": "activity:.ui.watchreports.WatchReportsActivity",
+      "nameRef": "watch_reports_title",
+      "form": "none",
+      "reason": "The viewer shows the report the watch sent and nothing else; its list, section titles and menu entries are self-explaining, and the empty state says how to send a report from the watch."
+    },
+    {
+      "id": "watch-reports-confirm",
+      "module": "phone",
+      "source": "dialog:phone/src/main/kotlin/com/sza/deviceinfo/ui/watchreports/WatchReportsActivity.kt",
+      "nameRef": "watch_reports_title",
+      "form": "none",
+      "reason": "A one-question confirmation before a watch report is deleted; the question is the whole explanation."
+    },
+    {
+      "id": "snapshots",
+      "module": "phone",
+      "source": "activity:.ui.snapshots.SnapshotsActivity",
+      "nameRef": "snapshot_action_list",
+      "form": "none",
+      "reason": "The list of saved snapshots and one open snapshot: rows, section titles and menu entries explain themselves, and the empty state says how to save the first snapshot."
+    },
+    {
+      "id": "snapshot-compare",
+      "module": "phone",
+      "source": "activity:.ui.snapshots.SnapshotCompareActivity",
+      "nameRef": "snapshot_compare_title",
+      "form": "none",
+      "reason": "The comparison shows its summary, the changed rows with old and new values and one switch named in words; an equal pair says that no differences were found."
+    },
+    {
+      "id": "snapshot-save",
+      "module": "phone",
+      "source": "dialog:phone/src/main/kotlin/com/sza/deviceinfo/ui/snapshots/SnapshotSaver.kt",
+      "nameRef": "snapshot_action_save",
+      "form": "none",
+      "reason": "A one-field question: the proposed name with the date and an optional label; the text is the whole explanation (CONTEXT-HELP rule 4)."
+    },
+    {
+      "id": "snapshot-delete-confirm",
+      "module": "phone",
+      "source": "dialog:phone/src/main/kotlin/com/sza/deviceinfo/ui/snapshots/SnapshotsActivity.kt",
+      "nameRef": "snapshot_action_delete",
+      "form": "none",
+      "reason": "A one-question confirmation before a snapshot is deleted; the question is the whole explanation."
+    },
+    {
+      "id": "snapshot-pick-other",
+      "module": "phone",
+      "source": "dialog:phone/src/main/kotlin/com/sza/deviceinfo/ui/snapshots/SnapshotsActivity.kt",
+      "nameRef": "snapshot_action_compare_other",
+      "form": "none",
+      "reason": "A plain list of the other snapshots to choose from; each entry shows its name, date and Android version."
+    },
+    {
+      "id": "snapshot-rename",
+      "module": "phone",
+      "source": "dialog:phone/src/main/kotlin/com/sza/deviceinfo/ui/snapshots/SnapshotsActivity.kt",
+      "nameRef": "snapshot_action_rename",
+      "form": "none",
+      "reason": "A one-field question holding the current label; the text is the whole explanation (CONTEXT-HELP rule 4)."
     },
     {
       "id": "notifications-prompt",

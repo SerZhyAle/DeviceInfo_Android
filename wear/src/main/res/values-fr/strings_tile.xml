@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_status_title">État de la montre</string>
+    <string name="tile_status_battery">Batterie</string>
+    <string name="tile_status_memory">RAM libre</string>
+    <string name="tile_status_storage">Stockage libre</string>
+</resources>

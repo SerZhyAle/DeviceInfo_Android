@@ -14,6 +14,7 @@ AndroidX (appcompat, core, activity,        phone, watch   Apache License 2.0
 Material Components for Android             phone          Apache License 2.0
 Jetpack Compose (ui, foundation, runtime)   watch          Apache License 2.0
 Wear Compose (foundation, material)         watch          Apache License 2.0
+Wear Tiles and ProtoLayout                  watch          Apache License 2.0
 AndroidX Hilt navigation for Compose        watch          Apache License 2.0
 Dagger and Hilt                             phone, watch   Apache License 2.0
 Gson                                        phone, watch   Apache License 2.0
@@ -36,8 +37,9 @@ androidx.compose.runtime androidx.compose.ui androidx.concurrent androidx.constr
 androidx.core androidx.cursoradapter androidx.customview androidx.databinding androidx.drawerlayout
 androidx.dynamicanimation androidx.emoji2 androidx.fragment androidx.graphics androidx.hilt androidx.interpolator
 androidx.lifecycle androidx.loader androidx.navigation androidx.profileinstaller androidx.recyclerview
-androidx.resourceinspection androidx.savedstate androidx.startup androidx.tracing androidx.transition
+androidx.resourceinspection androidx.savedstate androidx.startup androidx.swiperefreshlayout androidx.tracing androidx.transition
 androidx.vectordrawable androidx.versionedparcelable androidx.viewpager androidx.viewpager2 androidx.wear.compose
+androidx.wear.protolayout androidx.wear.tiles
 com.google.android.gms com.google.android.material com.google.code.findbugs com.google.code.gson com.google.dagger
 com.google.errorprone com.google.guava com.jakewharton.timber jakarta.inject javax.inject org.jetbrains
 org.jetbrains.kotlin org.jetbrains.kotlinx org.jspecify

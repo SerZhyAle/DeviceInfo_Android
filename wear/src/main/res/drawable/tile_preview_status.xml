@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEVINF-0110: the picker preview of the status tile - the dark tile face with a title bar, four reading rows
+     and the Refresh button, drawn in the default indigo palette (docs/design/tokens.json watch values). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="192dp"
+    android:height="192dp"
+    android:viewportWidth="192"
+    android:viewportHeight="192">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M0,0h192v192h-192z" />
+    <path
+        android:fillColor="#9FA8DA"
+        android:pathData="M68,22h56v6h-56z" />
+    <path
+        android:fillColor="#C3C7CF"
+        android:pathData="M32,50h34v5h-34z" />
+    <path
+        android:fillColor="#E3E2E6"
+        android:pathData="M110,49h50v7h-50z" />
+    <path
+        android:fillColor="#C3C7CF"
+        android:pathData="M32,72h34v5h-34z" />
+    <path
+        android:fillColor="#E3E2E6"
+        android:pathData="M120,71h40v7h-40z" />
+    <path
+        android:fillColor="#C3C7CF"
+        android:pathData="M32,94h34v5h-34z" />
+    <path
+        android:fillColor="#E3E2E6"
+        android:pathData="M116,93h44v7h-44z" />
+    <path
+        android:fillColor="#C3C7CF"
+        android:pathData="M32,116h34v5h-34z" />
+    <path
+        android:fillColor="#E3E2E6"
+        android:pathData="M112,115h48v7h-48z" />
+    <path
+        android:fillColor="#9FA8DA"
+        android:pathData="M66,140h60a14,14 0,0 1,14 14a14,14 0,0 1,-14 14h-60a14,14 0,0 1,-14 -14a14,14 0,0 1,14 -14z" />
+    <path
+        android:fillColor="#1A237E"
+        android:pathData="M82,152h28v5h-28z" />
+</vector>

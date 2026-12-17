@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- DEVINF-0111: the actions of one open snapshot; the list itself has none (SnapshotsActivity hides them). -->
+    <item
+        android:id="@+id/action_snapshots_compare_current"
+        android:title="@string/snapshot_action_compare_current"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_snapshots_compare_other"
+        android:title="@string/snapshot_action_compare_other"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_snapshots_rename"
+        android:title="@string/snapshot_action_rename"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_snapshots_delete"
+        android:title="@string/snapshot_action_delete"
+        app:showAsAction="never" />
+</menu>

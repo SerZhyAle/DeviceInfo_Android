@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_status_title">حالة الساعة</string>
+    <string name="tile_status_battery">البطارية</string>
+    <string name="tile_status_memory">الذاكرة المتاحة</string>
+    <string name="tile_status_storage">المساحة المتاحة</string>
+</resources>

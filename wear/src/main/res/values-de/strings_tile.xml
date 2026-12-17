@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_status_title">Gerätestatus</string>
+    <string name="tile_status_battery">Akku</string>
+    <string name="tile_status_memory">Freier RAM</string>
+    <string name="tile_status_storage">Freier Speicher</string>
+</resources>

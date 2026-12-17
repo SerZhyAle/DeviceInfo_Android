@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_status_title">Estado del reloj</string>
+    <string name="tile_status_battery">Batería</string>
+    <string name="tile_status_memory">RAM libre</string>
+    <string name="tile_status_storage">Espacio libre</string>
+</resources>

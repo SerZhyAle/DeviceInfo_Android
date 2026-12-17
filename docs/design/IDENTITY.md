@@ -9,7 +9,7 @@ holds the three equal.
 | --- | --- |
 | The values (colors in day and night, the glyph table, the type roles) | `docs/design/tokens.json` - the one source |
 | The rules and the mapping to both apps | this file |
-| The check | `pwsh -NoProfile -File tools/design/check-tokens.ps1` and its self-test `tools/design/test-check-tokens.ps1` |
+| The check | `pwsh -NoProfile -File scripts/design/check-tokens.ps1` and its self-test `scripts/design/test-check-tokens.ps1` |
 
 ## 1. Basis
 
@@ -18,7 +18,7 @@ accent - since DEVINF-0058, the owner's order of 2026-11-19 that the product inh
 Device Information sub-program on every surface - is that sub-program's indigo (`color_program_accent_indigo`: day
 `#303F9F`, night `#9FA8DA`; it replaces the family blue of 2026-11-13; `ICON-RENDER` section 10 item D leaves `accent`
 to the product), and the
-glyphs come from the shared vocabulary (`docs/contracts/ICONOGRAPHY.md`). The launcher (S0050, the owner's order of
+glyphs come from the shared vocabulary (`dev/contracts/ICONOGRAPHY.md`). The launcher (S0050, the owner's order of
 2026-11-16: the main icon resembles FastMediaSorter's Device Information block) is the block's own inheritance: the
 glyph is the `ic_info` drawing carried verbatim and the plate is the block's indigo (`color_program_accent_indigo`,
 `#303F9F`), which replaces the deep blue of 2026-11-13. The product
@@ -97,7 +97,7 @@ one sibling set, so every one has a glyph (`ICON-RENDER` 0.25 section 25 rule 1,
 no glyph. Two phone glyphs (`ic_sysinfo_hardware`, `ic_sysinfo_memory`) map to the entered `system.hardware` and
 `system.memory` records, which remain `proposed` in the vocabulary; three belong to the restricted build only. Adoption
 of the contract, the proposal and what is not yet measured:
-`docs/contracts/ICONOGRAPHY.md`.
+`dev/contracts/ICONOGRAPHY.md`.
 
 ## 6. The watch's default dark palette and optional themes
 
@@ -122,16 +122,16 @@ side-by-side debug installs (`com.sza.deviceinfo.debug`) stand apart from Google
 status bar notification icon (`ic_notification.xml`) keeps the clean 24 dp white `app.info` silhouette so
 Android can tint it.
 
-`tools/identity/build-identity.ps1` generates the master SVG, the Android artwork, the Play graphics, the site
+`scripts/identity/build-identity.ps1` generates the master SVG, the Android artwork, the Play graphics, the site
 icons and favicon, the GitHub social preview and the help title picture. The help generator shows the
 vocabulary glyphs beside the control names.
 
 ## 8. Changing the identity
 
 Change a value in `tokens.json`, then in the phone colors (day and night) and in `DeviceInfoWearTheme.kt`, in one edit,
-and run the check (0.2 s). After a product mark or launcher plate change, run `tools/identity/build-identity.ps1` and its `-Check`.
+and run the check (0.2 s). After a product mark or launcher plate change, run `scripts/identity/build-identity.ps1` and its `-Check`.
 Changing an in-app glyph means changing the drawable in both modules and the row in `tokens.json`.
-A new glyph picks an existing meaning of the vocabulary or is proposed first (`docs/contracts/ICONOGRAPHY.md`).
+A new glyph picks an existing meaning of the vocabulary or is proposed first (`dev/contracts/ICONOGRAPHY.md`).
 Both apps change in the same ticket; a one-sided change records why in `docs/PARITY_MATRIX.md` (rows PM-040 and PM-041).
 
 ## 9. Evidence still owed

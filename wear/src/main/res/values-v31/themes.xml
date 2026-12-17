@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Ported from FastMediaSorter (wear/src/main/res/values-v31/themes.xml, S4950; DEVINF-0093), adapted to
+        this module's theme name. Wear quality rule WO-V15: "the splash screen icon must match the app launcher
+        icon", so windowSplashScreenAnimatedIcon may only ever resolve to the launcher icon itself. Left unset,
+        the platform draws the adaptive icon's foreground alone and drops its plate, so the attribute names the
+        48 dp layer-list of the launcher icon, as the official Wear splash guide does. Theme.DeviceInfoWear.Launch
+        inherits these items.
+    -->
+    <style name="Theme.DeviceInfoWear" parent="@android:style/Theme.DeviceDefault">
+        <item name="android:windowSplashScreenBackground">@android:color/black</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/wear_splash_icon</item>
+    </style>
+</resources>

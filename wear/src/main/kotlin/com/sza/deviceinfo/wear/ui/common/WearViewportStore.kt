@@ -25,7 +25,6 @@ class WearViewportStore(context: Context) {
 
     fun load(screenKey: String): WearViewportAnchor? {
         val key = preferences.getString(keyName(screenKey), null) ?: return null
-        Timber.d("DEVINF-0023: wear viewport load, anchor=%s", key)
         return WearViewportAnchor(key, preferences.getInt(offsetName(screenKey), 0))
     }
 

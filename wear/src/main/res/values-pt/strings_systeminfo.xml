@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="system_info_title">Informação do sistema</string>
     <string name="system_info_section_device">Dispositivo</string>
@@ -110,4 +110,13 @@
     <string name="system_info_about_product_page">Página do produto: %1$s</string>
     <string name="system_info_about_help">Ajuda: %1$s</string>
     <string name="system_info_about_privacy">Política de privacidade: %1$s</string>
+    <string name="system_info_live_updates">Atualização ao vivo</string>
+    <string name="system_info_live_updates_on">Atualização ao vivo ativada</string>
+    <string name="display_check_title">Teste de ecrã e toque</string>
+    <string name="display_check_colors">Cores do ecrã</string>
+    <string name="display_check_touch">Teste de toque</string>
+    <string name="display_check_colors_hint">Toque para mudar de cor, deslize para trás para sair</string>
+    <string name="display_check_touch_count">Dedos: %1$d</string>
+    <string name="display_check_touch_crown">Coroa: %1$s</string>
+    <string name="display_check_exit_hint">Deslize para trás ou prima o botão lateral para sair.</string>
 </resources>

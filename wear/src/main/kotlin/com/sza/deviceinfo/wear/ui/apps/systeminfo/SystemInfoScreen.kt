@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,11 +46,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.itemsIndexed
@@ -128,6 +135,11 @@ fun SystemInfoScreen(
     )
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // DEVINF-0108: live ticks run only while this screen is resumed.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.setForeground(true)
+        onPauseOrDispose { viewModel.setForeground(false) }
+    }
     val context = LocalContext.current.applicationContext
     val expansion = LocalWearSectionExpansion.current ?: remember(context) { WearSectionExpansionStore(context) }
     val interfaceScale = LocalWearInterfaceScale.current
@@ -181,7 +193,6 @@ fun SystemInfoScreen(
 
     LaunchedEffect(uiState.sections) {
         val formattedCount = uiState.sections.sumOf { section -> section.fields.count { it.value is WearSystemInfoValue.Formatted } }
-        Timber.d("DEVINF-0088: wear formattedEnvironmentFields=%d", formattedCount)
     }
 
     WearScreenScaffold(
@@ -204,7 +215,6 @@ fun SystemInfoScreen(
                         .padding(bottom = TITLE_BOTTOM_PADDING),
                     textAlign = TextAlign.Center,
                     onTextLayout = { layout ->
-                        Timber.d("DEVINF-0043: wear system info title lines=%d", layout.lineCount)
                     }
                 )
             }
@@ -231,6 +241,8 @@ fun SystemInfoScreen(
                     ActionButtons(
                         refreshEnabled = !uiState.refreshing,
                         onRefresh = viewModel::refresh,
+                        live = uiState.live,
+                        onToggleLive = { viewModel.setLive(!uiState.live) },
                         sendEnabled = !uiState.sending && uiState.sections.isNotEmpty(),
                         sending = uiState.sending,
                         outcomeRes = uiState.sendOutcomeRes,
@@ -250,6 +262,9 @@ fun SystemInfoScreen(
                 item {
                     ColorSchemeEntry(colorScheme)
                 }
+            }
+            item {
+                DisplayCheckEntry()
             }
             item {
                 WearHelpEntry()
@@ -327,6 +342,30 @@ private fun WearColorScheme.labelRes(): Int = when (this) {
 }
 
 /**
+ * DEVINF-0112: the entry of the offline Display & Touch check, a button at the end of the list before Help so the
+ * report rows keep their viewport positions. Opens the check activity; no permission is involved.
+ */
+@Composable
+private fun DisplayCheckEntry() {
+    val context = LocalContext.current
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        WearActionButton(
+            label = stringResource(R.string.display_check_title),
+            icon = null,
+            enabled = true,
+            onClick = {
+                context.startActivity(
+                    android.content.Intent(
+                        context,
+                        com.sza.deviceinfo.wear.ui.displaycheck.WearDisplayCheckActivity::class.java,
+                    ),
+                )
+            },
+        )
+    }
+}
+
+/**
  * The watch's own help entry: a row at the end of the list that opens a short text.
  *
  * S0024 deliberate difference from upstream: CONTEXT-HELP 0.4 item L (reading A) gives a Wear OS screen no button and
@@ -345,7 +384,6 @@ private fun WearHelpEntry() {
             open = open,
             onToggle = {
                 open = !open
-                Timber.d("DEVINF-0024: watch help row toggled, open=%b", open)
             }
         )
         if (open) {
@@ -428,6 +466,8 @@ private fun WearAboutEntry() {
 private fun ActionButtons(
     refreshEnabled: Boolean,
     onRefresh: () -> Unit,
+    live: Boolean,
+    onToggleLive: () -> Unit,
     sendEnabled: Boolean,
     sending: Boolean,
     outcomeRes: Int?,
@@ -444,6 +484,12 @@ private fun ActionButtons(
                 icon = Icons.Default.Refresh,
                 enabled = refreshEnabled,
                 onClick = onRefresh
+            )
+            WearActionButton(
+                label = stringResource(if (live) R.string.system_info_live_updates_on else R.string.system_info_live_updates),
+                icon = if (live) Icons.Default.Check else Icons.Default.PlayArrow,
+                enabled = true,
+                onClick = onToggleLive
             )
             WearActionButton(
                 label = stringResource(
@@ -684,11 +730,19 @@ private fun SectionChip(titleRes: Int, hiddenCount: Int, onToggle: () -> Unit) {
             Spacer(Modifier.width(SECTION_GLYPH_GAP))
         }
         Text(
-            text = "$title ($hiddenCount)",
+            text = groupCaption(title, hiddenCount),
             style = MaterialTheme.typography.caption2,
             color = color,
             textAlign = TextAlign.Start
         )
+    }
+}
+
+/** A bold caption with the row count in the body weight (COLLAPSIBLE-GROUP section 10 item J). */
+private fun groupCaption(title: String, count: Int?): AnnotatedString = buildAnnotatedString {
+    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(title) }
+    if (count != null) {
+        withStyle(SpanStyle(fontWeight = FontWeight.Normal)) { append(" ($count)") }
     }
 }
 
@@ -725,8 +779,8 @@ private fun SectionTitle(titleRes: Int, hiddenCount: Int?, open: Boolean, onTogg
             Spacer(Modifier.width(SECTION_GLYPH_GAP))
         }
         Text(
-            text = if (hiddenCount == null) title else "$title ($hiddenCount)",
-            style = MaterialTheme.typography.title3.copy(fontWeight = FontWeight.Bold),
+            text = groupCaption(title, hiddenCount),
+            style = MaterialTheme.typography.title3,
             color = color,
             modifier = Modifier.weight(1f),
             textAlign = TextAlign.Start

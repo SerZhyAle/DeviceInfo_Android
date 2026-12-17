@@ -29,6 +29,8 @@ import org.junit.Test
 private const val FIRST_ORDER = 1
 private const val SECOND_ORDER = 2
 private const val THIRD_ORDER = 3
+private const val SHORT_TIMEOUT_MS = 50L
+private const val HANG_DELAY_MS = 5_000L
 
 class GatherWearSystemInfoUseCaseTest {
 
@@ -194,6 +196,22 @@ class GatherWearSystemInfoUseCaseTest {
         assertEquals("128 MB", textOf(storage, R.string.system_info_storage_app_data))
         assertEquals("32 MB", textOf(storage, R.string.system_info_storage_app_cache))
         assertEquals("4.0 GB", textOf(storage, R.string.system_info_storage_cache_quota))
+    }
+
+    @Test
+    fun `a contributor that exceeds the timeout costs only its own sections`() = runTest {
+        val contributors = linkedSetOf<WearSystemInfoContributor>(
+            FakeWearSystemInfoContributor(
+                FIRST_ORDER,
+                listOf(named(R.string.system_info_section_device)),
+                delayMs = HANG_DELAY_MS
+            ),
+            FakeWearSystemInfoContributor(SECOND_ORDER, listOf(named(R.string.system_info_section_app)))
+        )
+
+        val sections = GatherWearSystemInfoUseCase(contributors, contributorTimeoutMs = SHORT_TIMEOUT_MS)()
+
+        assertEquals(listOf(R.string.system_info_section_app), sections.map { section -> section.titleRes })
     }
 
     private suspend fun linkEmptiness(dataSource: FakeWearSystemInfoDataSource): Int? =

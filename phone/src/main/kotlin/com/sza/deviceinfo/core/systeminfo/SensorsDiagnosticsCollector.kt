@@ -112,7 +112,6 @@ class SensorsDiagnosticsCollector @Inject constructor(
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
         }
         return try {
-            Timber.d("DEVINF-0084: sampling sensor type %d with SENSOR_DELAY_GAME", sensorType)
             val registered = sm?.registerListener(
                 listener,
                 sensor,

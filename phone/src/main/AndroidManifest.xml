@@ -15,11 +15,20 @@
         <package android:name="com.google.android.gms" />
     </queries>
 
+    <!-- Android TV and non-touch compatibility (DEVINF-0097): touchscreen, leanback and orientation are optional so
+         one package installs cleanly on phones, tablets and Android TV devices. -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.faketouch" android:required="false" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
+
     <!-- allowBackup is off: the app keeps only which report sections are expanded and whether the notification
          question was answered, and the privacy page says that nothing it holds leaves the device. -->
     <application
         android:name=".DeviceInfoApplication"
         android:allowBackup="false"
+        android:banner="@drawable/tv_banner"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -33,6 +42,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
 
@@ -40,6 +50,29 @@
             android:name=".ui.systeminfo.SystemInfoActivity"
             android:exported="false"
             android:label="@string/settings_system_info_title" />
+
+        <activity
+            android:name=".ui.watchreports.WatchReportsActivity"
+            android:exported="false"
+            android:label="@string/watch_reports_title" />
+
+        <!-- DEVINF-0111: the saved snapshots and their comparison; both stay inside the app. -->
+        <activity
+            android:name=".ui.snapshots.SnapshotsActivity"
+            android:exported="false"
+            android:label="@string/snapshot_action_list" />
+
+        <activity
+            android:name=".ui.snapshots.SnapshotCompareActivity"
+            android:exported="false"
+            android:label="@string/snapshot_compare_title" />
+
+        <!-- DEVINF-0112: the offline Display & Touch check; no permission, nothing is saved or sent. -->
+        <activity
+            android:name=".ui.displaycheck.DisplayTouchCheckActivity"
+            android:exported="false"
+            android:label="@string/display_check_title"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <!-- The help viewer: shows a bundled help page in a WebView with JavaScript off. It needs no permission:
              the pages are assets, and a link that leaves for the browser is an ordinary intent. -->

@@ -10,7 +10,7 @@ Spanish, Ukrainian and Urdu (the built-in help is in English, Russian and Ukrain
 
 The phone app in a silent half-minute recording, made on an Android emulator.
 
-- **Phone:** grouped, collapsible report sections in an equal-column grid (two columns in portrait, four in landscape) that remember how you left them; copy, save, expand/collapse all or share from the overflow menu (with `Ctrl+F`, `Ctrl+S` and `F1` shortcuts), and choose a color theme (default indigo or optional tinted light and dark themes including Dark Green). Copy, save and share export the plain-text report as shown on screen (or one section at a time), including the device name and DNS settings when exposed.
+- **Phone:** grouped, collapsible report sections in an equal-column grid (two columns in portrait, four in landscape) that remember how you left them; copy, save, expand/collapse all or share from the overflow menu (with `Ctrl+F`, `Ctrl+S` and `F1` shortcuts), and choose a color theme (default indigo or optional tinted light and dark themes including Dark Green). The phone report hides local network addresses, DNS details, and device and user names. Choose Copy full report and confirm to copy those values.
 - **Watch:** glanceable sections of the watch itself, a choice of color theme, and **Send to phone**, which hands the
   watch report to the paired phone.
 - **Private by construction:** no server, no account, no telemetry, and no internet permission in either package. The

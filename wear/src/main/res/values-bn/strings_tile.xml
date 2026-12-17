@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_status_title">ডিভাইসের অবস্থা</string>
+    <string name="tile_status_battery">ব্যাটারি</string>
+    <string name="tile_status_memory">ফাঁকা মেমোরি</string>
+    <string name="tile_status_storage">ফাঁকা স্টোরেজ</string>
+</resources>

@@ -25,8 +25,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var colorScheme: WearColorSchemeStore
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_DeviceInfoWear)
         super.onCreate(savedInstanceState)
-        Timber.d("DEVINF-0005: MainActivity created")
         setContent {
             // S0023, exception E1: one interface scale around the whole screen (UI-SIZING 1.2 section 2).
             val rotaryFocus = remember { WearRotaryFocusStack() }

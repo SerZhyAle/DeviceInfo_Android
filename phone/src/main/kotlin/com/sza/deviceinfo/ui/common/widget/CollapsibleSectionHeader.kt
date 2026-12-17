@@ -130,7 +130,6 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
         updateChevron(animate = notify)
         updateStateDescription()
         if (notify) {
-            Timber.d("DEVINF-0084: header toggled expanded=%s animatorsEnabled=%s", expanded, ValueAnimator.areAnimatorsEnabled())
             expandedChangeListener?.invoke(expanded)
         }
     }
@@ -215,6 +214,10 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
 
     fun setTitleBreakStrategy(strategy: Int) {
         titleView.breakStrategy = strategy
+    }
+
+    fun setTitleHyphenationFrequency(frequency: Int) {
+        titleView.hyphenationFrequency = frequency
     }
 
     fun setTitleUnbounded() {

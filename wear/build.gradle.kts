@@ -111,6 +111,9 @@ dependencies {
     implementation(libs.androidx.wear.compose.foundation)
     implementation(libs.androidx.wear.compose.material)
     implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.wear.tiles)
+    implementation(libs.androidx.protolayout)
+    implementation(libs.androidx.concurrent.futures)
 
     implementation(libs.timber)
     implementation(libs.gson)

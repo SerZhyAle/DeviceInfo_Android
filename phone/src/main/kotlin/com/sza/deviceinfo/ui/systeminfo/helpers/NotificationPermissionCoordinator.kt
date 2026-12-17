@@ -20,6 +20,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.sza.deviceinfo.R
 import com.sza.deviceinfo.data.local.preferences.NotificationPromptStore
 import com.sza.deviceinfo.databinding.ActivitySystemInfoBinding
+import com.sza.deviceinfo.ui.common.TvDevice
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -61,9 +62,9 @@ class NotificationPermissionCoordinator @Inject constructor(
             notificationsEnabled = notificationsEnabled(activity),
             explained = store.explained,
             systemPromptAnswered = store.systemPromptAnswered,
+            isTelevision = TvDevice.isTelevision(activity),
         )
         if (!raise) return
-        Timber.d("DEVINF-0011: explaining the notification request on the first open")
         explanation = MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.notifications_prompt_title)
             .setMessage(R.string.notifications_prompt_message)
@@ -85,7 +86,6 @@ class NotificationPermissionCoordinator @Inject constructor(
     /** The overflow entry was tapped. */
     fun onMenuAction(activity: Activity) {
         val action = NotificationPromptPolicy.menuAction(Build.VERSION.SDK_INT, store.systemPromptAnswered)
-        Timber.d("DEVINF-0011: notifications menu entry tapped, action=%s", action)
         when (action) {
             NotificationMenuAction.REQUEST_PERMISSION -> requestPermission()
             NotificationMenuAction.OPEN_SETTINGS -> openNotificationSettings(activity)
@@ -102,7 +102,6 @@ class NotificationPermissionCoordinator @Inject constructor(
         binding: ActivitySystemInfoBinding,
         granted: Boolean,
     ) {
-        Timber.d("DEVINF-0011: the system notification prompt was answered, granted=%b", granted)
         store.systemPromptAnswered = true
         refreshMenu(binding)
         if (granted || activity.isFinishing || activity.isDestroyed) return

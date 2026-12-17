@@ -6,11 +6,9 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.FileProvider
 import com.google.gson.Gson
 import com.sza.deviceinfo.R
 import com.sza.deviceinfo.core.logging.LoggingHelper
@@ -22,6 +20,7 @@ import com.sza.deviceinfo.domain.model.WearSystemInfoReportCodec
 import com.sza.deviceinfo.domain.model.WearSystemInfoReportParseResult
 import com.sza.deviceinfo.domain.model.WearSystemInfoReportPayload
 import com.sza.deviceinfo.domain.repository.WearableDataLayerRepository
+import com.sza.deviceinfo.ui.watchreports.WatchReportsActivity
 import com.sza.deviceinfo.util.dottedBuildNumber
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -118,7 +117,6 @@ class WearSystemInfoReportReceiver @Inject constructor(
 
     @SuppressLint("MissingPermission")
     private fun postNotification(payload: WearSystemInfoReportPayload, written: File) {
-        Timber.d("DEVINF-0059: posting Wear report with the DeviceInfo notification icon")
         ensureChannel()
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(NotificationIcons.STATUS_BAR)
@@ -135,27 +133,16 @@ class WearSystemInfoReportReceiver @Inject constructor(
     }
 
     private fun sharePendingIntent(written: File): PendingIntent {
-        val share = Intent(Intent.ACTION_SEND).apply {
-            type = REPORT_MIME_TYPE
-            uriOf(written)?.let { uri -> putExtra(Intent.EXTRA_STREAM, uri) }
-            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.wear_system_info_share_subject))
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        val chooser = Intent.createChooser(share, context.getString(R.string.wear_system_info_share_subject))
-            .apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+        // DEVINF-0109: the tap opens the report inside DeviceInfo; Share is one tap away on that screen.
+        val open = WatchReportsActivity.createIntent(context, written.name)
+            .apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP) }
         return PendingIntent.getActivity(
             context,
             NOTIFICATION_ID,
-            chooser,
+            open,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
     }
-
-    private fun uriOf(written: File): Uri? = runCatching {
-        FileProvider.getUriForFile(context, "${context.packageName}$FILE_PROVIDER_AUTHORITY_SUFFIX", written)
-    }.onFailure {
-        Timber.w(it, "Wear system info report: could not resolve a shareable URI")
-    }.getOrNull()
 
     private fun ensureChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -188,8 +175,6 @@ class WearSystemInfoReportReceiver @Inject constructor(
         const val REASON_UNSUPPORTED = "unsupported_version"
         const val REASON_NOT_STORED = "not_stored"
         const val REASON_NOTIFICATIONS_OFF = "notifications_disabled"
-        const val REPORT_MIME_TYPE = "text/plain"
-        const val FILE_PROVIDER_AUTHORITY_SUFFIX = ".fileprovider"
 
         val FILE_STAMP_FORMAT: DateTimeFormatter =
             DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss", Locale.US).withZone(ZoneId.systemDefault())

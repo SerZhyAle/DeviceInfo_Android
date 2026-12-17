@@ -11,12 +11,15 @@ import com.sza.deviceinfo.wear.domain.model.WearSystemInfoSection
  *
  * [refreshing] is separate from [loading]: a re-read has a report to show already.
  *
+ * [live] is the user's Live updates switch (DEVINF-0108); whether ticks run also depends on the screen being visible.
+ *
  * [sendOutcomeRes] survives the send it describes and is cleared only by the next send:
  * the watch has no Snackbar host, so the answer stays on screen as a line of text until it is replaced.
  */
 data class SystemInfoUiState(
     val loading: Boolean = true,
     val refreshing: Boolean = false,
+    val live: Boolean = false,
     val sending: Boolean = false,
     @StringRes val sendOutcomeRes: Int? = null,
     val sections: List<WearSystemInfoSection> = emptyList()

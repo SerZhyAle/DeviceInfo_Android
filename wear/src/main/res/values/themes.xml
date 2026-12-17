@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Ported from FastMediaSorter (wear/src/main/res/values/themes.xml, S4950; DEVINF-0093), adapted.
+        Deliberate difference: the ordinary theme keeps the parent the watch app has always run on,
+        Theme.DeviceDefault, not the upstream Theme.DeviceDefault.NoActionBar, so nothing but the splash changes.
+        The system splash attributes live in values-v31.
+    -->
+    <style name="Theme.DeviceInfoWear" parent="@android:style/Theme.DeviceDefault" />
+
+    <!--
+        The launcher activity's theme. API 28-30 have no system splash screen and draw windowBackground in the
+        starting window, which without this item is black with no icon (Wear quality rule WO-V15).
+        MainActivity replaces this theme with Theme.DeviceInfoWear before its own window is created, so the
+        picture does not stay behind the app UI.
+    -->
+    <style name="Theme.DeviceInfoWear.Launch" parent="Theme.DeviceInfoWear">
+        <item name="android:windowBackground">@drawable/wear_splash_window</item>
+    </style>
+</resources>

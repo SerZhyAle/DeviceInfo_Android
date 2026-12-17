@@ -8,6 +8,8 @@ semantic version.
 
 ## [Unreleased]
 
+## [2.61.2171.858] - 2026-12-17
+
 ### Added
 - The watch has a status tile for the Wear OS carousel: battery level and temperature, thermal state, free memory and free storage at a glance, a Refresh button, and a tap that opens the full watch screen. It reads the watch only when the tile is shown or refreshed, and follows the watch color scheme.
 

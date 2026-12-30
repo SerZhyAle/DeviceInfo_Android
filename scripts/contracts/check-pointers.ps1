@@ -54,7 +54,7 @@ $checked = @()
 $skipped = @()
 
 if (-not $ContractsDir) { $ContractsDir = Join-Path $repoRoot 'dev/contracts' }
-if (-not (Test-Path -LiteralPath $ContractsDir)) {
+if (-not (Test-FileDoPath -Path $ContractsDir)) {
     Write-Host "check-pointers: contracts directory '$ContractsDir' does not exist" -ForegroundColor Red
     exit 2
 }
@@ -63,11 +63,11 @@ if (-not (Test-Path -LiteralPath $ContractsDir)) {
 $catalog = $env:DEVICEINFO_CONTRACTS_CATALOG
 if (-not $catalog) {
     if (-not $AgentRulesFile) { $AgentRulesFile = Join-Path $repoRoot 'CLAUDE.md' }
-    if (-not (Test-Path -LiteralPath $AgentRulesFile)) {
+    if (-not (Test-FileDoPath -Path $AgentRulesFile)) {
         Write-Host "check-pointers: agent-rules file '$AgentRulesFile' not found; cannot resolve the catalog" -ForegroundColor Red
         exit 2
     }
-    $line = (Get-Content -LiteralPath $AgentRulesFile) |
+    $line = (Read-FileDoLines -Path $AgentRulesFile) |
         Where-Object { $_ -match 'catalog at [`]([^`]+)[`]' } |
         Select-Object -First 1
     if (-not $line -or $line -notmatch 'catalog at [`]([^`]+)[`]') {
@@ -76,7 +76,7 @@ if (-not $catalog) {
     }
     $catalog = $Matches[1]
 }
-if (-not (Test-Path -LiteralPath $catalog)) {
+if (-not (Test-FileDoPath -Path $catalog)) {
     Write-Host "check-pointers: catalog '$catalog' is unreachable (exit 2)" -ForegroundColor Red
     exit 2
 }
@@ -86,7 +86,7 @@ function Read-CatalogContracts {
     param([string] $Readme)
     $found = @()
     $current = $null
-    foreach ($row in (Get-Content -LiteralPath $Readme)) {
+    foreach ($row in (Read-FileDoLines -Path $Readme)) {
         if ($row -match '^```') {
             if ($current) { $found += $current; $current = $null }
             continue
@@ -120,7 +120,7 @@ function Test-ReadDate {
 function Read-PointerRows {
     param([string] $Path)
     $rows = @()
-    $lines = Get-Content -LiteralPath $Path
+    $lines = Read-FileDoLines -Path $Path
     $fieldIds = @{}
     $fieldVersion = $null
     $fieldHome = $null
@@ -179,7 +179,7 @@ foreach ($file in $files) {
             continue
         }
         $readme = Join-Path $catalog (Join-Path $row.home 'README.md')
-        if (-not (Test-Path -LiteralPath $readme)) {
+        if (-not (Test-FileDoPath -Path $readme)) {
             Add-Finding 'UNREACHABLE' "$($file.Name): $($row.id) home '$($row.home)/' has no README.md in the catalog"
             $script:exitCode = 2
             continue

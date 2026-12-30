@@ -46,7 +46,7 @@ function Invoke-PortTool([string] $File) { $null = & (Join-Path $PSScriptRoot 'r
 function Write-Text([string] $Root, [string] $Relative, [string] $Text) {
     $path = Join-Path $Root $Relative
     New-FileDoDirectory -Path (Split-Path -Parent $path)
-    [System.IO.File]::WriteAllText($path, $Text)
+    Write-FileDoText -Path ($path) -Text ($Text)
 }
 
 try {
@@ -65,7 +65,7 @@ try {
 
     # --- the scope check ---
     Write-Text $here 'unrelated.txt' 'x'
-    [System.IO.File]::WriteAllText($scope, '{"include":["b.kt","c.kt","d2.kt","gen/**"],"exclude":[{"glob":"d2.kt","reason":"excluded by the self-test"},{"glob":"gen/**","reason":"generated"}],"strings":{"scan":["res/values/strings.xml"],"prefixes":["sysinfo_"],"destinationScan":["res/values/strings.xml"]}}')
+    Write-FileDoText -Path ($scope) -Text ('{"include":["b.kt","c.kt","d2.kt","gen/**"],"exclude":[{"glob":"d2.kt","reason":"excluded by the self-test"},{"glob":"gen/**","reason":"generated"}],"strings":{"scan":["res/values/strings.xml"],"prefixes":["sysinfo_"],"destinationScan":["res/values/strings.xml"]}}')
     Expect 'a scope that sees nothing exits 2, never a clean 0' (Invoke-ScopeCheck) 2
 
     Write-Text $upstream 'res/values/strings.xml' '<resources><string name="sysinfo_alpha">alpha v1</string></resources>'
@@ -112,14 +112,14 @@ try {
     $scope = Join-Path $base 'absent.json'
     Expect 'a missing scope file exits 2' (Invoke-ScopeCheck) 2
     $scope = Join-Path $base 'no-reason.json'
-    [System.IO.File]::WriteAllText($scope, '{"include":["b.kt"],"exclude":[{"glob":"c.kt","reason":""}]}')
+    Write-FileDoText -Path ($scope) -Text ('{"include":["b.kt"],"exclude":[{"glob":"c.kt","reason":""}]}')
     Expect 'an exclusion without a reason exits 2 (PORT-LEDGER rule 5)' (Invoke-ScopeCheck) 2
     $scope = $realScope
-    Set-Content -LiteralPath $decisions -Value 'not json'
+    Write-FileDoText -Path $decisions -Text ('not json' + [Environment]::NewLine)
     Expect 'a malformed decisions file exits 2' (Invoke-ScopeCheck) 2
 }
 finally {
-    if ($base.StartsWith($scratch) -and (Test-Path -LiteralPath $base)) { Remove-FileDoItem -Path $base -Permanent }
+    if ($base.StartsWith($scratch) -and (Test-FileDoPath -Path $base)) { Remove-FileDoItem -Path $base -Permanent }
 }
 
 if ($failures -eq 0) { Write-Host 'port-scope self-test: all expectations held.'; exit 0 }

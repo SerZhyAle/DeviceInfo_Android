@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:stbTitleIcon="@drawable/ic_help_outline"
-        android:title="@string/help"
+        app:title="@string/help"
         app:navigationIcon="@drawable/ic_arrow_back"
         app:menu="@menu/menu_help" />
 

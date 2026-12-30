@@ -59,7 +59,7 @@ $row = $null
 if ($Source) {
     $sourceRel = ConvertTo-RelativeLedgerPath $Source 'Source'
     $sourceFile = Join-Path $sourceRootResolved $sourceRel
-    if (-not (Test-Path -LiteralPath $sourceFile -PathType Leaf)) { throw "Source file '$sourceRel' does not exist upstream." }
+    if (-not (Test-FileDoPath -Path $sourceFile -PathType Leaf)) { throw "Source file '$sourceRel' does not exist upstream." }
     $row = [ordered]@{
         kind         = 'file'
         item         = $sourceRel

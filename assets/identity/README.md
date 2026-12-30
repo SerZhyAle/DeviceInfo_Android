@@ -12,6 +12,21 @@ the master, launcher layers, notification silhouette, site favicon, help marks, 
 PNG renditions, then records their SHA-256 in [identity-manifest.json](identity-manifest.json).
 Use `-Check` to compare with the current inputs.
 
+## Fonts
+
+The generators use files in [font/](font/) under the SIL Open Font License 1.1.
+[Manrope ExtraBold](font/OFL-Manrope.txt) supplies the DeviceInfo wordmark on the phone splash,
+the Play feature graphic, both social cards and the Android TV banners (320 x 180 and 1280 x 720).
+The store and TV renderers load `Manrope-ExtraBold.ttf` directly and draw the letter outlines in white.
+
+Splash slogans use [Noto Serif Italic](font/OFL-NotoSerif.txt) for Latin and Cyrillic,
+[Noto Naskh Arabic](font/OFL-NotoNaskhArabic.txt) for Arabic and Urdu,
+[Noto Sans SC](font/OFL-NotoSansCJK.txt) for Simplified Chinese,
+[Noto Sans Bengali](font/OFL-NotoSansBengali.txt) for Bengali and
+[Noto Sans Devanagari](font/OFL-NotoSansDevanagari.txt) for Hindi.
+
+## Surfaces
+
 | Surface | Source of the picture |
 | --- | --- |
 | Phone and Wear OS launchers | Generated Android layered foreground and plate resources (`0.78x` on the 108 dp canvas). Release builds use `ic_launcher_monochrome.xml` (44 dp `app.info` silhouette) as their themed layer; debug builds overlay `src/debug/res/` foreground and monochrome layers carrying the `PRODUCT-IDENTITY` rule 23 orange (`#F3821D`) corner badge disc. |

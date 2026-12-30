@@ -1,8 +1,8 @@
 Vendored family assets of the hosted pages (S0008).
 
-sza-kit.css sha256 40061d690214ab92a8350901739caaa8d101dfcd51b0105272ec73df45e7bd03
+sza-kit.css sha256 928a87116d52188c22d516c434f2b462d986698287d36c42f7859bca5dfcd710
   The reference kit of PAGE-STYLE (product-web-pages family of the shared contracts catalog, reference/sza-kit.css,
-  kit revision 2026-12-13, PAGE-STYLE 3.16, as the header of the file says), copied byte for byte on 2026-12-13. It is never edited in
-  this repository: a page extends it through site/assets/policy.css, which is linked after it (PAGE-STYLE section 5,
+  PAGE-STYLE 3.19, 32134 bytes; the header comment of the file still says 3.16 and is kept as is), copied byte for byte
+  on 2026-12-27. It is never edited in this repository: a page extends it through site/assets/policy.css, which is linked after it (PAGE-STYLE section 5,
   "Extending the kit"). .gitattributes marks the file -text so no line-ending normalization changes the bytes the
   site serves. A newer kit revision is copied whole and this line is updated with it.

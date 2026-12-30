@@ -45,8 +45,8 @@ function Get-ExtractionSourceProject {
     # extraction.sourceProject of .sza-profile.json (HARNESS-PROFILE 0.17 rule 13): the registry key of the source
     # product. $null when the profile, the block or the key is absent; a profile that is not JSON throws.
     param([string] $ProfileFile = $script:ProfileFile)
-    if (-not (Test-Path -LiteralPath $ProfileFile -PathType Leaf)) { return $null }
-    try { $doc = [System.IO.File]::ReadAllText($ProfileFile) | ConvertFrom-Json -AsHashtable -ErrorAction Stop }
+    if (-not (Test-FileDoPath -Path $ProfileFile -PathType Leaf)) { return $null }
+    try { $doc = (Read-FileDoText -Path $ProfileFile) | ConvertFrom-Json -AsHashtable -ErrorAction Stop }
     catch { throw "Profile '$ProfileFile' is not valid JSON: $($_.Exception.Message)" }
     if (($doc -isnot [hashtable]) -or ($doc['extraction'] -isnot [hashtable])) { return $null }
     $project = $doc['extraction']['sourceProject']
@@ -57,10 +57,10 @@ function Get-ExtractionSourceProject {
 function Get-RegistrySourceRoot {
     # The path the portfolio registry holds for one project key (PORT-LEDGER 0.1 rule 8, third step).
     param([Parameter(Mandatory)][string] $Project, [string] $RegistryFile = (Get-PortfolioRegistryFile))
-    if (-not (Test-Path -LiteralPath $RegistryFile -PathType Leaf)) {
+    if (-not (Test-FileDoPath -Path $RegistryFile -PathType Leaf)) {
         throw "Portfolio registry '$RegistryFile' not found, so project '$Project' has no path. Pass -SourceRoot or set SZA_PORT_SOURCE_ROOT."
     }
-    try { $doc = [System.IO.File]::ReadAllText($RegistryFile) | ConvertFrom-Json -AsHashtable -ErrorAction Stop }
+    try { $doc = (Read-FileDoText -Path $RegistryFile) | ConvertFrom-Json -AsHashtable -ErrorAction Stop }
     catch { throw "Portfolio registry '$RegistryFile' is not valid JSON: $($_.Exception.Message)" }
     $entry = $null
     if ($doc -is [hashtable]) { $entry = @($doc['repos']) | Where-Object { ($_ -is [hashtable]) -and ($_['key'] -ceq $Project) } | Select-Object -First 1 }
@@ -87,7 +87,7 @@ function Get-SourceRoot {
         $candidate = Get-RegistrySourceRoot $project
         $origin = "registry:$project"
     }
-    if (-not (Test-Path -LiteralPath $candidate -PathType Container)) {
+    if (-not (Test-FileDoPath -Path $candidate -PathType Container)) {
         throw "Source root '$candidate' ($origin) not found. Pass -SourceRoot or set SZA_PORT_SOURCE_ROOT."
     }
     $script:SourceRootOrigin = $origin
@@ -97,7 +97,7 @@ function Get-SourceRoot {
 function Get-DestinationRoot {
     param([string] $DestinationRoot)
     if (-not $DestinationRoot) { return $script:RepoRoot }
-    if (-not (Test-Path -LiteralPath $DestinationRoot -PathType Container)) { throw "Destination root '$DestinationRoot' not found." }
+    if (-not (Test-FileDoPath -Path $DestinationRoot -PathType Container)) { throw "Destination root '$DestinationRoot' not found." }
     return (Resolve-Path -LiteralPath $DestinationRoot).Path
 }
 
@@ -137,7 +137,7 @@ function Get-BatchFileSha256Map {
         if ([string]::IsNullOrWhiteSpace($rel)) { continue }
         $normRel = ($rel -replace '\\', '/').TrimStart('/')
         $full = [IO.Path]::GetFullPath((Join-Path $Root $normRel))
-        if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { continue }
+        if (-not (Test-FileDoPath -Path $full -PathType Leaf)) { continue }
         $parts = @($normRel -split '/')
         $dirRel = if ($parts.Count -ge 3) { "$($parts[0])/$($parts[1])" }
                   elseif ($parts.Count -eq 2) { $parts[0] }
@@ -165,9 +165,9 @@ function Read-LedgerRows {
     # A missing or empty ledger is a valid, empty ledger: nothing has been ported yet.
     param([Parameter(Mandatory)][string] $Path)
     $rows = [System.Collections.Generic.List[hashtable]]::new()
-    if (-not (Test-Path -LiteralPath $Path)) { return , $rows }
+    if (-not (Test-FileDoPath -Path $Path)) { return , $rows }
     $lineNumber = 0
-    foreach ($line in [System.IO.File]::ReadAllLines($Path)) {
+    foreach ($line in (Read-FileDoLines -Path $Path)) {
         $lineNumber++
         if ([string]::IsNullOrWhiteSpace($line)) { continue }
         try { $row = $line | ConvertFrom-Json -AsHashtable -ErrorAction Stop }
@@ -198,7 +198,7 @@ function Write-LedgerRows {
     $directory = Split-Path -Parent $Path
     if ($directory) { New-FileDoDirectory -Path $directory }
     $staging = "$Path.writetmp"
-    [System.IO.File]::WriteAllText($staging, $content, [System.Text.UTF8Encoding]::new($false))
+    Write-FileDoText -Path $staging -Text $content
     Move-FileDoItem -Source $staging -Destination $Path -Replace -Permanent
 }
 
@@ -210,11 +210,11 @@ function Get-LedgerStates {
         $sourceFile = [IO.Path]::GetFullPath((Join-Path $SourceRoot $row['source']))
         $destinationFile = Join-Path $DestinationRoot $row['destination']
         $current = if ($sourceHashMap.ContainsKey($sourceFile)) { $sourceHashMap[$sourceFile] }
-                   elseif (Test-Path -LiteralPath $sourceFile -PathType Leaf) { Get-FileSha256 $sourceFile }
+                   elseif (Test-FileDoPath -Path $sourceFile -PathType Leaf) { Get-FileSha256 $sourceFile }
                    else { 'missing' }
         $decision = if ($row.ContainsKey('decision')) { $row['decision'] } else { $null }
         $covered = ($null -ne $decision) -and ($decision['sourceSha256'] -eq $current)
-        $state = if (-not (Test-Path -LiteralPath $destinationFile -PathType Leaf)) { 'NO DEST' }
+        $state = if (-not (Test-FileDoPath -Path $destinationFile -PathType Leaf)) { 'NO DEST' }
                  elseif ($current -eq $row['sourceSha256']) { 'in step' }
                  elseif ($covered) { 'decided' }
                  elseif ($current -eq 'missing') { 'SOURCE GONE' }

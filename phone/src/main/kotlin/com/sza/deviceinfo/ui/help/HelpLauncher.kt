@@ -1,6 +1,7 @@
 package com.sza.deviceinfo.ui.help
 
 import android.app.Activity
+import android.content.Context
 import android.content.res.Resources
 import android.view.View
 import androidx.core.os.ConfigurationCompat
@@ -42,10 +43,10 @@ object HelpLauncher {
         return true
     }
 
-    private fun loadMap(activity: Activity): HelpMap? {
+    internal fun loadMap(context: Context): HelpMap? {
         cachedMap?.let { return it }
         return try {
-            val json = activity.applicationContext.assets.open(HelpMap.ASSET_PATH).bufferedReader().use { it.readText() }
+            val json = context.applicationContext.assets.open(HelpMap.ASSET_PATH).bufferedReader().use { it.readText() }
             HelpMap.parse(json).also { cachedMap = it }
         } catch (e: IOException) {
             Timber.e(e, "HelpLauncher: the help map could not be read")

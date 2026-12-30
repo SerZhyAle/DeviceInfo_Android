@@ -21,25 +21,36 @@
                           form say the same thing). A token inside a row that is not a permission statement (a
                           negation such as "Neither package declares INTERNET") is out of scope by construction:
                           only rows whose first cell speaks of permissions are read.
+                          Published-documentation permission mismatches (site/privacy*.html and
+                          publishing/play/listing/PLAY_DATA_SAFETY.md) are reported as doc debt between releases
+                          (printed as a count, exit 0) and fail (exit 1) in release mode (-Release or
+                          DEVICEINFO_TIER=Release). String-key parity and SECURITY_INVENTORY.md always fail (exit 1).
 
-    Exit code: 0 in step; 1 at least one mismatch; 2 the check could not run (wrong repo root, a required file
-    missing or unreadable). The repository is only read.
+    Exit code: 0 in step (or published-doc debt only between releases); 1 at least one mismatch (or non-zero
+    published-doc debt in release mode); 2 the check could not run (wrong repo root, a required file missing
+    or unreadable). The repository is only read.
 
 .PARAMETER RepoRoot
     The repository root. Default: the tree this script's scripts/docs directory sits in. The self-test passes a
     throw-away tree shaped like the repository.
 
+.PARAMETER Release
+    Fail (exit 1) on non-zero published-documentation permission debt. Also enabled when DEVICEINFO_TIER=Release.
+
 .PARAMETER Json
-    Print one JSON object with the counts and the mismatches instead of the text report.
+    Print one JSON object with the counts, docDebt and mismatches instead of the text report.
 #>
 [CmdletBinding(PositionalBinding = $false)]
 param(
     [string] $RepoRoot,
+    [switch] $Release,
     [switch] $Json
 )
 
 $ErrorActionPreference = 'Stop'
 trap { Write-Host "check-surfaces: $($_.Exception.Message)" -ForegroundColor Red; exit 2 }
+
+$releaseMode = [bool]$Release -or ($env:DEVICEINFO_TIER -eq 'Release')
 
 if ([string]::IsNullOrWhiteSpace($RepoRoot)) {
     $RepoRoot = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
@@ -49,12 +60,13 @@ if (-not (Get-Command Get-FileDoList -ErrorAction SilentlyContinue)) {
 }
 $required = @('phone', 'wear', 'docs', 'site')
 foreach ($name in $required) {
-    if (-not (Test-Path (Join-Path $RepoRoot $name))) {
+    if (-not (Test-FileDoPath (Join-Path $RepoRoot $name))) {
         throw "RepoRoot '$RepoRoot' does not look like this repository (no $name/ directory)."
     }
 }
 
 $mismatches = [System.Collections.Generic.List[string]]::new()
+$docDebt = [System.Collections.Generic.List[string]]::new()
 
 # ---------------------------------------------------------------- string-key parity per module
 # Keys are the name attributes of <string>, <string-array> and <plurals> elements in every res values
@@ -69,6 +81,8 @@ $moduleResRoots = [ordered]@{
 # DEVINF-0085: the ten further portfolio locales of locales_config.xml are authored for src/main only; the
 # restricted flavor never ships, so its strings stay en/ru/uk and these locales are checked against the base keys
 # of src/main.
+# DEVINF-0271: the one exception is src/restricted's override of a src/main key in those ten locales, which this
+# gate does not read.
 $mainOnlyLocales = @('values-ar', 'values-b+zh+Hans', 'values-bn', 'values-de', 'values-es', 'values-fr', 'values-hi',
     'values-it', 'values-pt', 'values-ur')
 $resRootXmlByDir = @{}
@@ -96,7 +110,7 @@ foreach ($moduleName in $moduleResRoots.Keys) {
             $byDir = $resRootXmlByDir[$resRoot]
             if (-not $byDir.ContainsKey($dirName)) { continue }
             foreach ($file in $byDir[$dirName]) {
-                $text = Get-Content -Path $file.FullName -Raw
+                $text = Read-FileDoText -Path $file.FullName
                 foreach ($element in $elementRegex.Matches($text)) {
                     $name = $nameRegex.Match($element.Groups[2].Value)
                     if (-not $name.Success) { continue }
@@ -160,14 +174,14 @@ foreach ($packageName in $manifestFiles.Keys) {
     $set = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($relative in $manifestFiles[$packageName]) {
         $path = Join-Path $RepoRoot $relative
-        if (-not (Test-Path $path)) {
+        if (-not (Test-FileDoPath $path)) {
             # The restricted manifest is optional; the two main manifests are the product's declaration.
             if ($relative -notlike '*restricted*') {
                 throw "Required manifest is missing: $relative"
             }
             continue
         }
-        $text = Get-Content -Path $path -Raw
+        $text = Read-FileDoText -Path $path
         foreach ($match in $permissionShortRegex.Matches($text)) {
             $short = $match.Groups[1].Value
             if ($short.Contains('.')) { $short = ($short -split '\.')[-1] }
@@ -181,10 +195,10 @@ foreach ($packageName in $declared.Keys) { foreach ($permission in $declared[$pa
 
 # SECURITY_INVENTORY.md section 1: | Package | Declared in | Permission | ... rows.
 $inventoryPath = Join-Path $RepoRoot 'docs/SECURITY_INVENTORY.md'
-if (-not (Test-Path $inventoryPath)) { throw 'Required file is missing: docs/SECURITY_INVENTORY.md' }
+if (-not (Test-FileDoPath $inventoryPath)) { throw 'Required file is missing: docs/SECURITY_INVENTORY.md' }
 $packageMap = @{ Phone = 'phone'; Watch = 'wear' }
 $inventoryRows = @()
-$inventoryLines = (Get-Content -Path $inventoryPath -Raw) -split "\r?\n"
+$inventoryLines = (Read-FileDoText -Path $inventoryPath) -split "\r?\n"
 $inInventorySection = $false
 foreach ($line in $inventoryLines) {
     if ($line -match '^\s*##\s') {
@@ -213,8 +227,8 @@ $codeTokenRegex = [regex]'<code>([A-Z][A-Z_]{2,})</code>'
 $privacyTokens = @{}
 foreach ($page in 'site/privacy.html', 'site/privacy-ru.html', 'site/privacy-uk.html') {
     $path = Join-Path $RepoRoot $page
-    if (-not (Test-Path $path)) { throw "Required privacy page is missing: $page" }
-    $html = Get-Content -Path $path -Raw
+    if (-not (Test-FileDoPath $path)) { throw "Required privacy page is missing: $page" }
+    $html = Read-FileDoText -Path $path
     $start = $html.IndexOf('<h2 id="permissions">')
     if ($start -lt 0) {
         $mismatches.Add("permissions $page has no permissions section")
@@ -231,10 +245,10 @@ foreach ($page in 'site/privacy.html', 'site/privacy-ru.html', 'site/privacy-uk.
 
 # PLAY_DATA_SAFETY.md: permission tokens from the table rows whose first cell speaks of permissions.
 $dataSafetyPath = Join-Path $RepoRoot 'publishing/play/listing/PLAY_DATA_SAFETY.md'
-if (-not (Test-Path $dataSafetyPath)) { throw 'Required file is missing: publishing/play/listing/PLAY_DATA_SAFETY.md' }
+if (-not (Test-FileDoPath $dataSafetyPath)) { throw 'Required file is missing: publishing/play/listing/PLAY_DATA_SAFETY.md' }
 $dataSafetyTokens = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 $dataSafetyRows = 0
-foreach ($line in ((Get-Content -Path $dataSafetyPath -Raw) -split "\r?\n")) {
+foreach ($line in ((Read-FileDoText -Path $dataSafetyPath) -split "\r?\n")) {
     if (-not $line.StartsWith('|')) { continue }
     $firstCell = ($line -split '\|')[1].Trim()
     if ($firstCell -notmatch '(?i)permission') { continue }
@@ -261,31 +275,33 @@ foreach ($packageName in $declared.Keys) {
 foreach ($page in $privacyTokens.Keys) {
     foreach ($permission in $declaredAll) {
         if (-not $privacyTokens[$page].Contains($permission)) {
-            $mismatches.Add("permissions $page does not name '$permission'")
+            $docDebt.Add("permissions $page does not name '$permission'")
         }
     }
     foreach ($token in $privacyTokens[$page]) {
         if (-not $declaredAll.Contains($token)) {
-            $mismatches.Add("permissions $page names '$token', no manifest declares it")
+            $docDebt.Add("permissions $page names '$token', no manifest declares it")
         }
     }
 }
 foreach ($permission in $declaredAll) {
     if (-not $dataSafetyTokens.Contains($permission)) {
-        $mismatches.Add("permissions PLAY_DATA_SAFETY does not name '$permission'")
+        $docDebt.Add("permissions PLAY_DATA_SAFETY does not name '$permission'")
     }
 }
 foreach ($token in $dataSafetyTokens) {
     if (-not $declaredAll.Contains($token)) {
-        $mismatches.Add("permissions PLAY_DATA_SAFETY names '$token', no manifest declares it")
+        $docDebt.Add("permissions PLAY_DATA_SAFETY names '$token', no manifest declares it")
     }
 }
 
 # ---------------------------------------------------------------- report
 $permissionCount = $inventoryRows.Count
+$failCount = $mismatches.Count + $(if ($releaseMode) { $docDebt.Count } else { 0 })
 if ($Json) {
     [ordered]@{
         repoRoot    = $RepoRoot
+        releaseMode = $releaseMode
         strings     = $stringCounts
         permissions = [ordered]@{
             declared          = [ordered]@{ phone = @($declared['phone'] | Sort-Object); wear = @($declared['wear'] | Sort-Object) }
@@ -299,8 +315,9 @@ if ($Json) {
             }
         }
         mismatches  = @($mismatches)
+        docDebt     = @($docDebt)
     } | ConvertTo-Json -Depth 5
-    exit ([int]($mismatches.Count -gt 0))
+    exit ([int]($failCount -gt 0))
 }
 
 Write-Host "Surfaces check: $RepoRoot"
@@ -313,12 +330,26 @@ $phoneList = (@($declared['phone'] | Sort-Object) -join ', ')
 $wearList = (@($declared['wear'] | Sort-Object) -join ', ')
 Write-Host "Permissions declared: phone [$($phoneList -replace '^$','none')], wear [$($wearList -replace '^$','none')]"
 Write-Host "Permission surfaces: inventory rows $permissionCount, privacy page tokens $(($privacyTokens['site/privacy.html'] | Measure-Object).Count)/$(($privacyTokens['site/privacy-ru.html'] | Measure-Object).Count)/$(($privacyTokens['site/privacy-uk.html'] | Measure-Object).Count), Data safety permission rows $dataSafetyRows"
+Write-Host "Published doc debt: $($docDebt.Count) item(s)"
 foreach ($mismatch in $mismatches) {
     Write-Host "  MISMATCH $mismatch" -ForegroundColor Yellow
 }
-if ($mismatches.Count -eq 0) {
-    Write-Host "OK: string keys agree across en/ru/uk per module and the ten further locales of src/main, and the manifests, the inventory, the privacy pages and the Data safety answers name the same permissions."
+foreach ($debt in $docDebt) {
+    Write-Host "  DOC-DEBT $debt" -ForegroundColor Yellow
+}
+if ($mismatches.Count -eq 0 -and (-not $releaseMode -or $docDebt.Count -eq 0)) {
+    if ($docDebt.Count -gt 0) {
+        Write-Host "OK (between releases): string keys and SECURITY_INVENTORY agree; published doc debt: $($docDebt.Count) (fails in release mode with -Release)."
+    }
+    else {
+        Write-Host "OK: string keys agree across en/ru/uk per module and the ten further locales of src/main, and the manifests, the inventory, the privacy pages and the Data safety answers name the same permissions."
+    }
     exit 0
 }
-Write-Host "OPEN: $($mismatches.Count) surface mismatch(es) - land the missing surface or record why beside the claim."
+if ($mismatches.Count -gt 0) {
+    Write-Host "OPEN: $($mismatches.Count) surface mismatch(es) and $($docDebt.Count) published doc debt item(s) - land the missing surface or record why beside the claim."
+}
+else {
+    Write-Host "OPEN (release mode): $($docDebt.Count) published doc debt item(s) - update the published privacy pages and Data safety answers before release."
+}
 exit 1

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="system_info_reveal_confirm_message">副本将包含敏感信息（设备名和用户名、本地地址、签名哈希值、挂载路径）。是否继续？</string>
+</resources>

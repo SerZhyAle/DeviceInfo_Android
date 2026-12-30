@@ -9,7 +9,6 @@ import androidx.lifecycle.LifecycleOwner
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.sza.deviceinfo.R
 import com.sza.deviceinfo.core.clipboard.copyTextToClipboard
-import com.sza.deviceinfo.core.systeminfo.SystemInfoGroup
 import com.sza.deviceinfo.core.systeminfo.SystemInfoReport
 import com.sza.deviceinfo.domain.usecase.GatherSystemInfoUseCase
 import kotlinx.coroutines.Dispatchers
@@ -34,13 +33,6 @@ class SystemInfoDialogManager @Inject constructor(
     suspend fun gather(context: Context): SystemInfoReport {
         return runInterruptible(Dispatchers.IO) {
             gatherSystemInfoUseCase()
-        }
-    }
-
-    /** DEVINF-0108: re-reads [groups] only; the other sections keep their last values (see `GatherSystemInfoUseCase.refresh`). */
-    suspend fun refresh(groups: Set<SystemInfoGroup>): SystemInfoReport {
-        return runInterruptible(Dispatchers.IO) {
-            gatherSystemInfoUseCase.refresh(groups)
         }
     }
 

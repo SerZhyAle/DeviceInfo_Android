@@ -9,7 +9,9 @@ import android.os.PowerManager
 import android.os.SystemClock
 import com.sza.deviceinfo.domain.model.devicestatus.MetricValue
 import com.sza.deviceinfo.domain.repository.BatteryRuntimeEstimator
+import com.sza.deviceinfo.R
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.Locale
 import javax.inject.Inject
 
 /** Reads only public battery data; unsupported measurements remain absent. */
@@ -64,9 +66,9 @@ class BatteryDetailsCollector @Inject constructor(
     }
 
     private fun chargingPolicyText(status: Int?): String? = when (status) {
-        CHARGING_POLICY_DEFAULT -> "Normal"
-        CHARGING_POLICY_ADAPTIVE_AC, CHARGING_POLICY_ADAPTIVE_AON -> "Adaptive"
-        CHARGING_POLICY_ADAPTIVE_LONGLIFE -> "Long life (80% limit)"
+        CHARGING_POLICY_DEFAULT -> context.getString(R.string.sysinfo_value_charging_normal)
+        CHARGING_POLICY_ADAPTIVE_AC, CHARGING_POLICY_ADAPTIVE_AON -> context.getString(R.string.sysinfo_value_charging_adaptive)
+        CHARGING_POLICY_ADAPTIVE_LONGLIFE -> String.format(Locale.US, context.getString(R.string.sysinfo_value_charging_long_life), LONG_LIFE_LIMIT_PERCENT)
         else -> null
     }
 
@@ -115,6 +117,7 @@ class BatteryDetailsCollector @Inject constructor(
         const val MICROAMPS_PER_MILLIAMP = 1_000.0
         const val MIN_CAPACITY_PERCENT = 10
         val PLAUSIBLE_CAPACITY_MAH = 100..50_000
+        const val LONG_LIFE_LIMIT_PERCENT = 80
         const val EXTRA_CYCLE_COUNT = "android.os.extra.CYCLE_COUNT"
         const val EXTRA_CHARGING_STATUS = "android.os.extra.CHARGING_STATUS"
         const val CHARGING_POLICY_DEFAULT = 1

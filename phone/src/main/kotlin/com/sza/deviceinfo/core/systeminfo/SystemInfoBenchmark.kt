@@ -12,6 +12,10 @@ import java.io.RandomAccessFile
  * that running on report open does not lag the UI or heat the device. The exact thresholds are an
  * open tuning item to be adjusted on real hardware.
  *
+ * DEVINF-0161, a deliberate difference from upstream: the storage read figure is a page-cache read and the UI
+ * labels it "cached". The file is read back right after it is written, and the public SDK offers no way to drop
+ * it from the cache (no posix_fadvise, no O_DIRECT), so this is not a cold storage read speed.
+ *
  * WHY System.nanoTime: it is the monotonic wall-clock for measuring elapsed durations and is not
  * shadowed/frozen by test runners, unlike android.os.SystemClock.
  *

@@ -89,7 +89,7 @@
     <string name="system_info_send_refused">ফোন রিপোর্টটি গ্রহণ করতে পারেনি। ফোনে অ্যাপটি আপডেট করুন</string>
     <string name="sysinfo_group_expanded">প্রসারিত</string>
     <string name="sysinfo_group_collapsed">সংকুচিত</string>
-    <string name="system_info_interface_scale">ইন্টারফেসের আকার: %1$d %%</string>
+    <string name="system_info_interface_scale">ইন্টারফেসের আকার: %1$d&#160;%%</string>
     <string name="system_info_color_theme">রঙের থিম: %1$s</string>
     <string name="system_info_color_theme_default">ডিফল্ট (নীল)</string>
     <string name="system_info_color_theme_light">হালকা</string>

@@ -18,7 +18,7 @@ function Write-Record([switch] $NoWear) {
         '| `2.61.1151.340` | phone | `261115134` | `internal`, `production` | `578B..` | 26 | 36 | `android.hardware.faketouch` | (none) | (none) |')
     if (-not $NoWear) { $rows += '| `2.61.1151.340` | wear | `261115138` | `wear:internal`, `wear:production` | `3A9C..` | 28 | 36 | `android.hardware.type.watch` | `arm64-v8a` | (none) |' }
     $rows += @('', '## 6. Review batches (rule 16)', '', '| Batch | Date sent |', '| --- | --- |', '| 1 | 2026-11-15 |')
-    Set-Content -LiteralPath $script:PlayRecordPath -Value $rows -Encoding utf8NoBOM
+    Write-FileDoText -Path $script:PlayRecordPath -Text (($rows -join [Environment]::NewLine) + [Environment]::NewLine)
 }
 
 function Get-Codes([string] $Version) {
@@ -26,7 +26,7 @@ function Get-Codes([string] $Version) {
     return @{ phone = (Convert-InstantToStamp -Instant $instant -Family 'phone').Code; wear = (Convert-InstantToStamp -Instant $instant -Family 'wear').Code }
 }
 
-function Write-Json([string] $Path, $Object) { $Object | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $Path -Encoding utf8NoBOM }
+function Write-Json([string] $Path, $Object) { Write-FileDoText -Path $Path -Text (($Object | ConvertTo-Json -Depth 8) + [Environment]::NewLine) }
 
 # One release folder; $Edit changes the inputs before they are written.
 function New-Release([string] $Name, [string] $Version = '2.61.1201.120', [scriptblock] $Edit, [switch] $PhoneOnly) {
@@ -50,17 +50,17 @@ function New-Release([string] $Name, [string] $Version = '2.61.1201.120', [scrip
     if (-not $PhoneOnly) { $f.artifacts.Add([ordered]@{ family = 'wear'; file = 'wear-release.aab'; versionCode = [long]$codes.wear; track = 'wear:production'; status = 'completed' }) }
     if ($Edit) { & $Edit $f }
 
-    foreach ($fam in 'phone', 'wear') { [IO.File]::WriteAllText((Join-Path $dir "$fam-bytes.bin"), $f.bytes[$fam]) }
+    foreach ($fam in 'phone', 'wear') { Write-FileDoText -Path ((Join-Path $dir "$fam-bytes.bin")) -Text ($f.bytes[$fam]) }
     foreach ($a in $f.artifacts) {
         $file = Join-Path $dir $a.file
-        if (-not (Test-Path -LiteralPath $file) -and $a.file -notmatch '\.\.') { [IO.File]::WriteAllText($file, $f.bytes[$a.family]) }
+        if (-not (Test-FileDoPath -Path $file) -and $a.file -notmatch '\.\.') { Write-FileDoText -Path ($file) -Text ($f.bytes[$a.family]) }
     }
     Write-Json (Join-Path $dir 'release-notes.json') $f.notes
     $dirHashes = Get-FileDoDirSha256Map -Path $dir
     $authArtifacts = foreach ($a in $f.artifacts) {
         $file = [IO.Path]::GetFullPath((Join-Path $dir $a.file))
         $sha = if ($dirHashes.ContainsKey($file)) { $dirHashes[$file] }
-               elseif (Test-Path -LiteralPath $file -PathType Leaf) { Get-FileDoSha256 -Path $file }
+               elseif (Test-FileDoPath -Path $file -PathType Leaf) { Get-FileDoSha256 -Path $file }
                else { '00' }
         if ($f.skipVerdict -notcontains $a.family) {
             $v = New-PlayUploadVerdict -Family $a.family -BundleName $a.file -Sha256 $sha -Package 'com.sza.deviceinfo' -VersionName $Version `
@@ -151,4 +151,4 @@ $pem = $rsa.ExportPkcs8PrivateKeyPem(); $rsa.Dispose()
 $keyFile = Join-Path $keyDir 'sa.json'
 Write-Json $keyFile ([ordered]@{ type = 'service_account'; client_email = 'publisher@test.iam.gserviceaccount.com'; private_key = $pem; token_uri = 'https://oauth2.googleapis.com/token' })
 $garbageKey = Join-Path $keyDir 'garbage.json'
-Set-Content -LiteralPath $garbageKey -Value 'this is not a key' -Encoding utf8NoBOM
+Write-FileDoText -Path $garbageKey -Text ('this is not a key' + [Environment]::NewLine)

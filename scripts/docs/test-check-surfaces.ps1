@@ -34,14 +34,14 @@ function Expect([string] $What, $Actual, $Expected) {
 }
 # check-surfaces.ps1 ends with `exit N`; run with `&` in this process, which ends the script, not this one, and
 # sets $LASTEXITCODE.
-function Invoke-Check([string] $TreeRoot) {
-    $null = & (Join-Path $PSScriptRoot 'check-surfaces.ps1') -RepoRoot $TreeRoot 6>&1 2>&1
+function Invoke-Check([string] $TreeRoot, [switch] $Release) {
+    $null = & (Join-Path $PSScriptRoot 'check-surfaces.ps1') -RepoRoot $TreeRoot -Release:$Release 6>&1 2>&1
     return $LASTEXITCODE
 }
 function Write-Text([string] $Root, [string] $Relative, [string] $Text) {
     $path = Join-Path $Root $Relative
     New-FileDoDirectory -Path (Split-Path -Parent $path)
-    [System.IO.File]::WriteAllText($path, $Text)
+    Write-FileDoText -Path ($path) -Text ($Text)
 }
 function New-GoodTree([string] $Root) {
     New-FileDoDirectory -Path $Root
@@ -77,6 +77,13 @@ function New-GoodTree([string] $Root) {
     <string name="sysinfo_a">A</string>
 </resources>
 '@
+    foreach ($extraLocale in 'values-ar', 'values-b+zh+Hans', 'values-bn', 'values-de', 'values-es', 'values-fr', 'values-hi', 'values-it', 'values-pt', 'values-ur') {
+        Write-Text $Root "phone/src/main/res/$extraLocale/strings.xml" @'
+<resources>
+    <string name="sysinfo_a">A</string>
+</resources>
+'@
+    }
     Write-Text $Root 'docs/SECURITY_INVENTORY.md' @'
 # Security posture inventory
 
@@ -133,7 +140,7 @@ try {
     # --- the clean tree, with the two built-in exemptions
     New-GoodTree $base
     Expect 'a tree in step exits 0' (Invoke-Check $base) 0
-    Expect 'translatable="false" key exempt from ru/uk' (Test-Path (Join-Path $base 'phone/src/main/res/values/strings.xml')) $true
+    Expect 'translatable="false" key exempt from ru/uk' (Test-FileDoPath -Path (Join-Path $base 'phone/src/main/res/values/strings.xml')) $true
 
     # --- string-key parity
     $tree = Join-Path $scratch 't-missing-ru'
@@ -201,7 +208,8 @@ try {
 <h2 id="google">6. Служби Google Play</h2><p>Data Layer.</p>
 </body></html>
 '@
-    Expect 'a privacy page missing declared permissions exits 1' (Invoke-Check $tree) 1
+    Expect 'a privacy page missing declared permissions passes as doc debt between releases' (Invoke-Check $tree) 0
+    Expect 'a privacy page missing declared permissions exits 1 in release mode' (Invoke-Check $tree -Release) 1
 
     $tree = Join-Path $scratch 't-data-safety-phantom'
     New-GoodTree $tree
@@ -213,7 +221,8 @@ try {
 | Permissions declaration forms | None needed: the only runtime permission is `POST_NOTIFICATIONS` |
 | Declared permissions | Phone: `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`; watch: `ACCESS_WIFI_STATE`, `CAMERA` |
 '@
-    Expect 'a Data safety token no manifest declares exits 1' (Invoke-Check $tree) 1
+    Expect 'a Data safety token no manifest declares passes as doc debt between releases' (Invoke-Check $tree) 0
+    Expect 'a Data safety token no manifest declares exits 1 in release mode' (Invoke-Check $tree -Release) 1
 
     # --- exit 2: the check could not run
     $tree = Join-Path $scratch 't-missing-privacy'

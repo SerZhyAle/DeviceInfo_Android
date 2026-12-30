@@ -21,8 +21,8 @@ $script:StringCache = @{}
 
 function Read-HelpJson {
     param([Parameter(Mandatory)][string] $Path)
-    if (-not (Test-Path -LiteralPath $Path)) { throw "Missing file: $Path" }
-    Get-Content -LiteralPath $Path -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+    if (-not (Test-FileDoPath -Path $Path)) { throw "Missing file: $Path" }
+    Read-FileDoText -Path $Path | ConvertFrom-Json -AsHashtable
 }
 
 function Convert-AndroidText {
@@ -43,10 +43,10 @@ function Get-ModuleStrings {
     $strings = @{}
     $nonTranslatable = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     $dir = Join-Path $Root "$Module/src/main/res/$($script:LocaleDirName[$Locale])"
-    if (Test-Path -LiteralPath $dir) {
+    if (Test-FileDoPath -Path $dir) {
         foreach ($file in @(Get-FileDoList -Path $dir -Name '*.xml' -Depth 1)) {
             $doc = [System.Xml.XmlDocument]::new()
-            $doc.Load($file.FullName)
+            $doc.LoadXml((Read-FileDoText -Path $file.FullName))
             foreach ($node in $doc.SelectNodes('/resources/string')) {
                 $name = $node.GetAttribute('name')
                 $strings[$name] = Convert-AndroidText $node.InnerText
@@ -124,12 +124,12 @@ function Test-HelpElementGlyphs {
     if ($Page.id -eq 'system-info') {
         $android = 'http://schemas.android.com/apk/res/android'
         $res = Join-Path $Root 'phone/src/main/res'
-        [xml]$menu = [IO.File]::ReadAllText((Join-Path $res 'menu/menu_system_info.xml'))
+        [xml]$menu = (Read-FileDoText -Path (Join-Path $res 'menu/menu_system_info.xml'))
         foreach ($item in $menu.menu.item) {
             $title = $item.GetAttribute('title', $android) -replace '^@string/', ''
             $icon = $item.GetAttribute('icon', $android) -replace '^@drawable/', ''
             if ($icon) {
-                [xml]$drawable = [IO.File]::ReadAllText((Join-Path $res "drawable/$icon.xml"))
+                [xml]$drawable = (Read-FileDoText -Path (Join-Path $res "drawable/$icon.xml"))
                 $menuIcons[$title] = $drawable.vector.path.GetAttribute('pathData', $android)
             } else {
                 $menuIcons[$title] = ''
@@ -613,9 +613,9 @@ function Get-HelpExpectedFiles {
     if ($problems.Count -gt 0) { return @{ Problems = $problems; Files = $null } }
     $utf8 = [System.Text.UTF8Encoding]::new($false)
     $files = [ordered]@{}
-    $kit = [System.IO.File]::ReadAllBytes((Join-Path $Root 'site/assets/sza-kit.css'))
-    $help = [System.IO.File]::ReadAllBytes((Join-Path $Root 'scripts/help/vendor/help.css'))
-    $mark = [IO.File]::ReadAllBytes((Join-Path $Root 'site/assets/favicon.svg'))
+    $kit = (Read-FileDoBytes -Path (Join-Path $Root 'site/assets/sza-kit.css'))
+    $help = (Read-FileDoBytes -Path (Join-Path $Root 'scripts/help/vendor/help.css'))
+    $mark = (Read-FileDoBytes -Path (Join-Path $Root 'site/assets/favicon.svg'))
     # The app and the site get the same bytes (rule 12), so each page is built once and placed in every output root.
     $built = [ordered]@{}
     foreach ($loc in $script:HelpLocales) {
@@ -627,7 +627,7 @@ function Get-HelpExpectedFiles {
             if ($null -ne $record) {
                 foreach ($shotId in @('') + @(Get-Shots $record | ForEach-Object { [string]$_.id })) {
                     foreach ($theme in @($record.themes)) {
-                        $built["$loc/$(Get-HelpPictureName $pageId $theme $shotId)"] = [System.IO.File]::ReadAllBytes((Join-Path $Root (Get-CaptureImageRelative -HelpId $pageId -Locale $loc -Theme $theme -Shot $shotId)))
+                        $built["$loc/$(Get-HelpPictureName $pageId $theme $shotId)"] = (Read-FileDoBytes -Path (Join-Path $Root (Get-CaptureImageRelative -HelpId $pageId -Locale $loc -Theme $theme -Shot $shotId)))
                     }
                 }
             }

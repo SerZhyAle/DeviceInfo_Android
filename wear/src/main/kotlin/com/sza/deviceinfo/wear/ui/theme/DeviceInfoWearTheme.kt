@@ -5,9 +5,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.wear.compose.material.Colors
-import androidx.wear.compose.material.LocalContentColor
-import androidx.wear.compose.material.MaterialTheme
 import com.sza.deviceinfo.wear.domain.model.WearColorScheme
+import com.sza.ui.wear.WearAppTheme
+import com.sza.ui.wear.WearColorScheme as KitWearColorScheme
+import com.sza.ui.wear.paletteFor as kitPaletteFor
 
 /*
  * The product identity on the watch (S0022). The values are the night members of the tokens in
@@ -48,11 +49,29 @@ internal val DeviceInfoWearColors = Colors(
 val LocalWearColorSchemeIsLight = staticCompositionLocalOf { false }
 
 /**
- * The watch app's Material theme: the selected [WearColorScheme] palette over [WearAppTypography]
- * and the toolkit's default shapes, providing [LocalContentColor] and [LocalWearColorSchemeIsLight].
+ * The palette [scheme] is drawn in.
  *
- * DEVINF-0082: ported `LocalContentColor provides palette.onBackground` from FMS_A `Theme.kt` so
- * light palettes render legible dark text even when a `Text` composable omits an explicit `color`.
+ * DEVINF-0230 deliberate difference from upstream: delegates the 8 shared palettes, typography, and theme locals
+ * to com.sza.ui:wear-kit-core while keeping DeviceInfoWearColors for DEFAULT.
+ */
+fun paletteFor(scheme: WearColorScheme): Colors = when (scheme) {
+    WearColorScheme.DEFAULT -> DeviceInfoWearColors
+    WearColorScheme.DARK -> kitPaletteFor(KitWearColorScheme.DARK)
+    WearColorScheme.LIGHT -> kitPaletteFor(KitWearColorScheme.LIGHT)
+    WearColorScheme.DARK_GREEN -> kitPaletteFor(KitWearColorScheme.DARK_GREEN)
+    WearColorScheme.DARK_BLUE -> kitPaletteFor(KitWearColorScheme.DARK_BLUE)
+    WearColorScheme.DARK_RED -> kitPaletteFor(KitWearColorScheme.DARK_RED)
+    WearColorScheme.LIGHT_GREEN -> kitPaletteFor(KitWearColorScheme.LIGHT_GREEN)
+    WearColorScheme.LIGHT_BLUE -> kitPaletteFor(KitWearColorScheme.LIGHT_BLUE)
+    WearColorScheme.LIGHT_RED -> kitPaletteFor(KitWearColorScheme.LIGHT_RED)
+}
+
+/**
+ * The watch app's Material theme: the selected [WearColorScheme] palette over the shared kit's
+ * typography and locals, plus [LocalWearColorSchemeIsLight].
+ *
+ * DEVINF-0230 deliberate difference from upstream: delegates the 8 shared palettes, typography, and theme locals
+ * to com.sza.ui:wear-kit-core while keeping DeviceInfoWearColors for DEFAULT.
  */
 @Composable
 fun DeviceInfoWearTheme(
@@ -60,14 +79,11 @@ fun DeviceInfoWearTheme(
     content: @Composable () -> Unit
 ) {
     val palette = paletteFor(scheme)
-    CompositionLocalProvider(
-        LocalWearColorSchemeIsLight provides scheme.isLight,
-        LocalContentColor provides palette.onBackground
-    ) {
-        MaterialTheme(
+    CompositionLocalProvider(LocalWearColorSchemeIsLight provides scheme.isLight) {
+        WearAppTheme(
             colors = palette,
-            typography = WearAppTypography,
-            content = content
+            isLight = scheme.isLight,
+            content = content,
         )
     }
 }

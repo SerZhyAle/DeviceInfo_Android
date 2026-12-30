@@ -9,6 +9,21 @@ import com.sza.deviceinfo.wear.domain.repository.WearSensorDescriptor
 import java.util.Locale
 import javax.inject.Inject
 
+/** Units of the platform sensor types whose resolution is a physical quantity; any other type shows none. */
+private val RESOLUTION_UNITS: Map<String, String> = buildMap {
+    listOf("accelerometer", "accelerometer_uncalibrated", "gravity", "linear_acceleration")
+        .forEach { put(it, "m/s\u00B2") }
+    listOf("gyroscope", "gyroscope_uncalibrated").forEach { put(it, "rad/s") }
+    listOf("magnetic_field", "magnetic_field_uncalibrated").forEach { put(it, "\u00B5T") }
+    put("ambient_temperature", "\u00B0C")
+    put("heart_rate", "bpm")
+    put("light", "lx")
+    put("orientation", "\u00B0")
+    put("pressure", "hPa")
+    put("proximity", "cm")
+    put("relative_humidity", "%")
+}
+
 /**
  * Which sensors this watch physically carries, with what each one costs to run.
  *
@@ -18,6 +33,9 @@ import javax.inject.Inject
  *
  * Collapsed to a count, because a modern watch answers several dozen and every entry is far longer
  * than the fourteen characters that still fit half a row (§5.1 pillar D).
+ *
+ * DEVINF-0265 deliberate difference from upstream: an entry names the sensor type in plain words and
+ * prints the resolution only with its unit, omitting it for a type whose unit is not known.
  */
 class SensorsInfoContributor @Inject constructor(
     private val dataSource: WearHardwareDataSource
@@ -57,14 +75,24 @@ class SensorsInfoContributor @Inject constructor(
      * drops the leading part rather than printing an empty one.
      */
     private fun describe(sensor: WearSensorDescriptor): String {
-        val measured = String.format(
+        val power = String.format(
             Locale.US,
-            "%s - %s - %.2f mA - %.4f",
+            "%s - %s - %.2f mA",
             sensor.name,
             sensor.vendor,
-            sensor.powerMilliAmps,
-            sensor.resolution
+            sensor.powerMilliAmps
         )
-        return if (sensor.type.isBlank()) measured else "${sensor.type} - $measured"
+        val unit = RESOLUTION_UNITS[sensor.type]
+        val measured = if (unit == null) {
+            power
+        } else {
+            String.format(Locale.US, "%s - %.4f %s", power, sensor.resolution, unit)
+        }
+        val purpose = plainType(sensor.type)
+        return if (purpose.isBlank()) measured else "$purpose - $measured"
     }
+
+    /** `heart_rate` reads as "Heart rate"; a vendor's reverse-DNS type keeps only its last part. */
+    private fun plainType(type: String): String =
+        type.substringAfterLast('.').replace('_', ' ').trim().replaceFirstChar { it.uppercaseChar() }
 }

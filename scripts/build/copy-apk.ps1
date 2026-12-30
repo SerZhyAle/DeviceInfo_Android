@@ -65,7 +65,7 @@ $wanted = if ($Variant -contains 'all') { @($table.Keys) } else { @($table.Keys 
 # Sources first: nothing is copied unless every requested one exists.
 $plan = foreach ($key in $wanted) {
     $source = Join-Path $root $table[$key].Source
-    [pscustomobject]@{ Variant = $key; Source = $source; Name = $table[$key].Name; Exists = (Test-Path -LiteralPath $source -PathType Leaf) }
+    [pscustomobject]@{ Variant = $key; Source = $source; Name = $table[$key].Name; Exists = (Test-FileDoPath -Path $source -PathType Leaf) }
 }
 $missing = @($plan | Where-Object { -not $_.Exists })
 if ($missing.Count -gt 0) {
@@ -82,7 +82,7 @@ else { $dest = $defaultDriveDir }
 
 if (-not $explicit) {
     $parent = Split-Path -Parent $dest
-    if (-not (Test-Path -LiteralPath $parent -PathType Container)) {
+    if (-not (Test-FileDoPath -Path $parent -PathType Container)) {
         Write-Host "copy-apk: $parent does not exist on this machine - Drive copy skipped." -ForegroundColor Yellow
         exit 0
     }
@@ -91,7 +91,7 @@ if (-not $explicit) {
 if ($DryRun) {
     Write-Host "copy-apk: dry run, destination $dest" -ForegroundColor Cyan
     foreach ($p in $plan) {
-        $item = Get-Item -LiteralPath $p.Source
+        $item = Get-FileDoFileInfo -Path $p.Source
         Write-Host ("  {0,-10} {1,7:N2} MB  built {2:yyyy-MM-dd HH:mm:ss}  {3} -> {4}" -f $p.Variant, ($item.Length / 1MB), $item.LastWriteTime, $p.Source, $p.Name)
     }
     exit 0
@@ -114,8 +114,8 @@ foreach ($p in $plan) {
         $sourceHash = Get-FileDoSha256 -Path $p.Source -Upper
         $targetHash = Get-FileDoSha256 -Path $target -Upper
         if ($sourceHash -ne $targetHash) { throw "the copy differs from its source (SHA-256 $targetHash, expected $sourceHash)" }
-        $item = Get-Item -LiteralPath $target
-        $built = (Get-Item -LiteralPath $p.Source).LastWriteTime
+        $item = Get-FileDoFileInfo -Path $target
+        $built = (Get-FileDoFileInfo -Path $p.Source).LastWriteTime
         Write-Host ("Drive: {0}  ({1:N2} MB, built {2:yyyy-MM-dd HH:mm:ss})" -f $target, ($item.Length / 1MB), $built) -ForegroundColor Green
     }
     catch {

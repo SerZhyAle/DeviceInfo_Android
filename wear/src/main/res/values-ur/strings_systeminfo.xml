@@ -89,7 +89,7 @@
     <string name="system_info_send_refused">فون رپورٹ قبول نہیں کر سکا۔ اس پر ایپ اپ ڈیٹ کریں</string>
     <string name="sysinfo_group_expanded">پھیلا ہوا</string>
     <string name="sysinfo_group_collapsed">سمٹا ہوا</string>
-    <string name="system_info_interface_scale">انٹرفیس کا سائز: %1$d %%</string>
+    <string name="system_info_interface_scale">انٹرفیس کا سائز: %1$d&#160;%%</string>
     <string name="system_info_color_theme">رنگ تھیم: %1$s</string>
     <string name="system_info_color_theme_default">ڈیفالٹ (نیلا)</string>
     <string name="system_info_color_theme_light">ہلکا</string>

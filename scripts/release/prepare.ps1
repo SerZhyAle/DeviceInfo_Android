@@ -73,10 +73,12 @@ if (-not $Plan -and $env:CLAUDECODE -eq '1' -and $env:DEVICEINFO_TIER -ne 'Relea
 }
 
 # ------------------------------------------------------------------------------------------------ helpers
+. (Join-Path $PSScriptRoot '..\filedo-cli.ps1')
+
 function Get-CanonRoot {
     if ($env:SZA_HARNESS_ROOT) { return (Split-Path (Split-Path $env:SZA_HARNESS_ROOT -Parent) -Parent) }
     $cache = Join-Path $HOME '.claude/plugins/cache/sza-unified-rules/sza'
-    $dir = Get-ChildItem -LiteralPath $cache -Directory -ErrorAction SilentlyContinue |
+    $dir = Get-FileDoList -Path $cache -Directories -Depth 1 |
         Sort-Object { try { [version]$_.Name } catch { [version]'0.0' } } -Descending | Select-Object -First 1
     if ($null -eq $dir) { throw 'The sza plugin is not installed; the canon tools cannot be found' }
     $dir.FullName
@@ -95,8 +97,8 @@ function Get-InputHash {
         $files = @(& git -C $Root ls-files -co --exclude-standard -- @Paths | Where-Object { $_ -notmatch '^temp/' } | Sort-Object -CaseSensitive)
         foreach ($rel in $files) {
             $full = Join-Path $Root $rel
-            if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { continue }
-            $bytes = [IO.File]::ReadAllBytes($full)
+            if (-not (Test-FileDoPath -Path $full -PathType Leaf)) { continue }
+            $bytes = Read-FileDoBytes -Path $full
             $bytes = [byte[]]@($bytes | Where-Object { $_ -ne 13 })
             [void]$sb.Append($rel).Append('|').Append([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes))).Append("`n")
         }
@@ -105,17 +107,30 @@ function Get-InputHash {
 }
 
 function Get-FileHashes { param([string[]] $Files)
-    (@($Files | ForEach-Object { if (Test-Path -LiteralPath $_) { "$_|$((Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash)" } else { "$_|missing" } }) -join "`n")
+    (@($Files | ForEach-Object { if ($_ -and (Test-FileDoPath -Path $_)) { "$_|$(Get-FileDoSha256 -Path $_ -Upper)" } else { "$_|missing" } }) -join "`n")
 }
 
 $script:CurrentLog = $null
+# One message block of a step: shown live and appended to its log in one FileDO call.
+function Write-StepLog {
+    param([Parameter(ValueFromPipeline)][AllowEmptyString()][string[]] $Line)
+    begin { $buf = [System.Collections.Generic.List[string]]::new() }
+    process {
+        foreach ($item in @($Line)) {
+            $buf.Add($item)
+            $item | Out-Host
+        }
+    }
+    end {
+        if ($buf.Count -gt 0) { Add-FileDoLines -Path $script:CurrentLog -Lines $buf.ToArray() }
+    }
+    # The callers read no exit code after a log line; one read after it would be FileDO's.
+}
 function Invoke-Logged {
     param([string] $Exe, [string[]] $Arguments)
-    "> $Exe $($Arguments -join ' ')" | Add-Content -LiteralPath $script:CurrentLog
-    $global:LASTEXITCODE = 0
-    & $Exe @Arguments 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $script:CurrentLog -Append | Out-Host
-    $code = $LASTEXITCODE
-    "< exit $code" | Add-Content -LiteralPath $script:CurrentLog
+    Add-FileDoLines -Path $script:CurrentLog -Lines "> $Exe $($Arguments -join ' ')"
+    $code = Invoke-FileDoRun -FilePath $Exe -Arguments $Arguments -LogPath $script:CurrentLog -Append -Echo -KeepDescendants
+    Add-FileDoLines -Path $script:CurrentLog -Lines "< exit $code"
     $code
 }
 function Invoke-Pwsh { param([string] $Script, [string[]] $Arguments = @())
@@ -132,7 +147,7 @@ function Invoke-PwshList { param([string] $Script, [System.Collections.Specializ
 # ------------------------------------------------------------------------------------------------ the pin
 $currentPinPath = Join-Path $Root 'temp/release/prepare-current.json'
 $pin = $null
-if (-not $NewPin -and (Test-Path -LiteralPath $currentPinPath)) { $pin = Get-Content -Raw -LiteralPath $currentPinPath | ConvertFrom-Json -AsHashtable }
+if (-not $NewPin -and (Test-FileDoPath -Path $currentPinPath)) { $pin = Read-FileDoText -Path $currentPinPath | ConvertFrom-Json -AsHashtable }
 if ($null -eq $pin) {
     if ($Plan) { Write-Host 'prepare: no pin yet; the first run cuts one (step pin).'; exit 0 }
     $out = (& pwsh -NoProfile -File (Join-Path $Root 'scripts/release/new-version-pin.ps1') 2>&1 | Out-String)
@@ -140,16 +155,16 @@ if ($null -eq $pin) {
         Write-Host "prepare: new-version-pin.ps1 failed:`n$out"; exit 1
     }
     $pin = @{ versionName = $Matches[1]; phoneCode = $Matches[2]; wearCode = $Matches[3]; cutAt = (Get-Date).ToString('o') }
-    New-Item -ItemType Directory -Force -Path (Split-Path $currentPinPath) | Out-Null
-    $pin | ConvertTo-Json | Set-Content -LiteralPath $currentPinPath -Encoding utf8
+    New-FileDoDirectory -Path (Split-Path $currentPinPath)
+    Write-FileDoText -Path $currentPinPath -Text (($pin | ConvertTo-Json) + [Environment]::NewLine)
 }
 $version = [string]$pin.versionName
 $pinArgs = "-Pdeviceinfo.pin.versionName=$version -Pdeviceinfo.pin.versionCode.phone=$($pin.phoneCode) -Pdeviceinfo.pin.versionCode.wear=$($pin.wearCode)"
 if (-not $ReleaseDir) { $ReleaseDir = Join-Path $Root "temp/release/$version" }
 $logDir = Join-Path $ReleaseDir 'logs'
-New-Item -ItemType Directory -Force -Path $logDir | Out-Null
+New-FileDoDirectory -Path $logDir
 $statePath = Join-Path $ReleaseDir 'prepare-state.json'
-$state = if (Test-Path -LiteralPath $statePath) { Get-Content -Raw -LiteralPath $statePath | ConvertFrom-Json -AsHashtable } else { @{} }
+$state = if (Test-FileDoPath -Path $statePath) { Read-FileDoText -Path $statePath | ConvertFrom-Json -AsHashtable } else { @{} }
 if (-not $state.ContainsKey('steps')) { $state = @{ version = $version; steps = @{} } }
 
 $phoneAab = Join-Path $Root 'phone/build/outputs/bundle/storeRelease/phone-store-release.aab'
@@ -157,7 +172,7 @@ $wearAab = Join-Path $Root 'wear/build/outputs/bundle/release/wear-release.aab'
 function Get-ReleaseApk { param([string] $Dir)
     $d = Join-Path $Root $Dir
     # the comma keeps a one-file result an array: a bare string has no Count in strict mode, and [0] is its first letter
-    , @(Get-ChildItem -LiteralPath $d -Filter '*.apk' -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch 'unsigned|unaligned' } | Select-Object -First 1 | ForEach-Object FullName)
+    , @(Get-FileDoList -Path $d -Name '*.apk' -Depth 1 | Where-Object { $_.Name -notmatch 'unsigned|unaligned' } | Select-Object -First 1 | ForEach-Object FullName)
 }
 $codePaths = @('phone', 'wear', 'buildSrc', 'gradle', 'build.gradle.kts', 'settings.gradle.kts', 'gradle.properties')
 $canon = $null
@@ -173,9 +188,10 @@ $steps = [ordered]@{
                 @('scripts/harness.ps1', 'spec_catalog/validate'), @('scripts/harness.ps1', 'spec_catalog/release-queue', '-Validate'),
                 @('scripts/port-ledger/check-drift.ps1'), @('scripts/port-ledger/check-scope.ps1'),
                 @('scripts/port-ledger/check-local-divergence.ps1', '-RequireClassified'),
-                @('scripts/docs/check-surfaces.ps1'), @('scripts/docs/check-docs.ps1'), @('scripts/identity/build-identity.ps1', '-Check'),
+                @('scripts/docs/check-surfaces.ps1', '-Release'), @('scripts/docs/check-docs.ps1'), @('scripts/identity/build-identity.ps1', '-Check'),
                 @('scripts/parity/check-matrix.ps1'), @('scripts/design/check-tokens.ps1'), @('scripts/contracts/check-pointers.ps1'),
                 @('scripts/release/check-version-parity.ps1'), @('scripts/harness.ps1', 'releases/release-ledger', 'show'),
+                @('scripts/release/test-ship.ps1'), @('scripts/release/test-play-publisher.ps1'),
                 @('scripts/harness.ps1', 'releases/release-ledger', 'probe'),
                 @((Join-Path $canonTools 'check-wear-listing-surfaces.ps1'), '-RepoRoot', $Root),
                 @((Join-Path $canonTools 'check-compliance.ps1'))
@@ -214,7 +230,7 @@ $steps = [ordered]@{
     }
     pin = @{
         Inputs = { Get-TextSha256 "pin|$pinArgs" }
-        Run = { "pin $pinArgs (cut $($pin.cutAt))" | Add-Content -LiteralPath $script:CurrentLog; 0 }
+        Run = { Add-FileDoLines -Path $script:CurrentLog -Lines "pin $pinArgs (cut $($pin.cutAt))"; 0 }
     }
     dependencies = @{
         Inputs = { Get-InputHash -Paths @('phone/build.gradle.kts', 'wear/build.gradle.kts', 'gradle', 'buildSrc', 'phone/src/main/assets/THIRD-PARTY-NOTICES.txt') -Extra 'deps' }
@@ -226,14 +242,16 @@ $steps = [ordered]@{
                     (Invoke-Pwsh $rg @('-Tasks', ':wear:dependencies', '-GradleArgs', '--configuration releaseRuntimeClasspath', '-Reason', 'prepare dependencies'))
                 if ($code -ne 0) { return 1 }
             }
-            $notices = Get-Content -Raw -LiteralPath (Join-Path $Root 'phone/src/main/assets/THIRD-PARTY-NOTICES.txt')
-            $groups = @(Select-String -LiteralPath $script:CurrentLog -Pattern '--- ([A-Za-z0-9_.\-]+):' -AllMatches |
+            $notices = Read-FileDoText -Path (Join-Path $Root 'phone/src/main/assets/THIRD-PARTY-NOTICES.txt')
+            $groups = @(Read-FileDoLines -Path $script:CurrentLog | Select-String -Pattern '--- ([A-Za-z0-9_.\-]+):' -AllMatches |
                     ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
             $missing = @($groups | Where-Object { $notices -notmatch [regex]::Escape($_) })
             $tracking = @($groups | Where-Object { $_ -match 'analytics|firebase\.crashlytics|admob|ads|appsflyer|adjust|mixpanel|amplitude|segment' })
-            foreach ($m in $missing) { "notices: group $m is not named in THIRD-PARTY-NOTICES.txt" | Tee-Object -FilePath $script:CurrentLog -Append | Out-Host }
-            foreach ($t in $tracking) { "telemetry: group $t looks like an analytics, advertising or tracking library" | Tee-Object -FilePath $script:CurrentLog -Append | Out-Host }
-            "dependencies: $($groups.Count) group ids, $($missing.Count) not in notices, $($tracking.Count) suspected tracking" | Tee-Object -FilePath $script:CurrentLog -Append | Out-Host
+            $depLines = [System.Collections.Generic.List[string]]::new()
+            foreach ($m in $missing) { $depLines.Add("notices: group $m is not named in THIRD-PARTY-NOTICES.txt") }
+            foreach ($t in $tracking) { $depLines.Add("telemetry: group $t looks like an analytics, advertising or tracking library") }
+            $depLines.Add("dependencies: $($groups.Count) group ids, $($missing.Count) not in notices, $($tracking.Count) suspected tracking")
+            $depLines | Write-StepLog
             [int](($groups.Count -eq 0) -or $missing.Count -gt 0 -or $tracking.Count -gt 0)
         }
     }
@@ -243,8 +261,8 @@ $steps = [ordered]@{
             $code = Invoke-Pwsh (Join-Path $Root 'scripts/build/run-gradle.ps1') @('-Tasks', ':phone:bundleRelease :wear:bundleRelease :phone:assembleStoreRelease :wear:assembleRelease', '-GradleArgs', $pinArgs, '-Reason', 'prepare bundles')
             if ($code -ne 0) { return $code }
             foreach ($p in @(@($phoneAab, "phone-$($pin.phoneCode).aab"), @($wearAab, "wear-$($pin.wearCode).aab"))) {
-                if (-not (Test-Path -LiteralPath $p[0])) { "missing bundle $($p[0])" | Add-Content -LiteralPath $script:CurrentLog; return 1 }
-                Copy-Item -LiteralPath $p[0] -Destination (Join-Path $ReleaseDir $p[1]) -Force
+                if (-not (Test-FileDoPath -Path $p[0])) { Add-FileDoLines -Path $script:CurrentLog -Lines "missing bundle $($p[0])"; return 1 }
+                Copy-FileDoItem -Source $p[0] -Destination (Join-Path $ReleaseDir $p[1]) -Replace -Permanent
             }
             0
         }
@@ -252,7 +270,7 @@ $steps = [ordered]@{
     package = @{
         Inputs = { Get-TextSha256 ("package|$version|$BundletoolJar`n" + (Get-FileHashes @($phoneAab, $wearAab)) + "`n" + (Get-InputHash -Paths @('publishing/play/listing/PLAY_RELEASE_RECORD.md', 'scripts/release'))) }
         Run = {
-            if (-not $BundletoolJar -or -not (Test-Path -LiteralPath $BundletoolJar)) { 'package: -BundletoolJar <path> is required' | Tee-Object -FilePath $script:CurrentLog -Append | Out-Host; return 2 }
+            if (-not $BundletoolJar -or -not (Test-FileDoPath -Path $BundletoolJar)) { 'package: -BundletoolJar <path> is required' | Write-StepLog; return 2 }
             $rp = Join-Path $Root 'scripts/release/read-package-info.ps1'
             $cu = Join-Path $Root 'scripts/release/check-play-upload.ps1'
             $failed = 0
@@ -288,27 +306,28 @@ $steps = [ordered]@{
 # ------------------------------------------------------------------------------------------------ screenshots
 function Invoke-ScreenshotStep {
     $json = & pwsh -NoProfile -File (Join-Path $Root 'scripts/release/_prepare-slices.ps1') -TargetVersion $version -Root $Root 2>&1 | Out-String
-    if ($LASTEXITCODE -ne 0) { "slices: $json" | Add-Content -LiteralPath $script:CurrentLog; return 1 }
+    if ($LASTEXITCODE -ne 0) { Add-FileDoLines -Path $script:CurrentLog -Lines "slices: $json"; return 1 }
     $slices = $json | ConvertFrom-Json -AsHashtable
     foreach ($kind in 'help', 'store') {
-        [ordered]@{ schemaVersion = 1; attestations = @($slices[$kind].drafts) } | ConvertTo-Json -Depth 6 |
-            Set-Content -LiteralPath (Join-Path $ReleaseDir "carry-forward-draft-$kind.json") -Encoding utf8
+        Write-FileDoText -Path (Join-Path $ReleaseDir "carry-forward-draft-$kind.json") -Text (([ordered]@{ schemaVersion = 1; attestations = @($slices[$kind].drafts) } | ConvertTo-Json -Depth 6) + [Environment]::NewLine)
     }
     # Promote the slices the release session judged invisible (-CarrySlice) into the real attestation files.
+    $shotLines = [System.Collections.Generic.List[string]]::new()
     foreach ($kind in 'help', 'store') {
         $chosen = @($slices[$kind].drafts | Where-Object { $_.slice -in $CarrySlice })
         if ($chosen.Count -eq 0) { continue }
         $file = Join-Path $Root "scripts/$kind/captures/carry-forward.json"
-        $doc = if (Test-Path -LiteralPath $file) { Get-Content -Raw -LiteralPath $file | ConvertFrom-Json -AsHashtable } else { @{ schemaVersion = 1; attestations = @() } }
+        $doc = if (Test-FileDoPath -Path $file) { Read-FileDoText -Path $file | ConvertFrom-Json -AsHashtable } else { @{ schemaVersion = 1; attestations = @() } }
         $kept = @($doc.attestations | Where-Object { $_.slice -notin $CarrySlice -or $_.targetVersion -ne $version })
-        foreach ($c in $chosen) { $c.reason = $CarryReason; $kept += $c; "carried: $kind $($c.slice) -> $version" | Tee-Object -FilePath $script:CurrentLog -Append | Out-Host }
-        [ordered]@{ schemaVersion = 1; attestations = $kept } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $file -Encoding utf8
+        foreach ($c in $chosen) { $c.reason = $CarryReason; $kept += $c; $shotLines.Add("carried: $kind $($c.slice) -> $version") }
+        Write-FileDoText -Path $file -Text (([ordered]@{ schemaVersion = 1; attestations = $kept } | ConvertTo-Json -Depth 6) + [Environment]::NewLine)
     }
     $helpStale = @($slices.help.stale | Where-Object { $_ -notin $CarrySlice })
     $storeStale = @($slices.store.stale | Where-Object { $_ -notin $CarrySlice })
-    "stale help slices: $($helpStale -join ', '); stale Play slices: $($storeStale -join ', ')" | Tee-Object -FilePath $script:CurrentLog -Append | Out-Host
+    $shotLines.Add("stale help slices: $($helpStale -join ', '); stale Play slices: $($storeStale -join ', ')")
+    $shotLines | Write-StepLog
     if (($helpStale.Count + $storeStale.Count) -gt 0) {
-        if (-not $PhoneSerial -or -not $WearSerial) { 'screenshots: stale slices need -PhoneSerial and -WearSerial for the recapture' | Tee-Object -FilePath $script:CurrentLog -Append | Out-Host; return 1 }
+        if (-not $PhoneSerial -or -not $WearSerial) { 'screenshots: stale slices need -PhoneSerial and -WearSerial for the recapture' | Write-StepLog; return 1 }
         if ($helpStale.Count -gt 0) {
             $pages = @($helpStale | ForEach-Object { ($_ -split '/')[0] } | Sort-Object -Unique)
             $locales = @($helpStale | ForEach-Object { ($_ -split '/')[1] } | Sort-Object -Unique)
@@ -332,8 +351,8 @@ function Invoke-AdbText { param([string] $Serial, [string[]] $A) (& $Adb -s $Ser
 
 function Get-EnglishString { param([string] $Module, [string] $Key)
     $node = $null
-    foreach ($file in @(Get-ChildItem -LiteralPath (Join-Path $Root "$Module/src/main/res/values") -Filter '*.xml')) {
-        $xml = [xml](Get-Content -Raw -LiteralPath $file.FullName)
+    foreach ($file in @(Get-FileDoList -Path (Join-Path $Root "$Module/src/main/res/values") -Name '*.xml' -Depth 1)) {
+        $xml = [xml](Read-FileDoText -Path $file.FullName)
         if ($null -eq $xml.resources -or $null -eq $xml.resources.PSObject.Properties['string']) { continue }
         $node = @($xml.resources.string) | Where-Object { $_.name -eq $Key } | Select-Object -First 1
         if ($null -ne $node) { break }
@@ -353,8 +372,8 @@ function Find-NodeCenter { param([string] $Serial, [string] $Attr, [string] $Val
 function Test-CrashBuffer { param([string] $Serial, [string] $Package, [string] $Label)
     $crash = Invoke-AdbText $Serial @('logcat', '-b', 'crash', '-d')
     $hits = @($crash -split "`n" | Where-Object { $_ -match [regex]::Escape($Package) })
-    "${Label}: crash buffer $($hits.Count) line(s) naming $Package" | Tee-Object -FilePath $script:CurrentLog -Append | Out-Host
-    $hits | Add-Content -LiteralPath $script:CurrentLog
+    "${Label}: crash buffer $($hits.Count) line(s) naming $Package" | Write-StepLog
+    Add-FileDoLines -Path $script:CurrentLog -Lines $hits
     $hits.Count -eq 0
 }
 
@@ -364,29 +383,29 @@ function Invoke-Walk { param([string] $Serial, [string] $Module, [hashtable] $Fa
     $ok = $true
     foreach ($screen in @($Family.screens)) {
         foreach ($step in @($screen.steps)) {
-            if ($step.ContainsKey('wait')) { Start-Sleep -Seconds ([int]$step.wait) }
-            elseif ($step.ContainsKey('back')) { [void](Invoke-AdbText $Serial @('shell', 'input', 'keyevent', 'KEYCODE_BACK')); Start-Sleep -Milliseconds 800 }
+            if ($step.ContainsKey('wait')) { Wait-FileDoDuration -Duration "$([int]$step.wait)s" }
+            elseif ($step.ContainsKey('back')) { [void](Invoke-AdbText $Serial @('shell', 'input', 'keyevent', 'KEYCODE_BACK')); Wait-FileDoDuration -Duration '800ms' }
             elseif ($step.ContainsKey('swipeUp')) { 1..([int]$step.swipeUp) | ForEach-Object { [void](Invoke-AdbText $Serial @('shell', 'input', 'swipe', '200', '380', '200', '80', '300')) } }
             else {
                 $pt = if ($step.ContainsKey('tapText')) { Find-NodeCenter $Serial 'text' (Get-EnglishString $Module $step.tapText) } else { Find-NodeCenter $Serial 'content-desc' $step.tapDesc }
-                if ($null -eq $pt) { "${Label}: screen $($screen.id): no node for $($step | ConvertTo-Json -Compress)" | Tee-Object -FilePath $script:CurrentLog -Append | Out-Host; $ok = $false; break }
-                [void](Invoke-AdbText $Serial @('shell', 'input', 'tap', [string]$pt[0], [string]$pt[1])); Start-Sleep -Milliseconds 800
+                if ($null -eq $pt) { "${Label}: screen $($screen.id): no node for $($step | ConvertTo-Json -Compress)" | Write-StepLog; $ok = $false; break }
+                [void](Invoke-AdbText $Serial @('shell', 'input', 'tap', [string]$pt[0], [string]$pt[1])); Wait-FileDoDuration -Duration '800ms'
             }
         }
         $pid0 = (Invoke-AdbText $Serial @('shell', 'pidof', $Family.package)).Trim()
-        "${Label}: screen $($screen.id) opened, process $(if ($pid0) { 'alive' } else { 'GONE' })" | Tee-Object -FilePath $script:CurrentLog -Append | Out-Host
+        "${Label}: screen $($screen.id) opened, process $(if ($pid0) { 'alive' } else { 'GONE' })" | Write-StepLog
         if (-not $pid0) { $ok = $false }
     }
     (Test-CrashBuffer $Serial $Family.package $Label) -and $ok
 }
 
 function Invoke-WalkStep {
-    if (-not $PhoneSerial -or -not $WearSerial) { 'walk: -PhoneSerial and -WearSerial are required' | Tee-Object -FilePath $script:CurrentLog -Append | Out-Host; return 2 }
-    $recipe = Get-Content -Raw -LiteralPath (Join-Path $Root 'scripts/release/walk-recipe.json') | ConvertFrom-Json -AsHashtable
+    if (-not $PhoneSerial -or -not $WearSerial) { 'walk: -PhoneSerial and -WearSerial are required' | Write-StepLog; return 2 }
+    $recipe = Read-FileDoText -Path (Join-Path $Root 'scripts/release/walk-recipe.json') | ConvertFrom-Json -AsHashtable
     $ok = $true
     foreach ($f in @(@($PhoneSerial, 'phone', 'phone/build/outputs/apk/store/release'), @($WearSerial, 'wear', 'wear/build/outputs/apk/release'))) {
         $apk = Get-ReleaseApk $f[2]
-        if ($apk.Count -eq 0) { "walk: no release APK under $($f[2])" | Add-Content -LiteralPath $script:CurrentLog; return 1 }
+        if ($apk.Count -eq 0) { Add-FileDoLines -Path $script:CurrentLog -Lines "walk: no release APK under $($f[2])"; return 1 }
         $family = $recipe[$f[1]]
         # Clean first launch: the release build replaces whatever is installed, its data cleared.
         [void](Invoke-AdbText $f[0] @('uninstall', $family.package))
@@ -398,20 +417,20 @@ function Invoke-WalkStep {
 
 function Invoke-UpdateStep {
     if (-not $PhoneSerial -or -not $WearSerial -or -not $PriorPhoneApk -or -not $PriorWearApk) {
-        'update: -PhoneSerial, -WearSerial, -PriorPhoneApk and -PriorWearApk (the published build) are required' | Tee-Object -FilePath $script:CurrentLog -Append | Out-Host; return 2
+        'update: -PhoneSerial, -WearSerial, -PriorPhoneApk and -PriorWearApk (the published build) are required' | Write-StepLog; return 2
     }
-    $recipe = Get-Content -Raw -LiteralPath (Join-Path $Root 'scripts/release/walk-recipe.json') | ConvertFrom-Json -AsHashtable
+    $recipe = Read-FileDoText -Path (Join-Path $Root 'scripts/release/walk-recipe.json') | ConvertFrom-Json -AsHashtable
     $ok = $true
     foreach ($f in @(@($PhoneSerial, 'phone', $PriorPhoneApk, 'phone/build/outputs/apk/store/release'), @($WearSerial, 'wear', $PriorWearApk, 'wear/build/outputs/apk/release'))) {
         $family = $recipe[$f[1]]
         [void](Invoke-AdbText $f[0] @('uninstall', $family.package))
         if ((Invoke-Logged $Adb @('-s', $f[0], 'install', $f[2])) -ne 0) { return 1 }
-        [void](Invoke-AdbText $f[0] @('shell', 'am', 'start', '-W', '-n', "$($family.package)/$($family.activity)")); Start-Sleep -Seconds 3
+        [void](Invoke-AdbText $f[0] @('shell', 'am', 'start', '-W', '-n', "$($family.package)/$($family.activity)")); Wait-FileDoDuration -Duration '3s'
         if ((Invoke-Logged $Adb @('-s', $f[0], 'install', '-r', (Get-ReleaseApk $f[3])[0])) -ne 0) { return 1 }
         [void](Invoke-AdbText $f[0] @('logcat', '-b', 'crash', '-c'))
-        [void](Invoke-AdbText $f[0] @('shell', 'am', 'start', '-W', '-n', "$($family.package)/$($family.activity)")); Start-Sleep -Seconds 4
+        [void](Invoke-AdbText $f[0] @('shell', 'am', 'start', '-W', '-n', "$($family.package)/$($family.activity)")); Wait-FileDoDuration -Duration '4s'
         $alive = (Invoke-AdbText $f[0] @('shell', 'pidof', $family.package)).Trim()
-        "update $($f[1]): installed over the published build, process $(if ($alive) { 'alive' } else { 'GONE' })" | Tee-Object -FilePath $script:CurrentLog -Append | Out-Host
+        "update $($f[1]): installed over the published build, process $(if ($alive) { 'alive' } else { 'GONE' })" | Write-StepLog
         if (-not $alive -or -not (Test-CrashBuffer $f[0] $family.package "update $($f[1])")) { $ok = $false }
     }
     [int](-not $ok)
@@ -419,14 +438,14 @@ function Invoke-UpdateStep {
 
 # ------------------------------------------------------------------------------------------------ notes
 function Invoke-NotesStep {
-    $changelog = Get-Content -Raw -LiteralPath (Join-Path $Root 'CHANGELOG.md')
+    $changelog = Read-FileDoText -Path (Join-Path $Root 'CHANGELOG.md')
     $m = [regex]::Match($changelog, '(?ms)^## \[Unreleased\][^\n]*\n(.*?)(?=^## \[)')
     $bullets = if ($m.Success) { @($m.Groups[1].Value -split "`n" | Where-Object { $_ -match '^\s*[-*] ' } | ForEach-Object { ($_ -replace '^\s*[-*] ', '- ').Trim() }) } else { @() }
     $en = ''
     foreach ($b in $bullets) { if (($en.Length + $b.Length + 1) -le 500) { $en += ($(if ($en) { "`n" } else { '' }) + $b) } }
     $notes = [ordered]@{ 'en-US' = $en; 'ru-RU' = ''; 'uk' = ''; draft = $true; source = 'CHANGELOG.md [Unreleased]'; todo = 'translate ru-RU and uk (<= 500 characters each), then remove draft and todo' }
-    $notes | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $ReleaseDir 'release-notes.json') -Encoding utf8
-    "notes: en-US draft $($en.Length) characters from $($bullets.Count) bullet(s); ru-RU and uk owed" | Tee-Object -FilePath $script:CurrentLog -Append | Out-Host
+    Write-FileDoText -Path (Join-Path $ReleaseDir 'release-notes.json') -Text (($notes | ConvertTo-Json) + [Environment]::NewLine)
+    "notes: en-US draft $($en.Length) characters from $($bullets.Count) bullet(s); ru-RU and uk owed" | Write-StepLog
     [int]($en.Length -eq 0)
 }
 
@@ -456,19 +475,19 @@ foreach ($id in $StepIds) {
     }
     Write-Host "== $id : running" -ForegroundColor Cyan
     $script:CurrentLog = Join-Path $logDir "$id.log"
-    Set-Content -LiteralPath $script:CurrentLog -Value "prepare $id $version $(Get-Date -Format o)" -Encoding utf8
+    Write-FileDoText -Path $script:CurrentLog -Text ("prepare $id $version $(Get-Date -Format o)" + [Environment]::NewLine)
     $sw = [Diagnostics.Stopwatch]::StartNew()
-    try { $code = [int](@(& $steps[$id].Run)[-1]) } catch { "step error: $_" | Tee-Object -FilePath $script:CurrentLog -Append | Out-Host; $code = 1 }
+    try { $code = [int](@(& $steps[$id].Run)[-1]) } catch { "step error: $_" | Write-StepLog; $code = 1 }
     $after = & $steps[$id].Inputs   # inputs a step writes (bundles, captures) are hashed after it ran
     $state.steps[$id] = @{ exit = $code; inputHash = $(if ($id -in 'bundles', 'screenshots') { $after } else { $hash }); at = (Get-Date).ToString('o'); seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1) }
-    $state | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $statePath -Encoding utf8
+    Write-FileDoText -Path $statePath -Text (($state | ConvertTo-Json -Depth 6) + [Environment]::NewLine)
     $sweep.Add([ordered]@{ step = $id; status = $(if ($code -eq 0) { 'ran' } else { 'failed' }); exit = $code; seconds = $state.steps[$id].seconds; log = "logs/$id.log" })
     if ($code -ne 0) { $failedSteps.Add($id); Write-Host "== $id : FAILED (exit $code, log $script:CurrentLog)" -ForegroundColor Red }
 }
 if ($Plan) { exit 0 }
 
 $verdict = if ($failedSteps.Count -eq 0) { 'PASS' } else { 'FAIL' }
-[ordered]@{
+$preflight = [ordered]@{
     version   = $version
     verdict   = $verdict
     writtenAt = (Get-Date).ToString('o')
@@ -476,6 +495,7 @@ $verdict = if ($failedSteps.Count -eq 0) { 'PASS' } else { 'FAIL' }
     failed    = @($failedSteps)
     sweep     = @($sweep)
     note      = 'Written by scripts/release/prepare.ps1 (DEVINF-0127). The ship step stays one-way and runs only on the owner''s order.'
-} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $ReleaseDir 'preflight.json') -Encoding utf8
+}
+Write-FileDoText -Path (Join-Path $ReleaseDir 'preflight.json') -Text (($preflight | ConvertTo-Json -Depth 6) + [Environment]::NewLine)
 Write-Host "prepare: $verdict for $version in $([math]::Round($clock.Elapsed.TotalMinutes, 1)) min$(if ($failedSteps.Count) { "; failed: $($failedSteps -join ', ')" }) -> $(Join-Path $ReleaseDir 'preflight.json')"
 exit $(if ($verdict -eq 'PASS') { 0 } else { 1 })

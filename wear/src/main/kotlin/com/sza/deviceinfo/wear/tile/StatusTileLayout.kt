@@ -3,6 +3,7 @@ package com.sza.deviceinfo.wear.tile
 import androidx.wear.protolayout.ActionBuilders
 import androidx.wear.protolayout.ColorBuilders.argb
 import androidx.wear.protolayout.DeviceParametersBuilders.DeviceParameters
+import androidx.wear.protolayout.DeviceParametersBuilders.SCREEN_SHAPE_RECT
 import androidx.wear.protolayout.DimensionBuilders.dp
 import androidx.wear.protolayout.DimensionBuilders.expand
 import androidx.wear.protolayout.DimensionBuilders.sp
@@ -39,29 +40,36 @@ internal data class StatusTileModel(
 )
 
 /**
- * The round-screen layout of the status tile (DEVINF-0110): a title, four one-line readings and a Refresh button.
+ * The layout of the status tile (DEVINF-0110, DEVINF-0167): a title, four one-line readings and a Refresh button.
  *
- * Clipping is held down three ways: every text is one line, ellipsised at the end; the side padding is a share of
- * the screen width, so a small round watch gets a narrower column than a large one; and the sizes are small enough
- * that title, four rows and the button fit the height of a 192 dp round screen. The refresh button asks the system
- * for a new tile (a [ActionBuilders.LoadAction]); a tap anywhere else opens the full watch screen.
+ * Padding adapts to [DeviceParameters.getScreenShape]: round screens (and unknown shapes, as a safe fallback) use
+ * fractional insets matching `WearScreenScaffold` horizontally, while rectangular/square screens use fixed insets
+ * wide enough for the top reading row to clear the rounded display corners (DEVINF-0224). Each label carries a small
+ * end padding so the overhang of its last glyph is not cut at the text bounds. In each reading row the label sits in an expanding start-aligned
+ * box followed by a fixed gap, so values keep their units intact and labels ellipsize cleanly before touching the
+ * reading even at `fontScale=1.3`. The Refresh button draws a 36 dp pill inside a 48 dp clickable touch container
+ * (so the 48 dp target holds on every ProtoLayout schema version); a tap anywhere else opens the full watch screen.
  */
 internal object StatusTileLayout {
 
     const val CLICK_OPEN_APP = "open_app"
     const val CLICK_REFRESH = "refresh"
 
-    private const val SIDE_PADDING_SHARE = 0.14f
-    private const val TOP_PADDING_SHARE = 0.09f
+    private const val ROUND_SIDE_PADDING_SHARE = 0.10f
+    private const val ROUND_TOP_PADDING_SHARE = 0.08f
+    private const val SQUARE_SIDE_PADDING_DP = 14f
+    private const val SQUARE_TOP_PADDING_DP = 6f
     private const val TITLE_SIZE_SP = 12f
     private const val LABEL_SIZE_SP = 11f
     private const val VALUE_SIZE_SP = 12f
     private const val BUTTON_SIZE_SP = 12f
-    private const val ROW_GAP_DP = 3f
-    private const val BUTTON_RADIUS_DP = 14f
-    private const val BUTTON_MIN_HEIGHT_DP = 32f
+    private const val LABEL_VALUE_GAP_DP = 6f
+    private const val ROW_GAP_DP = 2f
+    private const val LABEL_END_BEARING_DP = 2f
+    private const val BUTTON_PILL_HEIGHT_DP = 36f
+    private const val BUTTON_RADIUS_DP = 18f
+    private const val BUTTON_MIN_TARGET_HEIGHT_DP = 48f
     private const val BUTTON_SIDE_PADDING_DP = 14f
-    private const val BUTTON_TOP_GAP_DP = 6f
 
     fun build(
         model: StatusTileModel,
@@ -70,8 +78,9 @@ internal object StatusTileLayout {
         activityClassName: String
     ): LayoutElement {
         val palette = model.palette
-        val sidePadding = dp(device.screenWidthDp * SIDE_PADDING_SHARE)
-        val topPadding = dp(device.screenHeightDp * TOP_PADDING_SHARE)
+        val isSquare = device.screenShape == SCREEN_SHAPE_RECT
+        val sidePadding = dp(if (isSquare) SQUARE_SIDE_PADDING_DP else device.screenWidthDp * ROUND_SIDE_PADDING_SHARE)
+        val topPadding = dp(if (isSquare) SQUARE_TOP_PADDING_DP else device.screenHeightDp * ROUND_TOP_PADDING_SHARE)
 
         val content = Column.Builder()
             .setWidth(expand())
@@ -82,7 +91,8 @@ internal object StatusTileLayout {
         model.rows.forEach { row ->
             content.addContent(readingRow(row, palette)).addContent(gap(ROW_GAP_DP))
         }
-        content.addContent(gap(BUTTON_TOP_GAP_DP)).addContent(refreshButton(model, palette))
+        // The last row gap (2 dp) plus the centered 36 dp pill inside the 48 dp touch target (6 dp) gives an 8 dp visual gap.
+        content.addContent(refreshButton(model, palette))
 
         return LayoutElementBuilders.Box.Builder()
             .setWidth(expand())
@@ -116,20 +126,26 @@ internal object StatusTileLayout {
 
     private fun readingRow(row: StatusTileRow, palette: StatusTilePalette): LayoutElement {
         val valueColor = if (row.elevated) palette.elevated else palette.value
+        val labelContainer = LayoutElementBuilders.Box.Builder()
+            .setWidth(expand())
+            .setHeight(wrap())
+            .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_START)
+            .addContent(text(row.label, palette.label, LABEL_SIZE_SP, bold = false, endPaddingDp = LABEL_END_BEARING_DP))
+            .build()
         return Row.Builder()
             .setWidth(expand())
             .setHeight(wrap())
             .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
-            .addContent(text(row.label, palette.label, LABEL_SIZE_SP, bold = false))
-            .addContent(Spacer.Builder().setWidth(expand()).build())
+            .addContent(labelContainer)
+            .addContent(Spacer.Builder().setWidth(dp(LABEL_VALUE_GAP_DP)).build())
             .addContent(text(row.value, valueColor, VALUE_SIZE_SP, bold = true))
             .build()
     }
 
-    private fun refreshButton(model: StatusTileModel, palette: StatusTilePalette): LayoutElement =
-        LayoutElementBuilders.Box.Builder()
+    private fun refreshButton(model: StatusTileModel, palette: StatusTilePalette): LayoutElement {
+        val pill = LayoutElementBuilders.Box.Builder()
             .setWidth(wrap())
-            .setHeight(dp(BUTTON_MIN_HEIGHT_DP))
+            .setHeight(dp(BUTTON_PILL_HEIGHT_DP))
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
             .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
             .setModifiers(
@@ -146,6 +162,18 @@ internal object StatusTileLayout {
                             .setEnd(dp(BUTTON_SIDE_PADDING_DP))
                             .build()
                     )
+                    .build()
+            )
+            .addContent(text(model.refreshLabel, palette.buttonText, BUTTON_SIZE_SP, bold = true))
+            .build()
+
+        return LayoutElementBuilders.Box.Builder()
+            .setWidth(wrap())
+            .setHeight(dp(BUTTON_MIN_TARGET_HEIGHT_DP))
+            .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
+            .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
+            .setModifiers(
+                ModifiersBuilders.Modifiers.Builder()
                     .setClickable(
                         ModifiersBuilders.Clickable.Builder()
                             .setId(CLICK_REFRESH)
@@ -154,8 +182,9 @@ internal object StatusTileLayout {
                     )
                     .build()
             )
-            .addContent(text(model.refreshLabel, palette.buttonText, BUTTON_SIZE_SP, bold = true))
+            .addContent(pill)
             .build()
+    }
 
     private fun openApp(packageName: String, activityClassName: String): ActionBuilders.Action =
         ActionBuilders.LaunchAction.Builder()
@@ -169,9 +198,20 @@ internal object StatusTileLayout {
 
     private fun gap(heightDp: Float): LayoutElement = Spacer.Builder().setHeight(dp(heightDp)).build()
 
-    private fun text(value: String, color: Int, sizeSp: Float, bold: Boolean): LayoutElement =
+    private fun text(
+        value: String,
+        color: Int,
+        sizeSp: Float,
+        bold: Boolean,
+        endPaddingDp: Float = 0f
+    ): LayoutElement =
         Text.Builder()
             .setText(value)
+            .setModifiers(
+                ModifiersBuilders.Modifiers.Builder()
+                    .setPadding(ModifiersBuilders.Padding.Builder().setEnd(dp(endPaddingDp)).build())
+                    .build()
+            )
             .setMaxLines(1)
             .setOverflow(LayoutElementBuilders.TEXT_OVERFLOW_ELLIPSIZE_END)
             .setFontStyle(

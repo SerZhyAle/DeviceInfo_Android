@@ -23,9 +23,9 @@ trap { Write-Host "docs-check self-test: $($_.Exception.Message)" -ForegroundCol
 $repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 . (Join-Path $repoRoot 'scripts\filedo-cli.ps1')
 $gate = Join-Path $PSScriptRoot 'check-docs.ps1'
-if (-not (Test-Path -LiteralPath $gate)) { throw 'check-docs.ps1 is missing' }
+if (-not (Test-FileDoPath -Path $gate)) { throw 'check-docs.ps1 is missing' }
 $work = Join-Path $repoRoot 'temp/docs-selftest'
-if (Test-Path -LiteralPath $work) { Remove-FileDoItem -Path $work -Permanent }
+if (Test-FileDoPath -Path $work) { Remove-FileDoItem -Path $work -Permanent }
 New-FileDoDirectory -Path $work
 $utf8 = [Text.UTF8Encoding]::new($false)
 
@@ -69,7 +69,7 @@ function New-Tree([string] $Name, [hashtable] $Override = @{}, [string[]] $Recor
     foreach ($k in $files.Keys) {
         $path = Join-Path $dir $k
         New-FileDoDirectory -Path (Split-Path -Parent $path)
-        [IO.File]::WriteAllText($path, [string]$files[$k], $utf8)
+        Write-FileDoText -Path ($path) -Text ([string]$files[$k])
     }
     return $dir
 }
@@ -214,7 +214,7 @@ $run = Invoke-Gate $baseTree @('-Check', 'style', '-UpdateBaseline')
 Assert-That 'baseline: -UpdateBaseline accepts and prints the identifier' ($run.Code -eq 0 -and (Has $run 'baseline accepts: docs-style docs/style.md ellipsis three dots... here')) $run.Text
 $run = Invoke-Gate $baseTree @('-Check', 'style')
 Assert-That 'baseline: the accepted defect passes' ($run.Code -eq 0) $run.Text
-[IO.File]::WriteAllText((Join-Path $baseTree 'docs/style.md'), "# Style`n`nfixed here`n", $utf8)
+Write-FileDoText -Path ((Join-Path $baseTree 'docs/style.md')) -Text ("# Style`n`nfixed here`n")
 $run = Invoke-Gate $baseTree @('-Check', 'style')
 Assert-That 'baseline: an entry no finding raises fails until it is removed' ($run.Code -eq 1 -and (Has $run 'STALE BASELINE')) $run.Text
 

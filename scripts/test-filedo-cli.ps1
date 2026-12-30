@@ -70,6 +70,11 @@ function Invoke-ModeSuite {
             (Test-FileDoCliOperation 'archive list') -and
             (Test-FileDoCliOperation 'archive extract')
         )
+        Assert-True "$ModeName`: run with --echo and --keep-descendants advertised" (
+            (Test-FileDoCliOperation 'run') -and
+            (Test-FileDoCliOption 'run' '--echo') -and
+            (Test-FileDoCliOption 'run' '--keep-descendants')
+        )
     }
 
     $root = Join-Path $work $ModeName
@@ -181,6 +186,133 @@ function Invoke-ModeSuite {
     Assert-True "$ModeName`: Wait-FileDoPath absent" (Wait-FileDoPath -Path (Join-Path $root 'no-such-file') -Condition 'absent' -Timeout '2s')
     Assert-True "$ModeName`: Wait-FileDoPid already-exited PID returns true" (Wait-FileDoPid -ProcessId 999999 -Timeout '1s')
 
+    # Existence: the answer of Test-Path for each shape of path
+    $odd = Join-Path $root 'odd dir [x] ё'
+    [void][IO.Directory]::CreateDirectory($odd)
+    $empty = Join-Path $odd 'пустой [1].txt'
+    [IO.File]::WriteAllBytes($empty, [byte[]]@())
+    $differs = foreach ($p in $empty, "$empty\", $odd, "$odd\", (Join-Path $odd 'nope'), 'NUL') {
+        foreach ($type in 'Any', 'Leaf', 'Container') {
+            if ((Test-FileDoPath -Path $p -PathType $type) -ne (Test-Path -LiteralPath $p -PathType $type)) { "$p ($type)" }
+        }
+    }
+    Assert-True "$ModeName`: Test-FileDoPath answers as Test-Path" (-not $differs) "$differs"
+
+    # Bytes and text, both directions, byte for byte
+    $cases = [ordered]@{
+        'empty'    = [byte[]]@()
+        'bom crlf' = [byte[]](0xEF, 0xBB, 0xBF, 0x61, 0x0D, 0x0A, 0x62, 0x0A)
+        'non-utf8' = [byte[]](0xC0, 0xC1, 0x00, 0xFF)
+        'large'    = [byte[]]::new(1200000)
+    }
+    foreach ($case in $cases.Keys) {
+        $file = Join-Path $odd "$case.bin"
+        Write-FileDoBytes -Path $file -Bytes ([byte[]]@(1))
+        Write-FileDoBytes -Path $file -Bytes $cases[$case]
+        Assert-Eq "$ModeName`: Write-FileDoBytes $case" ([Convert]::ToHexString([IO.File]::ReadAllBytes($file))) ([Convert]::ToHexString($cases[$case]))
+        $read = Read-FileDoBytes -Path $file
+        Assert-True "$ModeName`: Read-FileDoBytes $case" ($read -is [byte[]] -and [Convert]::ToHexString($read) -ceq [Convert]::ToHexString($cases[$case]))
+        Assert-Eq "$ModeName`: Read-FileDoText $case" (Read-FileDoText -Path $file) ([IO.File]::ReadAllText($file))
+        Assert-Eq "$ModeName`: Read-FileDoLines $case" (@(Read-FileDoLines -Path $file) -join '|') (@([IO.File]::ReadAllLines($file)) -join '|')
+    }
+    $textFile = Join-Path $odd 'text.txt'
+    Write-FileDoText -Path $textFile -Text "привет`r`nx`n"
+    Assert-Eq "$ModeName`: Write-FileDoText without BOM" ([Convert]::ToHexString([IO.File]::ReadAllBytes($textFile))) ([Convert]::ToHexString($utf8.GetBytes("привет`r`nx`n")))
+    Write-FileDoText -Path $textFile -Text 'a' -Bom
+    Assert-Eq "$ModeName`: Write-FileDoText -Bom" ([Convert]::ToHexString([IO.File]::ReadAllBytes($textFile))) 'EFBBBF61'
+    Write-FileDoText -Path $textFile -Text ''
+    Assert-Eq "$ModeName`: Write-FileDoText empty" ([IO.FileInfo]::new($textFile).Length) 0
+    $threw = $false
+    try { Read-FileDoBytes -Path (Join-Path $odd 'nope') | Out-Null } catch { $threw = $true }
+    Assert-True "$ModeName`: Read-FileDoBytes throws on a missing file" $threw
+
+    # Tail read of a file its writer still holds open
+    $live = Join-Path $odd 'live.log'
+    $writer = [IO.FileStream]::new($live, 'Create', 'Write', 'Read')
+    try {
+        $liveBytes = $utf8.GetBytes("первая`r`nвторая`r`n")
+        $writer.Write($liveBytes, 0, $liveBytes.Length)
+        $writer.Flush()
+        foreach ($offset in 0, 14, $liveBytes.Length, 1000) {
+            $expected = if ($offset -lt $liveBytes.Length) { [Convert]::ToHexString($liveBytes, $offset, $liveBytes.Length - $offset) } else { '' }
+            Assert-Eq "$ModeName`: Read-FileDoBytes -Offset $offset of a live file" ([Convert]::ToHexString((Read-FileDoBytes -Path $live -Offset $offset))) $expected
+        }
+    } finally { $writer.Dispose() }
+
+    # Append against Add-Content: a new file, no final line break, a BOM; an empty list writes nothing
+    $appendLines = @('q "w" [x] привет', '', "tail`r")
+    foreach ($case in 'new', 'no-newline', 'bom') {
+        $mine = Join-Path $odd "append-$case.log"
+        $reference = Join-Path $odd "append-$case-reference.log"
+        foreach ($f in $mine, $reference) {
+            if ($case -eq 'no-newline') { [IO.File]::WriteAllText($f, 'a', $utf8) }
+            elseif ($case -eq 'bom') { [IO.File]::WriteAllText($f, "a`r`n", [Text.UTF8Encoding]::new($true)) }
+            elseif ([IO.File]::Exists($f)) { [IO.File]::Delete($f) }
+        }
+        Add-FileDoLines -Path $mine -Lines $appendLines
+        Add-FileDoLines -Path $mine -Lines @()
+        $appendLines | Add-Content -LiteralPath $reference
+        Assert-Eq "$ModeName`: Add-FileDoLines $case" ([Convert]::ToHexString([IO.File]::ReadAllBytes($mine))) ([Convert]::ToHexString([IO.File]::ReadAllBytes($reference)))
+    }
+
+    # Size and times of one file
+    $info = Get-FileDoFileInfo -Path $textFile
+    $item = Get-Item -LiteralPath $textFile
+    Assert-Eq "$ModeName`: Get-FileDoFileInfo length" $info.Length $item.Length
+    Assert-Eq "$ModeName`: Get-FileDoFileInfo LastWriteTimeUtc" $info.LastWriteTimeUtc.Ticks $item.LastWriteTimeUtc.Ticks
+    Assert-Eq "$ModeName`: Get-FileDoFileInfo LastWriteTime" $info.LastWriteTime.ToString('o') $item.LastWriteTime.ToString('o')
+    $threw = $false
+    try { Get-FileDoFileInfo -Path (Join-Path $odd 'nope') | Out-Null } catch { $threw = $true }
+    Assert-True "$ModeName`: Get-FileDoFileInfo throws on a missing file" $threw
+
+    # Fixed pause
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    Wait-FileDoDuration -Duration '100ms'
+    Assert-True "$ModeName`: Wait-FileDoDuration waits" ($watch.ElapsedMilliseconds -ge 90)
+
+    # -Force over colliding names, a case-folded entry name, a .apks written directly
+    [IO.File]::WriteAllText((Join-Path $unzipDir 'alpha.txt'), 'old', $utf8)
+    Expand-FileDoZip -Archive $apksPath -Destination $unzipDir -Force
+    Assert-Eq "$ModeName`: Expand-FileDoZip -Force overwrites" (Get-FileDoSha256 -Path (Join-Path $unzipDir 'alpha.txt')) $expectedF1
+    Assert-Eq "$ModeName`: Get-FileDoZipEntryText -IgnoreCase" (Get-FileDoZipEntryText -Path $zipPath -Entry 'ALPHA.TXT' -IgnoreCase) "alpha-content`n"
+    Assert-True "$ModeName`: Get-FileDoZipEntryText keeps case by default" ($null -eq (Get-FileDoZipEntryText -Path $zipPath -Entry 'ALPHA.TXT'))
+
+    # Supervised run: pass, fail exit-code preservation, append order, quiet overwrite, missing exe
+    $runOkLog = Join-Path $odd 'run-ok.log'
+    $runOkExit = Invoke-FileDoRun -FilePath 'cmd.exe' -Arguments @('/c', 'echo run-ok-out& echo run-ok-err 1>&2& exit /b 0') -LogPath $runOkLog -Echo -KeepDescendants
+    $runOkText = [IO.File]::ReadAllText($runOkLog)
+    Assert-True "$ModeName`: Invoke-FileDoRun pass returns single int 0" ((@($runOkExit).Count -eq 1) -and ($runOkExit -eq 0))
+    Assert-True "$ModeName`: Invoke-FileDoRun pass captures stdout and stderr" (($runOkText -match 'run-ok-out') -and ($runOkText -match 'run-ok-err'))
+
+    $runFailLog = Join-Path $odd 'run-fail.log'
+    $runFailExit = Invoke-FileDoRun -FilePath 'cmd.exe' -Arguments @('/c', 'echo run-fail-out& exit /b 7') -LogPath $runFailLog -Echo -KeepDescendants
+    $runFailText = [IO.File]::ReadAllText($runFailLog)
+    Assert-True "$ModeName`: Invoke-FileDoRun fail preserves child exit 7" ((@($runFailExit).Count -eq 1) -and ($runFailExit -eq 7))
+    Assert-True "$ModeName`: Invoke-FileDoRun fail captures output" ($runFailText -match 'run-fail-out')
+
+    $runAppendLog = Join-Path $odd 'run-append.log'
+    [IO.File]::WriteAllText($runAppendLog, "pre-existing`n", $utf8)
+    $app1 = Invoke-FileDoRun -FilePath 'cmd.exe' -Arguments @('/c', 'echo part-one& exit /b 0') -LogPath $runAppendLog -Append -Echo -KeepDescendants
+    $app2 = Invoke-FileDoRun -FilePath 'cmd.exe' -Arguments @('/c', 'echo part-two& exit /b 3') -LogPath $runAppendLog -Append -Echo -KeepDescendants
+    $appText = [IO.File]::ReadAllText($runAppendLog)
+    Assert-True "$ModeName`: Invoke-FileDoRun append preserves exit codes 0 and 3" (($app1 -eq 0) -and ($app2 -eq 3))
+    Assert-True "$ModeName`: Invoke-FileDoRun append preserves order" (
+        ($appText.IndexOf('pre-existing') -ge 0) -and
+        ($appText.IndexOf('part-one') -gt $appText.IndexOf('pre-existing')) -and
+        ($appText.IndexOf('part-two') -gt $appText.IndexOf('part-one'))
+    )
+
+    $runQuietLog = Join-Path $odd 'run-quiet.log'
+    [IO.File]::WriteAllText($runQuietLog, "stale-content`n", $utf8)
+    $quietExit = Invoke-FileDoRun -FilePath 'cmd.exe' -Arguments @('/c', 'echo quiet-line& exit /b 0') -LogPath $runQuietLog
+    $quietText = [IO.File]::ReadAllText($runQuietLog)
+    Assert-Eq "$ModeName`: Invoke-FileDoRun quiet exit 0" $quietExit 0
+    Assert-True "$ModeName`: Invoke-FileDoRun quiet overwrites previous log" (($quietText -match 'quiet-line') -and ($quietText -notmatch 'stale-content'))
+
+    $runMissLog = Join-Path $odd 'run-miss.log'
+    $missExit = Invoke-FileDoRun -FilePath 'nonexistent-deviceinfo-exe-xyz' -LogPath $runMissLog
+    Assert-True "$ModeName`: Invoke-FileDoRun missing exe returns non-zero" ($missExit -ne 0)
+
     # Delete file and directory
     Remove-FileDoItem -Path $moveDst -Permanent
     Assert-True "$ModeName`: Remove-FileDoItem deletes file" (-not (Test-Path -LiteralPath $moveDst))
@@ -191,11 +323,36 @@ function Invoke-ModeSuite {
     Assert-True "$ModeName`: Remove-FileDoItem missing path is no-op" $true
 }
 
+$origStats = $env:FILEDO_CLI_STATS_LOG
+
 try {
     [void][IO.Directory]::CreateDirectory($work)
+    $statsLog = Join-Path $work 'stats.jsonl'
+    $env:FILEDO_CLI_STATS_LOG = $statsLog
     Invoke-ModeSuite -ModeName 'live-filedo' -DisableCli $false
     Invoke-ModeSuite -ModeName 'native-fallback' -DisableCli $true
+
+    $rows = @([IO.File]::ReadAllLines($statsLog) | ForEach-Object { $_ | ConvertFrom-Json })
+    $expectedSteps = @(
+        'hash', 'hash-dir', 'copy', 'move', 'delete', 'zip', 'unzip', 'mkdir', 'list', 'archive-list', 'archive-text',
+        'process-running', 'process-path', 'wait-path', 'wait-pid', 'exists', 'read-bytes', 'read-text', 'write-bytes',
+        'write-text', 'wait-for', 'run'
+    )
+    foreach ($way in 'filedo', 'fallback') {
+        $seen = @($rows | Where-Object { $_.way -eq $way } | ForEach-Object { $_.step })
+        $absent = @($expectedSteps | Where-Object { $_ -notin $seen })
+        Assert-True "stats: every step records a '$way' row" ($absent.Count -eq 0) "missing: $($absent -join ', ')"
+    }
+    Assert-True 'stats: fallback rows name their reason, filedo rows none' (
+        @($rows | Where-Object { ($_.way -eq 'fallback') -ne [bool]$_.reason }).Count -eq 0
+    )
+    Assert-True 'stats: rows carry the repository, a time and an exit code' (
+        @($rows | Where-Object { $_.repo -ne 'deviceinfo_mob' -or $_.ms -lt 0 -or $null -eq $_.exitCode }).Count -eq 0
+    )
+    $env:FILEDO_CLI_STATS_LOG = 'off'
+    Assert-Eq 'stats: off disables the log' (Resolve-FileDoStatsLogPath) ''
 } finally {
+    $env:FILEDO_CLI_STATS_LOG = $origStats
     $env:FILEDO_CLI_DISABLE = $origDisable
     $env:FILEDO_CLI_EXE = $origExe
     Reset-FileDoCliCache

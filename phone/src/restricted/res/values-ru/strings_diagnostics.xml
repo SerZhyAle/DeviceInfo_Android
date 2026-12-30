@@ -9,4 +9,5 @@
     <string name="sysinfo_section_mounts">Монтирования и хранилище</string>
     <string name="sysinfo_section_network_diagnostics">Сетевая диагностика</string>
     <string name="sysinfo_section_process">Ресурсы процесса</string>
+    <string name="system_info_reveal_confirm_message">В копию войдут чувствительные данные (имя устройства и имя пользователя, локальные адреса, хэш подписи, точки монтирования). Продолжить?</string>
 </resources>

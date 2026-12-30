@@ -45,7 +45,7 @@ function Get-BytesSha256 {
 function Read-CaptureRecords {
     param([string] $Root)
     $path = Join-Path $Root $script:CaptureRecordsRelative
-    if (-not (Test-Path -LiteralPath $path)) { return $null }
+    if (-not (Test-FileDoPath -Path $path)) { return $null }
     Read-HelpJson $path
 }
 
@@ -71,7 +71,7 @@ $script:TextExtensions = @('.xml', '.kt', '.kts', '.json', '.txt', '.md')
 
 function Get-NormalizedBytes {
     param([string] $Path)
-    $bytes = [System.IO.File]::ReadAllBytes($Path)
+    $bytes = (Read-FileDoBytes -Path $Path)
     if ([System.IO.Path]::GetExtension($Path).ToLowerInvariant() -notin $script:TextExtensions) { return , $bytes }
     # Latin-1 maps every byte to one character and back, so this drops byte 13 and nothing else, without a loop over the
     # bytes in the script (which took the gate past half a minute once the product had thirteen languages, DEVINF-0090).
@@ -85,13 +85,14 @@ function Get-NormalizedBytes {
 # input, because what the driver does on the screen decides what the picture shows. Text files hash without carriage
 # returns, so a checkout with other line endings gives the same hash.
 function Get-CaptureInputHash {
-    param([string] $Root, [hashtable] $Recipe, [string] $Locale)
+    # -Cache: file hashes shared by the calls of one read-only pass, so a file common to the locales is read once.
+    param([string] $Root, [hashtable] $Recipe, [string] $Locale, [hashtable] $Cache)
     $rootPrefix = $Root.TrimEnd('\', '/').Length + 1
     $regexes = @($Recipe.inputs.include | ForEach-Object { [regex]::new(([string]$_).Replace('{locale}', $Locale)) })
     $found = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($rootRelative in @($Recipe.inputs.roots)) {
         $dir = Join-Path $Root $rootRelative
-        if (-not (Test-Path -LiteralPath $dir)) { continue }
+        if (-not (Test-FileDoPath -Path $dir)) { continue }
         foreach ($file in @(Get-FileDoList -Path $dir)) {
             $relative = $file.FullName.Substring($rootPrefix).Replace('\', '/')
             foreach ($regex in $regexes) { if ($regex.IsMatch($relative)) { [void]$found.Add($relative); break } }
@@ -104,8 +105,13 @@ function Get-CaptureInputHash {
     $lines = [System.Text.StringBuilder]::new()
     foreach ($relative in $paths) {
         $full = Join-Path $Root $relative
-        if (-not (Test-Path -LiteralPath $full)) { throw "A capture input is missing: $relative" }
-        [void]$lines.Append($relative).Append('|').Append((Get-BytesSha256 (Get-NormalizedBytes $full))).Append("`n")
+        $sha = if ($null -ne $Cache) { $Cache[$full] }
+        if (-not $sha) {
+            if (-not (Test-FileDoPath -Path $full)) { throw "A capture input is missing: $relative" }
+            $sha = Get-BytesSha256 (Get-NormalizedBytes $full)
+            if ($null -ne $Cache) { $Cache[$full] = $sha }
+        }
+        [void]$lines.Append($relative).Append('|').Append($sha).Append("`n")
     }
     @{ Hash = (Get-BytesSha256 ([System.Text.UTF8Encoding]::new($false).GetBytes($lines.ToString()))); Count = $paths.Count; Files = $paths }
 }
@@ -164,7 +170,7 @@ function Resolve-Locator {
         'textRefFormat' {
             # The format string is escaped first, so its own punctuation is literal; the escaped %1\$d becomes a number and %% a percent sign.
             $format = [string](Resolve-StringRef -Root $Root -Module $Module -Locale $Locale -Key ([string]$Locator.value))
-            $body = [regex]::Escape($format) -replace '%1\\\$d', '\d+' -replace '%%', '%'
+            $body = [regex]::Escape($format) -replace '%1\\\$d', '\d+' -replace '%%', '%' -replace '\u00A0', '[ \u00A0]'
             $resolved.TextPattern = [regex]::new('^' + $body + '$')
         }
         'textRefAny' {
@@ -241,15 +247,26 @@ function Test-UiDumpShowsText {
 
 # Where a marker sits on the image, as percentages of the image: the vertical centre of the part, and horizontally its
 # left edge plus half a pin or half the part's width, whichever is smaller. With -Before the pin stands left of the part
-# (half a pin before its left edge, never outside the image), so the title of a menu entry stays readable. $null when the
-# part shows nothing.
+# (half a pin before its left edge, or -BeforeOffsetPercent when given and >= 0, never outside the image), so the title
+# of a menu entry stays readable (DEVINF-0242). With -RightInsetPercent (0..100) the pin sits that many percent in from
+# the part's right edge (clamped inside the part and frame, taking precedence over -Before), keeping leading icons and
+# labels on full-width rows unobstructed (DEVINF-0147). $null when the part shows nothing.
 function ConvertTo-PinPosition {
-    param([int[]] $Bounds, [int] $ScreenWidth, [int] $ScreenHeight, [switch] $Before)
+    param([int[]] $Bounds, [int] $ScreenWidth, [int] $ScreenHeight, [switch] $Before, [double] $RightInsetPercent = -1, [double] $BeforeOffsetPercent = -1)
     $visible = Get-VisibleBounds -Bounds $Bounds -ScreenWidth $ScreenWidth -ScreenHeight $ScreenHeight
     if ($null -eq $visible) { return $null }
     $widthPercent = ($visible[2] - $visible[0]) / $ScreenWidth * 100
     $left = $visible[0] / $ScreenWidth * 100
-    $x = if ($Before) { [Math]::Max($script:PinHalfPercent, $left - $script:PinHalfPercent) } else { $left + [Math]::Min($widthPercent / 2, $script:PinHalfPercent) }
+    $right = $visible[2] / $ScreenWidth * 100
+    $x = if ($RightInsetPercent -ge 0) {
+        $minX = $left + [Math]::Min($widthPercent / 2, $script:PinHalfPercent)
+        [Math]::Max($minX, [Math]::Min(100 - $script:PinHalfPercent, $right - $RightInsetPercent))
+    } elseif ($Before) {
+        $offset = if ($BeforeOffsetPercent -ge 0) { $BeforeOffsetPercent } else { $script:PinHalfPercent }
+        [Math]::Max($script:PinHalfPercent, $left - $offset)
+    } else {
+        $left + [Math]::Min($widthPercent / 2, $script:PinHalfPercent)
+    }
     $y = ($visible[1] + $visible[3]) / 2 / $ScreenHeight * 100
     @{ x = [Math]::Round($x, 2); y = [Math]::Round($y, 2) }
 }
@@ -364,7 +381,7 @@ function Save-CaptureResults {
     $dir = Split-Path -Parent $path
     New-FileDoDirectory -Path $dir
     $json = ([ordered]@{ schemaVersion = 1; records = $pagesOut } | ConvertTo-Json -Depth 10)
-    [System.IO.File]::WriteAllText($path, $json.Replace("`r`n", "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
+    Write-FileDoText -Path $path -Text ($json.Replace("`r`n", "`n") + "`n")
 }
 
 function Get-PageElementIds {
@@ -379,8 +396,8 @@ function Test-CapturePicture {
     foreach ($theme in $Themes) {
         $relative = Get-CaptureImageRelative -HelpId $HelpId -Locale $Locale -Theme $theme -Shot $Shot
         $path = Join-Path $Root $relative
-        if (-not (Test-Path -LiteralPath $path)) { $Problems.Add("$Tag has no image $relative"); continue }
-        $bytes = [System.IO.File]::ReadAllBytes($path)
+        if (-not (Test-FileDoPath -Path $path)) { $Problems.Add("$Tag has no image $relative"); continue }
+        $bytes = (Read-FileDoBytes -Path $path)
         $size = Get-PngSize $bytes
         if ($null -eq $size) { $Problems.Add("$relative is not a PNG"); continue }
         if ($size.Width -ne [int]$Picture.image.width -or $size.Height -ne [int]$Picture.image.height) {

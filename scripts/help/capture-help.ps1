@@ -78,12 +78,17 @@ trap {
 
 . (Join-Path $PSScriptRoot '_help.ps1')
 
+# The pause between two looks at the screen; a self-test declares its own Wait-WalkPause before it calls this script.
+if (-not (Get-Command Wait-WalkPause -ErrorAction SilentlyContinue)) {
+    function Wait-WalkPause { Wait-FileDoDuration -Duration '1s' }
+}
+
 $map = Get-HelpMap -Root $Root
 $pages = Get-HelpPageSources -Root $Root -Map $map
 $recipes = Read-CaptureRecipes -Root $Root
-$locales = if ($Locale.Count -gt 0) { @($Locale) } else { @($script:HelpLocales) }
+$locales = @(if ($Locale.Count -gt 0) { $Locale } else { $script:HelpLocales })
 foreach ($l in $locales) { if ($l -notin $script:HelpLocales) { throw "Locale '$l' is not shipped (en, ru, uk)" } }
-$selected = if ($Page.Count -gt 0) { @($Page) } else { @($pages.Keys) }
+$selected = @(if ($Page.Count -gt 0) { $Page } else { $pages.Keys })
 foreach ($p in $selected) { if (-not $pages.Contains($p)) { throw "Page '$p' is not in the help map" } }
 
 $mapRows = @{}
@@ -106,6 +111,21 @@ function Get-ElementLocators {
     $locators
 }
 
+# Validates a recipe-level or shot-level pinRightInset object (DEVINF-0147, DEVINF-0242).
+function Test-PinRightInset {
+    param([object] $Map, [string[]] $AllowedIds, [string[]] $PageElementIds, [string] $OwnerTag, [System.Collections.Generic.List[string]] $Problems)
+    if ($Map -isnot [System.Collections.IDictionary]) {
+        $Problems.Add("$OwnerTag pinRightInset must be an object mapping element id to percent")
+        return
+    }
+    foreach ($key in $Map.Keys) {
+        $inset = $Map[$key]
+        if ($key -notin $PageElementIds) { $Problems.Add("$OwnerTag pinRightInset names '$key', which is not an element of the page") }
+        elseif ($null -ne $AllowedIds -and $key -notin $AllowedIds) { $Problems.Add("$OwnerTag pinRightInset names '$key', which the shot does not locate") }
+        elseif (($inset -is [bool]) -or ($inset -isnot [ValueType]) -or [double]$inset -lt 0 -or [double]$inset -gt 100) { $Problems.Add("$OwnerTag pinRightInset for '$key' must be a number in 0..100") }
+    }
+}
+
 # The further pictures of a recipe, checked: each has a name of its own, steps, a language proof and locators of elements
 # of the page.
 function Get-RecipeShots {
@@ -120,25 +140,39 @@ function Get-RecipeShots {
         foreach ($element in $shot.locate.Keys) {
             if ($element -notin $ElementIds) { $Problems.Add("$tag locates '$element', which is not an element of the page") }
         }
+        if ($shot.ContainsKey('pinRightInset')) {
+            Test-PinRightInset -Map $shot.pinRightInset -AllowedIds @($shot.locate.Keys) -PageElementIds $ElementIds -OwnerTag $tag -Problems $Problems
+        }
+        if ($shot.ContainsKey('pinBeforeOffset')) {
+            if (-not ($shot.ContainsKey('pin') -and $shot['pin'] -eq 'before')) { $Problems.Add("$tag pinBeforeOffset requires pin 'before'") }
+            elseif (($shot.pinBeforeOffset -is [bool]) -or ($shot.pinBeforeOffset -isnot [ValueType]) -or [double]$shot.pinBeforeOffset -lt 0 -or [double]$shot.pinBeforeOffset -gt 100) {
+                $Problems.Add("$tag pinBeforeOffset must be a number in 0..100")
+            }
+        }
         $shot
     }
 }
 
 # ------------------------------------------------------------------------------------------------ the plan
 $plan = [System.Collections.Generic.List[hashtable]]::new()
+$inputCache = @{}
 $incomplete = [System.Collections.Generic.List[string]]::new()
 foreach ($pageId in $selected) {
     $recipe = $recipes.pages[[string]$pageId]
     if ($null -eq $recipe) { throw "capture-recipes.json has no recipe for page '$pageId'" }
     $source = $pages[$pageId]
+    $elementIds = Get-PageElementIds $source
     $locators = Get-ElementLocators -PageSource $source -Recipe $recipe -MapRow $mapRows[$pageId]
-    $shots = @(Get-RecipeShots -Recipe $recipe -PageId $pageId -ElementIds (Get-PageElementIds $source) -Problems $incomplete)
+    $shots = @(Get-RecipeShots -Recipe $recipe -PageId $pageId -ElementIds $elementIds -Problems $incomplete)
+    if ($recipe.ContainsKey('pinRightInset')) {
+        Test-PinRightInset -Map $recipe.pinRightInset -AllowedIds $null -PageElementIds $elementIds -OwnerTag "page '$pageId'" -Problems $incomplete
+    }
     foreach ($id in $locators.Keys) {
         if ($null -eq $locators[$id] -and @($shots | Where-Object { $_.locate.ContainsKey($id) }).Count -eq 0) { $incomplete.Add("page '$pageId' element '$id' has no locator (no recipe entry and no view in the help map)") }
     }
     $apk = Join-Path $Root ([string]$recipe.apk)
     $hashes = @{}
-    foreach ($l in $locales) { $hashes[$l] = Get-CaptureInputHash -Root $Root -Recipe $recipe -Locale $l }
+    foreach ($l in $locales) { $hashes[$l] = Get-CaptureInputHash -Root $Root -Recipe $recipe -Locale $l -Cache $inputCache }
     $plan.Add(@{ PageId = $pageId; Recipe = $recipe; Source = $source; Locators = $locators; Shots = $shots; Apk = $apk; Hashes = $hashes })
 }
 
@@ -161,7 +195,7 @@ if ($DryRun) {
     foreach ($item in $plan) {
         $recipe = $item.Recipe
         Write-Host "page $($item.PageId): module $($recipe.module), package $($recipe.package), profile $($recipe.deviceProfile), themes $(@($recipe.themes) -join '+'), locales $($locales -join '+')"
-        Write-Host "  package file: $($recipe.apk) ($(if (Test-Path -LiteralPath $item.Apk) { 'present, ' + (Get-Item -LiteralPath $item.Apk).LastWriteTime.ToString('yyyy-MM-dd HH:mm') } else { 'not built yet' }))"
+        Write-Host "  package file: $($recipe.apk) ($(if (Test-FileDoPath -Path $item.Apk) { 'present, ' + (Get-FileDoFileInfo -Path $item.Apk).LastWriteTime.ToString('yyyy-MM-dd HH:mm') } else { 'not built yet' }))"
         foreach ($l in $locales) { Write-Host "  inputs $l`: $($item.Hashes[$l].Count) files, hash $($item.Hashes[$l].Hash.Substring(0, 16))" }
         foreach ($id in $item.Locators.Keys) {
             $loc = $item.Locators[$id]
@@ -188,13 +222,13 @@ if ($incomplete.Count -gt 0) {
 # ------------------------------------------------------------------------------------------------ the device
 if ($Adb -eq '') {
     $properties = Join-Path $Root 'local.properties'
-    if (-not (Test-Path -LiteralPath $properties)) { throw 'No -Adb and no local.properties with sdk.dir' }
-    $line = Get-Content -LiteralPath $properties | Where-Object { $_ -match '^\s*sdk\.dir\s*=' } | Select-Object -First 1
+    if (-not (Test-FileDoPath -Path $properties)) { throw 'No -Adb and no local.properties with sdk.dir' }
+    $line = Read-FileDoLines -Path $properties | Where-Object { $_ -match '^\s*sdk\.dir\s*=' } | Select-Object -First 1
     if (-not $line) { throw 'local.properties has no sdk.dir' }
     $sdk = ([regex]::Replace(($line -split '=', 2)[1].Trim(), '\\(.)', '$1'))
     $Adb = Join-Path $sdk 'platform-tools/adb.exe'
 }
-if (-not (Test-Path -LiteralPath $Adb)) { throw "adb not found at $Adb" }
+if (-not (Test-FileDoPath -Path $Adb)) { throw "adb not found at $Adb" }
 Add-Type -AssemblyName System.Drawing
 
 function Invoke-Adb {
@@ -205,7 +239,7 @@ function Invoke-Adb {
 }
 
 $scratch = Join-Path $Root 'temp/S0032/capture'
-if (Test-Path -LiteralPath $scratch) { Remove-FileDoItem -Path $scratch -Permanent }
+if (Test-FileDoPath -Path $scratch) { Remove-FileDoItem -Path $scratch -Permanent }
 New-FileDoDirectory -Path $scratch
 
 function Get-DeviceDump {
@@ -226,7 +260,7 @@ function Get-DeviceDump {
                 throw "uiautomator dump failed for '$Name' (exit $dumpExit): $said"
             }
             [void](Invoke-Adb $Serial @('pull', '/sdcard/deviceinfo-help-dump.xml', $local))
-            return , (ConvertFrom-UiDump -Xml ([System.IO.File]::ReadAllText($local)))
+            return , (ConvertFrom-UiDump -Xml ((Read-FileDoText -Path $local)))
         } catch {
             $detail = $_.Exception.Message
             if ($dumpOutput -ne '' -and -not $detail.Contains($dumpOutput)) {
@@ -235,7 +269,7 @@ function Get-DeviceDump {
                 $detail = "$detail (uiautomator dump exit $dumpExit printed nothing)"
             }
             if ($try -ge 6) { throw $detail }
-            Start-Sleep -Seconds 1
+            Wait-WalkPause
         }
     }
 }
@@ -247,10 +281,10 @@ function Get-SettledDump {
     $previous = $null
     for ($attempt = 1; $attempt -le 10; $attempt++) {
         $nodes = Get-DeviceDump $Serial $Name
-        $text = [System.IO.File]::ReadAllText((Join-Path $scratch "$Name.xml"))
+        $text = (Read-FileDoText -Path (Join-Path $scratch "$Name.xml"))
         if ($text -ceq $previous) { return , $nodes }
         $previous = $text
-        Start-Sleep -Seconds 1
+        Wait-WalkPause
     }
     throw "The screen of '$Serial' never settled ($Name)"
 }
@@ -314,7 +348,7 @@ function Get-Picture {
     $launchProof = @($launchKeys | ForEach-Object { Resolve-StringRef -Root $Root -Module $Recipe.module -Locale $Locale -Key ([string]$_) })
     $nodes = $null
     for ($attempt = 1; $attempt -le 10; $attempt++) {
-        Start-Sleep -Seconds 1
+        Wait-WalkPause
         $nodes = Get-DeviceDump $Serial "$Stem-start"
         if (Test-UiDumpShowsText -Nodes $nodes -Texts $launchProof) { break }
         $nodes = $null
@@ -339,14 +373,14 @@ function Get-Picture {
                 }
                 $target = Find-UiNode -Nodes $nodes -Resolved (Resolve-Locator -Root $Root -Module $Recipe.module -Locale $Locale -Locator $step.find) -ScreenWidth $ScreenWidth -ScreenHeight $ScreenHeight
                 if ($null -ne $target) { break }
-                Start-Sleep -Seconds 1
+                Wait-WalkPause
                 $nodes = Get-SettledDump $Serial "$Stem-step$stepIndex-wait"
             }
             if ($skip) { continue }
             if ($null -eq $target) { throw 'target is not on the screen' }
             $cx = [int](($target.Bounds[0] + $target.Bounds[2]) / 2); $cy = [int](($target.Bounds[1] + $target.Bounds[3]) / 2)
             [void](Invoke-Adb $Serial @('shell', 'input', 'tap', "$cx", "$cy"))
-            Start-Sleep -Seconds 1
+            Wait-WalkPause
             $nodes = Get-SettledDump $Serial "$Stem-step$stepIndex-after"
         } catch {
             throw "$stepTag`: $($_.Exception.Message)"
@@ -371,13 +405,14 @@ function Get-Picture {
 
 # The pin of every listed element the picture shows, in the order of the ids.
 function Get-Pins {
-    param([string[]] $Ids, [System.Collections.IDictionary] $Locators, [object[]] $Nodes, [string] $Module, [string] $Locale, [int] $ScreenWidth, [int] $ScreenHeight, [switch] $Before)
+    param([string[]] $Ids, [System.Collections.IDictionary] $Locators, [object[]] $Nodes, [string] $Module, [string] $Locale, [int] $ScreenWidth, [int] $ScreenHeight, [switch] $Before, [System.Collections.IDictionary] $RightInsets = $null, [double] $BeforeOffsetPercent = -1)
     $pins = [ordered]@{}
     foreach ($id in $Ids) {
         if (-not $Locators.Contains($id) -or $null -eq $Locators[$id]) { continue }
         $node = Find-UiNode -Nodes $Nodes -Resolved (Resolve-Locator -Root $Root -Module $Module -Locale $Locale -Locator $Locators[$id]) -ScreenWidth $ScreenWidth -ScreenHeight $ScreenHeight
         if ($null -eq $node) { continue }
-        $position = ConvertTo-PinPosition -Bounds $node.Bounds -ScreenWidth $ScreenWidth -ScreenHeight $ScreenHeight -Before:$Before
+        $rightInset = if ($null -ne $RightInsets -and $RightInsets.Contains($id)) { [double]$RightInsets[$id] } else { -1 }
+        $position = ConvertTo-PinPosition -Bounds $node.Bounds -ScreenWidth $ScreenWidth -ScreenHeight $ScreenHeight -Before:$Before -RightInsetPercent $rightInset -BeforeOffsetPercent $BeforeOffsetPercent
         if ($null -ne $position) { $pins[$id] = $position }
     }
     $pins
@@ -397,8 +432,8 @@ function Assert-SamePins {
 
 $sentinel = ''
 $gradleProperties = Join-Path $Root 'gradle.properties'
-if (Test-Path -LiteralPath $gradleProperties) {
-    $line = Get-Content -LiteralPath $gradleProperties | Where-Object { $_ -match '^\s*deviceinfo\.sentinel\.versionName\s*=' } | Select-Object -First 1
+if (Test-FileDoPath -Path $gradleProperties) {
+    $line = Read-FileDoLines -Path $gradleProperties | Where-Object { $_ -match '^\s*deviceinfo\.sentinel\.versionName\s*=' } | Select-Object -First 1
     if ($line) { $sentinel = ($line -split '=', 2)[1].Trim() }
 }
 
@@ -433,15 +468,15 @@ try {
         if (($recipe.module -eq 'wear') -ne $isWatch) { throw "Device '$serial' ($characteristics) does not match the $($recipe.module) page '$pageId'" }
 
         if (-not $NoInstall) {
-            if (-not (Test-Path -LiteralPath $item.Apk)) { throw "The package $($recipe.apk) is not built (.\gradlew.bat :phone:assembleDebug :wear:assembleDebug)" }
+            if (-not (Test-FileDoPath -Path $item.Apk)) { throw "The package $($recipe.apk) is not built (.\gradlew.bat :phone:assembleDebug :wear:assembleDebug)" }
             $newestInput = [datetime]::MinValue
             foreach ($l in $locales) {
                 foreach ($relative in $item.Hashes[$l].Files) {
-                    $time = (Get-Item -LiteralPath (Join-Path $Root $relative)).LastWriteTime
+                    $time = (Get-FileDoFileInfo -Path (Join-Path $Root $relative)).LastWriteTime
                     if ($time -gt $newestInput) { $newestInput = $time }
                 }
             }
-            if ((Get-Item -LiteralPath $item.Apk).LastWriteTime -lt $newestInput) {
+            if ((Get-FileDoFileInfo -Path $item.Apk).LastWriteTime -lt $newestInput) {
                 throw "The package $($recipe.apk) is older than its inputs (newest change $($newestInput.ToString('yyyy-MM-dd HH:mm:ss'))): rebuild it"
             }
             [void](Invoke-Adb $serial @('install', '-r', '-g', $item.Apk))
@@ -469,8 +504,9 @@ try {
                 $onDevice = @{ Serial = $serial; Recipe = $recipe; Locale = $l; Theme = $theme; ScreenWidth = $screenW; ScreenHeight = $screenH }
                 $onScreen = @{ Module = $recipe.module; Locale = $l; ScreenWidth = $screenW; ScreenHeight = $screenH }
 
+                $rightInsets = if ($recipe.ContainsKey('pinRightInset')) { $recipe.pinRightInset } else { $null }
                 $main = Get-Picture @onDevice -Picture $recipe -Tag $tag -Stem "$pageId-$l-$theme"
-                $pins = Get-Pins @onScreen -Ids $elementIds -Locators $item.Locators -Nodes $main.Nodes
+                $pins = Get-Pins @onScreen -Ids $elementIds -Locators $item.Locators -Nodes $main.Nodes -RightInsets $rightInsets
                 $absent = @($elementIds | Where-Object { -not $pins.Contains($_) })
                 $scaled = Join-Path $scratch "$pageId-$l-$theme.png"
                 $dimensions = Save-ScaledPng -From $main.Raw -To $scaled -MaxWidth ([int]$recipes.scaleMaxWidth)
@@ -480,7 +516,9 @@ try {
                 foreach ($shot in $item.Shots) {
                     $shotId = [string]$shot.id
                     $further = Get-Picture @onDevice -Picture $shot -Tag "$tag/$shotId" -Stem "$pageId-$l-$theme-$shotId"
-                    $found = Get-Pins @onScreen -Ids $missing -Locators $shot.locate -Nodes $further.Nodes -Before:($shot['pin'] -eq 'before')
+                    $shotRightInsets = if ($shot.ContainsKey('pinRightInset')) { $shot.pinRightInset } else { $null }
+                    $shotBeforeOffset = if ($shot.ContainsKey('pinBeforeOffset')) { [double]$shot.pinBeforeOffset } else { -1 }
+                    $found = Get-Pins @onScreen -Ids $missing -Locators $shot.locate -Nodes $further.Nodes -Before:($shot.ContainsKey('pin') -and $shot['pin'] -eq 'before') -RightInsets $shotRightInsets -BeforeOffsetPercent $shotBeforeOffset
                     if ($found.Count -eq 0) { throw "$tag/$shotId`: the picture shows none of the parts it is taken for ($($missing -join ', '))" }
                     $missing = @($missing | Where-Object { -not $found.Contains($_) })
                     $shotScaled = Join-Path $scratch "$pageId-$l-$theme-$shotId.png"

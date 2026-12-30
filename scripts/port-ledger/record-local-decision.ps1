@@ -31,7 +31,7 @@ if ($day -notmatch '^\d{4}-\d{2}-\d{2}$') { throw 'Date must be yyyy-MM-dd.' }
 $destination = ConvertTo-RelativeLedgerPath $Destination 'Destination'
 $root = Get-DestinationRoot $DestinationRoot
 $file = Join-Path $root $destination
-if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Destination '$destination' does not exist." }
+if (-not (Test-FileDoPath -Path $file -PathType Leaf)) { throw "Destination '$destination' does not exist." }
 $rows = Read-LedgerRows (Get-LedgerFile $Ledger)
 $matching = @($rows | Where-Object { $_.destination -eq $destination })
 if ($matching.Count -eq 0) { throw "No ledger row names '$destination'." }
@@ -57,7 +57,7 @@ $lines = @($existing.Values | Sort-Object { $_.destination }, { $_.destinationSh
 $parent = Split-Path -Parent $decisionsPath
 if ($parent) { New-FileDoDirectory -Path $parent }
 $staging = "$decisionsPath.writetmp"
-[System.IO.File]::WriteAllText($staging, (($lines -join "`n") + "`n"), [System.Text.UTF8Encoding]::new($false))
+Write-FileDoText -Path $staging -Text (($lines -join "`n") + "`n")
 Move-FileDoItem -Source $staging -Destination $decisionsPath -Replace -Permanent
 Write-Host "Classified $destination as $Classification (hash $($hash.Substring(0, 12)))."
 exit 0

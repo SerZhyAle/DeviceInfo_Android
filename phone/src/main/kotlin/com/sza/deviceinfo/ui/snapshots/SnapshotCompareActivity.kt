@@ -3,8 +3,10 @@ package com.sza.deviceinfo.ui.snapshots
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
 import android.widget.CheckBox
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -21,6 +23,7 @@ import com.sza.deviceinfo.data.local.snapshots.SnapshotStore
 import com.sza.deviceinfo.databinding.ActivitySnapshotsBinding
 import com.sza.deviceinfo.ui.common.ColorThemePrefs
 import com.sza.deviceinfo.ui.common.InterfaceScale
+import com.sza.deviceinfo.ui.common.RemoteAction
 import com.sza.deviceinfo.ui.common.TvDevice
 import com.sza.deviceinfo.ui.systeminfo.helpers.SystemInfoDialogManager
 import com.sza.deviceinfo.util.applySystemBarInsetPadding
@@ -81,6 +84,22 @@ class SnapshotCompareActivity : AppCompatActivity() {
         outState.putBoolean(STATE_HIDE_LIVE, hideLive)
     }
 
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        when (TvDevice.resolveRemoteAction(keyCode, event?.repeatCount ?: 0)) {
+            RemoteAction.OPEN_MENU -> {
+                if (TvDevice.showOverflowMenu(binding.snapshotsToolbar)) return true
+            }
+            RemoteAction.PAGE_UP -> {
+                if (TvDevice.scrollPage(binding.snapshotsContent.parent as? ScrollView, up = true)) return true
+            }
+            RemoteAction.PAGE_DOWN -> {
+                if (TvDevice.scrollPage(binding.snapshotsContent.parent as? ScrollView, up = false)) return true
+            }
+            else -> Unit
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
     private fun load() {
         val store = SnapshotStore(this)
         val from = intent.getStringExtra(EXTRA_FROM)?.let(store::load)
@@ -97,7 +116,9 @@ class SnapshotCompareActivity : AppCompatActivity() {
         if (to != null) {
             sides = Sides(
                 SnapshotTexts.name(this, from), SnapshotTexts.name(this, to),
-                from.sections, to.sections, from.volatileFields + to.volatileFields,
+                from.sections, to.sections,
+                // The current list covers rows that a snapshot saved by an earlier build did not record as live.
+                from.volatileFields + to.volatileFields + VolatileFields.labelsOf { getString(it) },
             )
             render()
             return

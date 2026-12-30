@@ -60,6 +60,14 @@ class TvDeviceTest {
     }
 
     @Test
+    fun `pageScrollStepPx returns 75 percent of positive height with 1px floor and 0 when unmeasured`() {
+        assertEquals(0, TvDevice.pageScrollStepPx(0))
+        assertEquals(0, TvDevice.pageScrollStepPx(-100))
+        assertEquals(1, TvDevice.pageScrollStepPx(1))
+        assertEquals(750, TvDevice.pageScrollStepPx(1000))
+    }
+
+    @Test
     fun `notification prompt policy suppresses unsolicited first-open prompt on TV`() {
         assertTrue(
             NotificationPromptPolicy.shouldExplainOnOpen(

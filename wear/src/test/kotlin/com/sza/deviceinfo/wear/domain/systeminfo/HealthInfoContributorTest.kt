@@ -73,6 +73,15 @@ class HealthInfoContributorTest {
     }
 
     @Test
+    fun `battery temperature includes the degree symbol`() = runTest {
+        val warm = FakeWearHealthDataSource().apply { batteryTemperatureDeciCelsius = 250 }
+        val cold = FakeWearHealthDataSource().apply { batteryTemperatureDeciCelsius = -5 }
+
+        assertEquals("25.0 \u00B0C", textOf(health(warm), R.string.system_info_health_battery_temp))
+        assertEquals("-0.5 \u00B0C", textOf(health(cold), R.string.system_info_health_battery_temp))
+    }
+
+    @Test
     fun `a restricted background reads differently from a normal one`() = runTest {
         val limited = FakeWearHealthDataSource().apply { backgroundRestricted = true }
         val normal = FakeWearHealthDataSource().apply { backgroundRestricted = false }

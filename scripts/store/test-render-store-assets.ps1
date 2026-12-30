@@ -42,7 +42,7 @@ function Add-Expectation {
 
 function Get-WriteTimes {
     param([string]$Root)
-    (@($targets | ForEach-Object { (Get-Item -LiteralPath (Join-Path $Root $_)).LastWriteTimeUtc.Ticks }) -join ',')
+    (@($targets | ForEach-Object { (Get-FileDoFileInfo -Path (Join-Path $Root $_)).LastWriteTimeUtc.Ticks }) -join ',')
 }
 
 # Writes a copy of the feature graphic with one pixel changed at the corner (background); the other pixels are copied.
@@ -50,7 +50,7 @@ function Get-WriteTimes {
 # save over that same path then fails with a generic GDI+ error.
 function Write-AlteredFeature {
     param([string]$Path)
-    $stream = [System.IO.MemoryStream]::new([System.IO.File]::ReadAllBytes($Path))
+    $stream = [System.IO.MemoryStream]::new(([byte[]](Read-FileDoBytes -Path ($Path))))
     try {
         $src = [System.Drawing.Bitmap]::new($stream)
         try {
@@ -81,7 +81,7 @@ try {
 
     Write-AlteredFeature -Path (Join-Path $altered $feature)
     Remove-FileDoItem -Path (Join-Path $missing $feature) -Permanent
-    [System.IO.File]::WriteAllText((Join-Path $corrupt $feature), 'not a png')
+    Write-FileDoText -Path (Join-Path $corrupt $feature) -Text 'not a png'
 
     $stampBefore = Get-WriteTimes $repo
 
@@ -146,7 +146,7 @@ else {
 
 # The scratch folder is removed after the verdict has been written; a folder that cannot be removed is named and does
 # not change the verdict.
-if (Test-Path -LiteralPath $work) {
+if (Test-FileDoPath -Path $work) {
     try { Remove-FileDoItem -Path $work -Permanent }
     catch { Write-Host "note: the scratch folder $work was left behind: $($_.Exception.Message)" }
 }

@@ -19,13 +19,13 @@ class StatusTileTextTest {
     @Test
     fun `battery shows level and temperature together`() {
         val readings = none.copy(batteryPercent = 87, batteryTemperatureDeciCelsius = 312)
-        assertEquals("87%, 31.2 C", StatusTileText.battery(readings))
+        assertEquals("87%, 31.2 \u00B0C", StatusTileText.battery(readings))
     }
 
     @Test
     fun `battery shows the half the watch answered`() {
         assertEquals("64%", StatusTileText.battery(none.copy(batteryPercent = 64)))
-        assertEquals("28.0 C", StatusTileText.battery(none.copy(batteryTemperatureDeciCelsius = 280)))
+        assertEquals("28.0 \u00B0C", StatusTileText.battery(none.copy(batteryTemperatureDeciCelsius = 280)))
     }
 
     @Test

@@ -3,5 +3,6 @@ plugins {
 }
 
 dependencies {
+    implementation(libs.sza.android.conventions)
     testImplementation(libs.junit)
 }

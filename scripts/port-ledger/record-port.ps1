@@ -61,8 +61,8 @@ $destinationRel = ConvertTo-RelativeLedgerPath $Destination 'Destination'
 $sourceFile = Join-Path (Get-SourceRoot $SourceRoot) $sourceRel
 $destinationRootResolved = Get-DestinationRoot $DestinationRoot
 $destinationFile = Join-Path $destinationRootResolved $destinationRel
-if (-not (Test-Path -LiteralPath $sourceFile -PathType Leaf)) { throw "Source file '$sourceRel' does not exist upstream." }
-if (-not (Test-Path -LiteralPath $destinationFile -PathType Leaf)) { throw "Destination file '$destinationRel' does not exist here." }
+if (-not (Test-FileDoPath -Path $sourceFile -PathType Leaf)) { throw "Source file '$sourceRel' does not exist upstream." }
+if (-not (Test-FileDoPath -Path $destinationFile -PathType Leaf)) { throw "Destination file '$destinationRel' does not exist here." }
 
 $ledgerPath = Get-LedgerFile $Ledger
 $rows = Read-LedgerRows $ledgerPath

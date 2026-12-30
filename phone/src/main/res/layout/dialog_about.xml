@@ -1,13 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The phone About dialog body (ABOUT-PAGE 1.1 rules 2 to 7, DEVINF-0076 / DEVINF-0077 / DEVINF-0098):
-     structured Material 3 layout with app icon, version, description, author block (Serhii Zhyhunenko in Latin
-     and https://sza.od.ua readable as text), Wear OS companion card (rule 7), and two-line resource link rows
-     with single-line ellipsized URLs so addresses never break awkwardly mid-path. -->
+<!-- The phone About dialog body (ABOUT-PAGE 1.1 rules 2 to 7, DEVINF-0076 / DEVINF-0077 / DEVINF-0098 / DEVINF-0241):
+     structured Material 3 layout with persistent scroll cues when overflowing, app icon, version, description,
+     author block (Serhii Zhyhunenko in Latin and https://sza.od.ua readable as text), Wear OS companion card with
+     distinct action wording (rule 7), and two-line resource link rows with boundary-wrapped untruncated URLs. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/aboutScrollView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:clipToPadding="false">
+    android:clipToPadding="false"
+    android:fadeScrollbars="false"
+    android:fadingEdgeLength="24dp"
+    android:requiresFadingEdge="vertical"
+    android:scrollIndicators="top|bottom"
+    android:scrollbarStyle="outsideOverlay"
+    android:scrollbars="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -16,7 +23,7 @@
         android:paddingStart="?attr/dialogPreferredPadding"
         android:paddingTop="12dp"
         android:paddingEnd="?attr/dialogPreferredPadding"
-        android:paddingBottom="8dp">
+        android:paddingBottom="12dp">
 
         <!-- App icon, version and author credit -->
         <LinearLayout
@@ -42,16 +49,20 @@
                     android:id="@+id/tvAboutVersion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:textAlignment="viewStart"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textDirection="locale" />
 
                 <TextView
                     android:id="@+id/tvAboutAuthor"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:textAlignment="viewStart"
                     android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textDirection="locale" />
             </LinearLayout>
         </LinearLayout>
 
@@ -62,8 +73,10 @@
             android:layout_marginTop="12dp"
             android:lineSpacingMultiplier="1.15"
             android:text="@string/sysinfo_about_description"
+            android:textAlignment="viewStart"
             android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textDirection="locale" />
 
         <TextView
             android:id="@+id/tvAboutAuthorSite"
@@ -76,15 +89,18 @@
             android:focusable="true"
             android:foreground="@drawable/focus_button_background"
             android:gravity="center_vertical"
+            android:hyphenationFrequency="none"
             android:minHeight="@dimen/touch_target_min_height"
             android:paddingHorizontal="4dp"
             android:text="@string/sysinfo_about_author_site"
+            android:textAlignment="viewStart"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorPrimary"
+            android:textDirection="ltr"
             app:drawableStartCompat="@drawable/ic_internet"
             app:drawableTint="?attr/colorPrimary" />
 
-        <!-- Wear OS companion card (ABOUT-PAGE 1.1 rule 7) -->
+        <!-- Wear OS companion card (ABOUT-PAGE 1.1 rule 7; DEVINF-0261 stateful rounded focus stroke) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardAboutWatchApp"
             android:layout_width="match_parent"
@@ -92,11 +108,11 @@
             android:layout_marginTop="8dp"
             android:clickable="true"
             android:focusable="true"
-            android:foreground="@drawable/focus_button_background"
             app:cardBackgroundColor="?attr/colorSurfaceVariant"
             app:cardCornerRadius="12dp"
             app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:strokeColor="@color/focus_card_stroke"
+            app:strokeWidth="2dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -111,18 +127,32 @@
                     android:layout_height="wrap_content"
                     android:lineSpacingMultiplier="1.15"
                     android:text="@string/sysinfo_about_watch_app"
+                    android:textAlignment="viewStart"
                     android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textDirection="locale" />
+
+                <TextView
+                    android:id="@+id/tvAboutWatchAppAction"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/sysinfo_about_watch_app_open_page"
+                    android:textAlignment="viewStart"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorPrimary"
+                    android:textDirection="locale" />
 
                 <TextView
                     android:id="@+id/tvAboutWatchAppLink"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textColor="?attr/colorPrimary" />
+                    android:layout_marginTop="2dp"
+                    android:hyphenationFrequency="none"
+                    android:textAlignment="viewStart"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorPrimary"
+                    android:textDirection="ltr" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -165,19 +195,20 @@
                     android:id="@+id/tvAboutProductPageLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    android:textAlignment="viewStart"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textDirection="locale" />
 
                 <TextView
                     android:id="@+id/tvAboutProductPage"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    android:hyphenationFrequency="none"
+                    android:textAlignment="viewStart"
                     android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorPrimary" />
+                    android:textColor="?attr/colorPrimary"
+                    android:textDirection="ltr" />
             </LinearLayout>
         </LinearLayout>
 
@@ -213,19 +244,20 @@
                     android:id="@+id/tvAboutHelpLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    android:textAlignment="viewStart"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textDirection="locale" />
 
                 <TextView
                     android:id="@+id/tvAboutHelp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    android:hyphenationFrequency="none"
+                    android:textAlignment="viewStart"
                     android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorPrimary" />
+                    android:textColor="?attr/colorPrimary"
+                    android:textDirection="ltr" />
             </LinearLayout>
         </LinearLayout>
 
@@ -261,19 +293,20 @@
                     android:id="@+id/tvAboutPrivacyLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    android:textAlignment="viewStart"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textDirection="locale" />
 
                 <TextView
                     android:id="@+id/tvAboutPrivacy"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    android:hyphenationFrequency="none"
+                    android:textAlignment="viewStart"
                     android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorPrimary" />
+                    android:textColor="?attr/colorPrimary"
+                    android:textDirection="ltr" />
             </LinearLayout>
         </LinearLayout>
 
@@ -309,19 +342,20 @@
                     android:id="@+id/tvAboutLicenseLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    android:textAlignment="viewStart"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textDirection="locale" />
 
                 <TextView
                     android:id="@+id/tvAboutLicense"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    android:hyphenationFrequency="none"
+                    android:textAlignment="viewStart"
                     android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorPrimary" />
+                    android:textColor="?attr/colorPrimary"
+                    android:textDirection="ltr" />
             </LinearLayout>
         </LinearLayout>
 
@@ -357,19 +391,20 @@
                     android:id="@+id/tvAboutSourceLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    android:textAlignment="viewStart"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textDirection="locale" />
 
                 <TextView
                     android:id="@+id/tvAboutSource"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    android:hyphenationFrequency="none"
+                    android:textAlignment="viewStart"
                     android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorPrimary" />
+                    android:textColor="?attr/colorPrimary"
+                    android:textDirection="ltr" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

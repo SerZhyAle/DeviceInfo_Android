@@ -72,12 +72,12 @@ function Find-GlobMatches {
     foreach ($glob in $Globs) {
         if ($glob -notmatch '[*?]') {
             $literal = Join-Path $normRoot ($glob -replace '/', '\')
-            if (Test-Path -LiteralPath $literal -PathType Leaf) { [void]$found.Add($glob) }
+            if (Test-FileDoPath -Path $literal -PathType Leaf) { [void]$found.Add($glob) }
             continue
         }
         $walk = Get-GlobWalkRoot $glob
         $start = if ($walk) { Join-Path $normRoot $walk } else { $normRoot }
-        if (-not (Test-Path -LiteralPath $start -PathType Container)) { continue }
+        if (-not (Test-FileDoPath -Path $start -PathType Container)) { continue }
         $startKey = [IO.Path]::GetFullPath($start)
         if (-not $listCache.ContainsKey($startKey)) {
             $listCache[$startKey] = @(Get-FileDoList -Path $start)
@@ -95,8 +95,8 @@ function Find-GlobMatches {
 
 function Read-ScopeFile {
     param([Parameter(Mandatory)][string] $Path)
-    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "Scope file '$Path' not found." }
-    try { $scope = [System.IO.File]::ReadAllText($Path) | ConvertFrom-Json -AsHashtable -ErrorAction Stop }
+    if (-not (Test-FileDoPath -Path $Path -PathType Leaf)) { throw "Scope file '$Path' not found." }
+    try { $scope = (Read-FileDoText -Path $Path) | ConvertFrom-Json -AsHashtable -ErrorAction Stop }
     catch { throw "$Path is not valid JSON: $($_.Exception.Message)" }
     if ($scope -isnot [hashtable]) { throw "$Path must hold one JSON object." }
 
@@ -129,9 +129,9 @@ function Read-DecisionRows {
     # A missing or empty decisions file is valid: nothing was decided yet.
     param([Parameter(Mandatory)][string] $Path)
     $rows = [System.Collections.Generic.List[hashtable]]::new()
-    if (-not (Test-Path -LiteralPath $Path)) { return , $rows }
+    if (-not (Test-FileDoPath -Path $Path)) { return , $rows }
     $lineNumber = 0
-    foreach ($line in [System.IO.File]::ReadAllLines($Path)) {
+    foreach ($line in (Read-FileDoLines -Path $Path)) {
         $lineNumber++
         if ([string]::IsNullOrWhiteSpace($line)) { continue }
         try { $row = $line | ConvertFrom-Json -AsHashtable -ErrorAction Stop }
@@ -164,7 +164,7 @@ function Write-DecisionRows {
     $directory = Split-Path -Parent $Path
     if ($directory) { New-FileDoDirectory -Path $directory }
     $staging = "$Path.writetmp"
-    [System.IO.File]::WriteAllText($staging, $content, [System.Text.UTF8Encoding]::new($false))
+    Write-FileDoText -Path $staging -Text $content
     Move-FileDoItem -Source $staging -Destination $Path -Replace -Permanent
 }
 
@@ -189,7 +189,7 @@ function Get-StringElements {
     $element = [regex]::new('<(string|plurals|string-array)\s[^>]*?name\s*=\s*"([^"]+)"[^>]*?(?:/>|>(.*?)</\1>)', [System.Text.RegularExpressions.RegexOptions]::CultureInvariant -bor [System.Text.RegularExpressions.RegexOptions]::Singleline)
     $keys = @{}
     foreach ($file in $files) {
-        foreach ($match in $element.Matches([System.IO.File]::ReadAllText((Join-Path $Root $file)))) {
+        foreach ($match in $element.Matches((Read-FileDoText -Path (Join-Path $Root $file)))) {
             $name = $match.Groups[2].Value
             if (-not $keys.ContainsKey($name)) { $keys[$name] = [System.Collections.Generic.List[object]]::new() }
             $keys[$name].Add([pscustomobject]@{ file = $file; value = $match.Groups[3].Value.Trim() })

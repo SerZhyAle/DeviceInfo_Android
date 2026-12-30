@@ -89,7 +89,7 @@
     <string name="system_info_send_refused">Le téléphone n\'a pas pu accepter le rapport. Mettez à jour l\'application dessus</string>
     <string name="sysinfo_group_expanded">Développé</string>
     <string name="sysinfo_group_collapsed">Réduit</string>
-    <string name="system_info_interface_scale">Taille de l\'interface : %1$d %%</string>
+    <string name="system_info_interface_scale">Taille de l\'interface : %1$d&#160;%%</string>
     <string name="system_info_color_theme">Thème de couleur : %1$s</string>
     <string name="system_info_color_theme_default">Par défaut (Indigo)</string>
     <string name="system_info_color_theme_light">Clair</string>

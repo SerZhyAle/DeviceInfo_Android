@@ -87,7 +87,7 @@ foreach ($pageId in $recipes.pages.Keys) {
 
 $baselinePath = Join-Path $Root $script:CaptureBaselineRelative
 $baseline = @{}
-if (Test-Path -LiteralPath $baselinePath) {
+if (Test-FileDoPath -Path $baselinePath) {
     $loaded = Read-HelpJson $baselinePath
     if ($loaded.schemaVersion -ne 1) { throw "absent-baseline.json: schemaVersion is not 1" }
     foreach ($pageId in $loaded.absent.Keys) {
@@ -116,8 +116,8 @@ foreach ($problem in (Test-CaptureRecords -Root $Root -Pages $pages -Records $re
 
 $sentinel = ''
 $propertiesPath = Join-Path $Root 'gradle.properties'
-if (Test-Path -LiteralPath $propertiesPath) {
-    $line = Get-Content -LiteralPath $propertiesPath | Where-Object { $_ -match '^\s*deviceinfo\.sentinel\.versionName\s*=' } | Select-Object -First 1
+if (Test-FileDoPath -Path $propertiesPath) {
+    $line = Read-FileDoLines -Path $propertiesPath | Where-Object { $_ -match '^\s*deviceinfo\.sentinel\.versionName\s*=' } | Select-Object -First 1
     if ($line) { $sentinel = ($line -split '=', 2)[1].Trim() }
 }
 
@@ -126,6 +126,7 @@ foreach ($problem in $carryForward.Problems) { Add-Mismatch $problem }
 
 $held = 0
 $carried = 0
+$inputCache = @{}
 $absentNow = @{}
 foreach ($pageId in $pages.Keys) {
     foreach ($locale in $script:HelpLocales) {
@@ -143,7 +144,7 @@ foreach ($pageId in $pages.Keys) {
         $takenShots = @(Get-Shots $record | ForEach-Object { [string]$_.id })
         foreach ($id in $wantedShots) { if ($id -notin $takenShots) { Add-Mismatch "$tag has no picture of the shot '$id' the recipe asks for (run scripts/help/capture-help.ps1 on a device)" } }
         foreach ($id in $takenShots) { if ($id -notin $wantedShots) { Add-Mismatch "$tag carries the shot '$id', which the recipe does not ask for" } }
-        $current = Get-CaptureInputHash -Root $Root -Recipe $recipe -Locale $locale
+        $current = Get-CaptureInputHash -Root $Root -Recipe $recipe -Locale $locale -Cache $inputCache
         $hashStale = $current.Hash -ne [string]$record.inputsHash
         $versionOff = $ExpectVersion -ne '' -and [string]$record.version -ne $ExpectVersion
         $carry = $null
@@ -183,7 +184,7 @@ foreach ($pageId in $pages.Keys) {
 
 if ($WriteBaseline) {
     $grown = [System.Collections.Generic.List[string]]::new()
-    if (Test-Path -LiteralPath $baselinePath) {
+    if (Test-FileDoPath -Path $baselinePath) {
         foreach ($tag in $absentNow.Keys) {
             $accepted = if ($baseline.ContainsKey($tag)) { @($baseline[$tag]) } else { @() }
             foreach ($id in $absentNow[$tag]) { if ($id -notin $accepted) { $grown.Add("$tag`: '$id'") } }
@@ -202,7 +203,7 @@ if ($WriteBaseline) {
         $tree[$pageId][$locale] = @($absentNow[$tag])
     }
     $json = ([ordered]@{ schemaVersion = 1; absent = $tree } | ConvertTo-Json -Depth 6)
-    [System.IO.File]::WriteAllText($baselinePath, $json.Replace("`r`n", "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
+    Write-FileDoText -Path $baselinePath -Text ($json.Replace("`r`n", "`n") + "`n")
     Write-Host "help-captures: baseline written ($(@($tree.Keys).Count) page(s) with absent elements)"
     exit 0
 }

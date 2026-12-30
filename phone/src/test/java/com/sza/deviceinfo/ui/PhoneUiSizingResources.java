@@ -19,6 +19,7 @@ public final class PhoneUiSizingResources {
         Document dimens = read(res.resolve("values/dimens.xml"));
         require(dp(dimension(dimens, "touch_target_min_height")) >= 48, "phone target height below 48dp");
         require(dp(dimension(dimens, "system_info_group_copy_button_width")) >= 48, "copy target width below 48dp");
+        require(sp(dimension(dimens, "system_info_group_caption_min_width")) >= 74, "caption minimum width below 74sp");
         Document header = read(res.resolve("layout/view_collapsible_section_header.xml"));
         Element toggle = id(header, "csh_toggleRow");
         Element trailing = id(header, "csh_trailingSlot");
@@ -71,6 +72,11 @@ public final class PhoneUiSizingResources {
 
     private static float dp(String value) {
         require(value.endsWith("dp"), "Expected dp dimension: " + value);
+        return Float.parseFloat(value.substring(0, value.length() - 2));
+    }
+
+    private static float sp(String value) {
+        require(value.endsWith("sp"), "Expected sp dimension: " + value);
         return Float.parseFloat(value.substring(0, value.length() - 2));
     }
 

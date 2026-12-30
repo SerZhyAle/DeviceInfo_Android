@@ -5,6 +5,7 @@ param([switch]$Check)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 . (Join-Path $PSScriptRoot '_svg-path.ps1')
+. (Join-Path $PSScriptRoot '_wordmark.ps1')
 . (Join-Path $root 'scripts/filedo-cli.ps1')
 
 $master = 'assets/identity/master/mark.svg'
@@ -14,7 +15,7 @@ if ((Get-FileDoSha256 -Path $glyph) -ine $glyphPin) {
     throw 'app.info.svg differs from the pinned ICON-SET glyph'
 }
 $monoMark = Read-IdentityMark $glyph
-$tokens = Get-Content -LiteralPath (Join-Path $root 'docs/design/tokens.json') -Raw | ConvertFrom-Json
+$tokens = Read-FileDoText -Path (Join-Path $root 'docs/design/tokens.json') | ConvertFrom-Json
 $plate = $tokens.fixed.launcherPlate.value
 if ($plate -cnotmatch '^#[0-9A-F]{6}$') { throw 'Expected a six-digit launcher plate color' }
 
@@ -26,10 +27,10 @@ function Sync-IdentityText {
     $path = Join-Path $root $RelativePath
     $normalized = ($Content -replace '\r\n', "`n").TrimEnd() + "`n"
     $expected = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($utf8.GetBytes($normalized)))
-    if ((Test-Path -LiteralPath $path -PathType Leaf) -and (Get-FileDoSha256 -Path $path -Upper) -ieq $expected) { return }
+    if ((Test-FileDoPath -Path $path -PathType Leaf) -and (Get-FileDoSha256 -Path $path -Upper) -ieq $expected) { return }
     if ($Check) { throw "$RelativePath differs from the identity render" }
     New-FileDoDirectory -Path (Split-Path -Parent $path)
-    [IO.File]::WriteAllText($path, $normalized, $utf8)
+    Write-FileDoText -Path $path -Text $normalized -Encoding $utf8
 }
 
 # Build the layered DeviceInfo hardware & telemetry emblem on the 0..100 grid (PRODUCT-IDENTITY rule 33).
@@ -268,13 +269,8 @@ function Sync-TvBanner {
             foreach ($item in $renderLayers) { $g.FillPath($item.Brush, $item.Path) }
         }
         finally { $g.Restore($state) }
-        $font = [Drawing.Font]::new('Segoe UI Semibold', 30 * $Scale, [Drawing.FontStyle]::Regular, [Drawing.GraphicsUnit]::Pixel)
-        $format = [Drawing.StringFormat]::new()
-        try {
-            $format.LineAlignment = [Drawing.StringAlignment]::Center
-            $g.DrawString('DeviceInfo', $font, [Drawing.Brushes]::White, [Drawing.RectangleF]::new(148 * $Scale, 0, 162 * $Scale, $height), $format)
-        }
-        finally { $format.Dispose(); $font.Dispose() }
+        $bounds = [Drawing.RectangleF]::new(148 * $Scale, 0, 162 * $Scale, $height)
+        Draw-IdentityWordmark -Graphics $g -Bounds $bounds -PixelSize (30 * $Scale)
 
         $getDigest = {
             param([Drawing.Bitmap]$Bitmap)
@@ -290,7 +286,7 @@ function Sync-TvBanner {
         }
 
         $wantDigest = & $getDigest $bmp
-        if (Test-Path -LiteralPath $targetPath -PathType Leaf) {
+        if (Test-FileDoPath -Path $targetPath -PathType Leaf) {
             $existing = [Drawing.Bitmap]::new($targetPath)
             try {
                 if ($existing.Width -eq $width -and $existing.Height -eq $height -and (& $getDigest $existing) -ieq $wantDigest) {
@@ -340,7 +336,7 @@ foreach ($batchDir in @(
     'assets/identity/master'
 )) {
     $dirFull = Join-Path $root $batchDir
-    if (Test-Path -LiteralPath $dirFull -PathType Container) {
+    if (Test-FileDoPath -Path $dirFull -PathType Container) {
         $dirMap = Get-FileDoDirSha256Map -Path $dirFull
         foreach ($k in $dirMap.Keys) {
             if ([IO.Path]::IsPathRooted($k)) { $renditionHashIndex[$k] = $dirMap[$k] }
@@ -367,7 +363,7 @@ function New-Rendition {
 
 $splashDirs = @(
     Get-FileDoList -Path (Join-Path $root 'phone/src/main/res') -Directories -Name 'drawable*' -Depth 1 |
-        Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'ic_splash_app_brand.xml') -PathType Leaf }
+        Where-Object { Test-FileDoPath -Path (Join-Path $_.FullName 'ic_splash_app_brand.xml') -PathType Leaf }
 )
 $splashNames = [System.Linq.Enumerable]::OrderBy(
     [string[]]@($splashDirs | ForEach-Object { $_.Name }),

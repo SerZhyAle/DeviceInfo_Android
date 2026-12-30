@@ -40,10 +40,10 @@ function Invoke-Classification([hashtable] $ArgsMap) {
 function Row { (Read-LedgerRows $ledger)[0] }
 
 try {
-    [System.IO.File]::WriteAllText((Join-Path $upstream 'a.kt'), 'source1')
-    [System.IO.File]::WriteAllText((Join-Path $here 'a.kt'), 'destination1')
+    Write-FileDoText -Path ((Join-Path $upstream 'a.kt')) -Text ('source1')
+    Write-FileDoText -Path ((Join-Path $here 'a.kt')) -Text ('destination1')
     $sourceHash = Get-FileSha256 (Join-Path $upstream 'a.kt')
-    [System.IO.File]::WriteAllText($ledger, "{`"source`":`"a.kt`",`"sourceSha256`":`"$sourceHash`",`"destination`":`"a.kt`",`"portedOn`":`"2026-11-10`",`"futureField`":{`"value`":42}}`n")
+    Write-FileDoText -Path ($ledger) -Text ("{`"source`":`"a.kt`",`"sourceSha256`":`"$sourceHash`",`"destination`":`"a.kt`",`"portedOn`":`"2026-11-10`",`"futureField`":{`"value`":42}}`n")
     Expect 'legacy row is informational' (Invoke-Local) 0
     Expect 'legacy row cannot pass the release gate' (Invoke-Local @{ RequireClassified = $true }) 1
     $null = & (Join-Path $PSScriptRoot 'backfill-destination-hashes.ps1') -DestinationRoot $here -Ledger $ledger -Date '2026-11-14' 6>&1 2>&1
@@ -54,7 +54,7 @@ try {
     Expect 'backfilled row passes release gate' (Invoke-Local @{ RequireClassified = $true }) 0
     $baselineHash = (Row).destinationSha256
 
-    [System.IO.File]::WriteAllText((Join-Path $here 'a.kt'), '/** Deliberate adaptation for this product. */ class A')
+    Write-FileDoText -Path ((Join-Path $here 'a.kt')) -Text ('/** Deliberate adaptation for this product. */ class A')
     Expect 'local edit is informative' (Invoke-Local) 0
     Expect 'local edit is printed' ([bool](($script:localOutput -join "`n") -match 'LOCAL EDIT')) $true
     Expect 'unclassified edit fails release gate' (Invoke-Local @{ RequireClassified = $true }) 1
@@ -70,24 +70,24 @@ try {
     Expect 'documented difference passes release gate' (Invoke-Local @{ RequireClassified = $true }) 0
 
     $notice = @{ id = 'RP-0001'; state = 'open'; title = 'Carry improvement'; summary = 'A real change'; identifiedOn = '2026-11-14'; destinations = @('a.kt') }
-    [System.IO.File]::WriteAllText($notices, (($notice | ConvertTo-Json -Compress) + "`n"))
+    Write-FileDoText -Path ($notices) -Text ((($notice | ConvertTo-Json -Compress) + "`n"))
     Expect 'candidate with tracked notice is recorded' (Invoke-Classification @{ Classification = 'candidate'; Note = 'carry it'; Notice = 'RP-0001' }) 0
     Expect 'candidate passes release gate' (Invoke-Local @{ RequireClassified = $true }) 0
     Remove-FileDoItem -Path $notices -Permanent
     Expect 'deleted notice fails release gate' (Invoke-Local @{ RequireClassified = $true }) 1
     $notice.state = 'handed-over'
-    [System.IO.File]::WriteAllText($notices, (($notice | ConvertTo-Json -Compress) + "`n"))
+    Write-FileDoText -Path ($notices) -Text ((($notice | ConvertTo-Json -Compress) + "`n"))
     Expect 'handover without source ticket is invalid' (Invoke-Local @{ RequireClassified = $true }) 2
     $notice.state = 'declined'
     $notice.sourceTicket = 'fms-a:S4543'
-    [System.IO.File]::WriteAllText($notices, (($notice | ConvertTo-Json -Compress) + "`n"))
+    Write-FileDoText -Path ($notices) -Text ((($notice | ConvertTo-Json -Compress) + "`n"))
     Expect 'decline without reason is invalid' (Invoke-Local @{ RequireClassified = $true }) 2
     $notice.state = 'open'
     $notice.Remove('sourceTicket')
-    [System.IO.File]::WriteAllText($notices, (($notice | ConvertTo-Json -Compress) + "`n"))
+    Write-FileDoText -Path ($notices) -Text ((($notice | ConvertTo-Json -Compress) + "`n"))
 
-    [System.IO.File]::WriteAllText((Join-Path $here 'a.kt'), 'destination changed again')
-    [System.IO.File]::WriteAllText((Join-Path $upstream 'a.kt'), 'source2')
+    Write-FileDoText -Path ((Join-Path $here 'a.kt')) -Text ('destination changed again')
+    Write-FileDoText -Path ((Join-Path $upstream 'a.kt')) -Text ('source2')
     Expect 'old classification does not cover another edit' (Invoke-Local @{ RequireClassified = $true }) 1
     Expect 'upstream decision exits 0' (Invoke-Port @{ Decide = $true; Note = 'not carried yet' }) 0
     Expect 'upstream decision leaves local baseline untouched' ((Row).destinationSha256) $baselineHash
@@ -101,8 +101,8 @@ try {
     Expect 'carry preserves unknown fields' ((Row).futureField.value) 42
     Expect 'carried row passes release gate' (Invoke-Local @{ RequireClassified = $true }) 0
 
-    [System.IO.File]::WriteAllText((Join-Path $upstream 'b.kt'), 'source b')
-    [System.IO.File]::WriteAllText((Join-Path $here 'b.kt'), 'destination b')
+    Write-FileDoText -Path ((Join-Path $upstream 'b.kt')) -Text ('source b')
+    Write-FileDoText -Path ((Join-Path $here 'b.kt')) -Text ('destination b')
     $null = & (Join-Path $PSScriptRoot 'record-port.ps1') -Source 'b.kt' -Destination 'b.kt' -SourceRoot $upstream -DestinationRoot $here -Ledger $ledger -Date '2026-11-14' 6>&1 2>&1
     Expect 'new port exits 0' $LASTEXITCODE 0
     $newRow = @((Read-LedgerRows $ledger) | Where-Object { $_.destination -eq 'b.kt' })[0]
@@ -110,8 +110,8 @@ try {
     Expect 'new port records destination date' $newRow.destinationHashedOn '2026-11-14'
     $null = & (Join-Path $PSScriptRoot 'check-drift.ps1') -SourceRoot $upstream -DestinationRoot $here -Ledger $ledger 6>&1 2>&1
     Expect 'forward drift check still passes' $LASTEXITCODE 0
-    [System.IO.File]::WriteAllText((Join-Path $here 'a.kt'), 'another a edit')
-    [System.IO.File]::WriteAllText((Join-Path $here 'b.kt'), 'another b edit')
+    Write-FileDoText -Path ((Join-Path $here 'a.kt')) -Text ('another a edit')
+    Write-FileDoText -Path ((Join-Path $here 'b.kt')) -Text ('another b edit')
     Expect 'multiple local edits remain informational' (Invoke-Local @{ Json = $true }) 0
     $report = ($script:localOutput -join "`n") | ConvertFrom-Json
     Expect 'both edited destinations are listed' $report.localEdits 2
@@ -119,7 +119,7 @@ try {
     Expect 'multiple unclassified edits fail release gate' (Invoke-Local @{ RequireClassified = $true }) 1
     Remove-FileDoItem -Path (Join-Path $here 'a.kt') -Permanent
     Expect 'missing destination fails even informational check' (Invoke-Local) 1
-    [System.IO.File]::WriteAllText($decisions, 'not json')
+    Write-FileDoText -Path ($decisions) -Text ('not json')
     Expect 'malformed classifications exit 2' (Invoke-Local) 2
 } catch {
     $script:failures++
@@ -127,7 +127,7 @@ try {
 } finally {
     $resolvedBase = [System.IO.Path]::GetFullPath($base)
     $resolvedScratch = [System.IO.Path]::GetFullPath($scratch).TrimEnd('\') + '\'
-    if ($resolvedBase.StartsWith($resolvedScratch, [System.StringComparison]::OrdinalIgnoreCase) -and (Test-Path -LiteralPath $resolvedBase)) {
+    if ($resolvedBase.StartsWith($resolvedScratch, [System.StringComparison]::OrdinalIgnoreCase) -and (Test-FileDoPath -Path $resolvedBase)) {
         Remove-FileDoItem -Path $resolvedBase -Permanent
     }
 }

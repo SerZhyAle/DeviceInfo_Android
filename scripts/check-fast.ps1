@@ -10,8 +10,9 @@
     SKIP and is named in the verdict, never a silent pass.
 
     Not included, because they are slower than 5 s or change files: the compile check, the unit tests, the builds,
-    the self-tests of the check scripts (run after editing the scripts), and the help-screenshot device run. The one
-    self-test listed is the ship step's (ship-selftest, DEVINF-0128).
+    the self-tests of the check scripts (run after editing the scripts), and the help-screenshot device run. The ship
+    step's self-test left this list when it moved onto FileDO hashing and passed 5 s (DEVINF-0172); the release run of
+    scripts/release/prepare.ps1 runs it.
 
 .PARAMETER Only
     Runs only the gates whose name contains this text (case-insensitive), for example -Only docs.
@@ -62,7 +63,6 @@ $gates = @(
     @{ Name = 'surfaces';           Kind = 'ps';   File = 'scripts/docs/check-surfaces.ps1';                   Args = @() }
     @{ Name = 'docs';               Kind = 'ps';   File = 'scripts/docs/check-docs.ps1';                       Args = @() }
     @{ Name = 'version-parity';     Kind = 'ps';   File = 'scripts/release/check-version-parity.ps1';          Args = @() }
-    @{ Name = 'ship-selftest';      Kind = 'ps';   File = 'scripts/release/test-ship.ps1';                     Args = @() }
     @{ Name = 'release-ledger';     Kind = 'ps';   File = 'scripts/harness.ps1';                               Args = @('releases/release-ledger', 'show') }
     @{ Name = 'store-graphics';     Kind = 'ps';   File = 'scripts/store/render-store-assets.ps1';             Args = @('-Check') }
     @{ Name = 'play-captures';      Kind = 'ps';   File = 'scripts/store/check-play-screenshots.ps1';          Args = @() }
@@ -106,7 +106,7 @@ try {
             $skipped.Add($gate.Name)
             continue
         }
-        if (-not $file -or -not (Test-Path -LiteralPath $file -PathType Leaf)) {
+        if (-not $file -or -not (Test-FileDoPath -Path $file -PathType Leaf)) {
             Write-Host "$label FAIL  script not found: $($gate.File)" -ForegroundColor Red
             $failed.Add($gate.Name)
             continue

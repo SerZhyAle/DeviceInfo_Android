@@ -42,7 +42,7 @@ function Get-PlayRecipePath {
 function Read-PlayRecipe {
     param([Parameter(Mandatory)][string] $Root)
     $path = Get-PlayRecipePath -Root $Root
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+    if (-not (Test-FileDoPath -Path $path -PathType Leaf)) {
         throw "Required recipe file is missing: $($script:PlayRecipesRelative)"
     }
     Read-HelpJson $path
@@ -55,11 +55,11 @@ function Get-GradleStampProperties {
     #>
     param([Parameter(Mandatory)][string] $Root)
     $path = Join-Path $Root 'gradle.properties'
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+    if (-not (Test-FileDoPath -Path $path -PathType Leaf)) {
         return $null
     }
     $props = @{}
-    foreach ($line in (Get-Content -LiteralPath $path -Encoding UTF8)) {
+    foreach ($line in (Read-FileDoLines -Path $path)) {
         $trimmed = $line.Trim()
         if (-not $trimmed -or $trimmed.StartsWith('#')) { continue }
         $idx = $trimmed.IndexOf('=')
@@ -139,7 +139,7 @@ function Resolve-PlayIncludeGlob {
     $fullPattern = Join-Path $Root ($Pattern -replace '/', [System.IO.Path]::DirectorySeparatorChar)
     $parentDir = Split-Path -Parent $fullPattern
     $leafGlob = Split-Path -Leaf $fullPattern
-    if (-not (Test-Path -LiteralPath $parentDir -PathType Container)) {
+    if (-not (Test-FileDoPath -Path $parentDir -PathType Container)) {
         return @()
     }
     @(Get-FileDoList -Path $parentDir -Name $leafGlob -Depth 1 | Sort-Object FullName)
@@ -160,16 +160,16 @@ function Get-PlayRecipeInputHash {
 
     foreach ($rootEntry in @($Recipe.inputs.roots)) {
         $full = Join-Path $normRoot ($rootEntry -replace '/', [System.IO.Path]::DirectorySeparatorChar)
-        if (-not (Test-Path -LiteralPath $full)) { continue }
-        $item = Get-Item -LiteralPath $full
-        if ($item.PSIsContainer) {
+        if (-not (Test-FileDoPath -Path $full)) { continue }
+        if (Test-FileDoPath -Path $full -PathType Container) {
             foreach ($f in @(Get-FileDoList -Path $full)) {
                 $rel = $f.FullName.Substring($normRoot.Length + 1).Replace('\', '/')
                 $byRel[$rel] = $f.FullName
             }
         } else {
-            $rel = $item.FullName.Substring($normRoot.Length + 1).Replace('\', '/')
-            $byRel[$rel] = $item.FullName
+            $file = [IO.Path]::GetFullPath($full)
+            $rel = $file.Substring($normRoot.Length + 1).Replace('\', '/')
+            $byRel[$rel] = $file
         }
     }
 
@@ -230,10 +230,10 @@ function Get-PngInfo {
         [byte[]] $Bytes
     )
     if ($Path) {
-        if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        if (-not (Test-FileDoPath -Path $Path -PathType Leaf)) {
             throw "PNG file not found: $Path"
         }
-        $Bytes = [System.IO.File]::ReadAllBytes($Path)
+        $Bytes = (Read-FileDoBytes -Path $Path)
     }
     if (-not $Bytes -or $Bytes.Length -lt 26) {
         throw 'Input bytes are too short to be a valid PNG image.'
@@ -442,7 +442,7 @@ function Invoke-PlayValidation {
         Join-Path $Root ($recipe.output.manifestRelative -replace '/', [System.IO.Path]::DirectorySeparatorChar)
     }
 
-    if (-not (Test-Path -LiteralPath $resolvedManifest -PathType Leaf)) {
+    if (-not (Test-FileDoPath -Path $resolvedManifest -PathType Leaf)) {
         if ($Require) {
             return [pscustomobject]@{
                 Status        = 'FAIL'
@@ -573,7 +573,7 @@ function Invoke-PlayValidation {
         }
 
         $imgFull = Join-Path $Root (([string]$entry.file) -replace '/', [System.IO.Path]::DirectorySeparatorChar)
-        if (-not (Test-Path -LiteralPath $imgFull -PathType Leaf)) {
+        if (-not (Test-FileDoPath -Path $imgFull -PathType Leaf)) {
             $violations.Add("${label}: image file missing on disk at $($entry.file)")
         } else {
             $pngInfo = Get-PngInfo -Path $imgFull

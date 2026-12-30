@@ -7,13 +7,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import com.sza.deviceinfo.wear.ui.apps.systeminfo.SystemInfoScreen
 import com.sza.deviceinfo.wear.ui.common.LocalWearInterfaceScale
-import com.sza.deviceinfo.wear.ui.common.LocalWearRotaryFocusStack
 import com.sza.deviceinfo.wear.ui.common.WearInterfaceScaleScope
 import com.sza.deviceinfo.wear.ui.common.WearInterfaceScaleStore
-import com.sza.deviceinfo.wear.ui.common.WearRotaryFocusStack
 import com.sza.deviceinfo.wear.ui.theme.DeviceInfoWearTheme
 import com.sza.deviceinfo.wear.ui.theme.LocalWearColorScheme
 import com.sza.deviceinfo.wear.ui.theme.WearColorSchemeStore
+import com.sza.ui.wear.LocalWearRotaryFocusStack
+import com.sza.ui.wear.WearRotaryFocusStack
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
 import javax.inject.Inject

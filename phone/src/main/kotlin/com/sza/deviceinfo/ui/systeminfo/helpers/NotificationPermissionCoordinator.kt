@@ -113,6 +113,11 @@ class NotificationPermissionCoordinator @Inject constructor(
     private fun openNotificationSettings(activity: Activity) {
         val appSettings = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
             .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            // Android 7.0-7.1 answers the same action using the pre-O package and uid extras.
+            appSettings.putExtra(PRE_O_EXTRA_PACKAGE, activity.packageName)
+            appSettings.putExtra(PRE_O_EXTRA_UID, activity.applicationInfo.uid)
+        }
         try {
             activity.startActivity(appSettings)
         } catch (e: ActivityNotFoundException) {
@@ -139,5 +144,7 @@ class NotificationPermissionCoordinator @Inject constructor(
     private companion object {
         /** Long enough to read the message and reach the action; a plain LENGTH_LONG is about 2.75 s. */
         const val DENIED_MESSAGE_MILLIS = 8_000
+        const val PRE_O_EXTRA_PACKAGE = "app_package"
+        const val PRE_O_EXTRA_UID = "app_uid"
     }
 }

@@ -49,7 +49,7 @@ function Invoke-NoRootArg([string] $Script) {
 }
 function Write-Registry([string] $Dir, $Repos) {
     New-FileDoDirectory -Path $Dir
-    [System.IO.File]::WriteAllText((Join-Path $Dir 'repos.json'), (@{ schemaVersion = '1.0'; repos = @($Repos) } | ConvertTo-Json -Depth 5))
+    Write-FileDoText -Path ((Join-Path $Dir 'repos.json')) -Text ((@{ schemaVersion = '1.0'; repos = @($Repos) } | ConvertTo-Json -Depth 5))
 }
 
 try {
@@ -82,7 +82,7 @@ try {
         $threw = $false
         try { $null = Get-RegistrySourceRoot 'OTHER' (Join-Path $portfolio 'repos.json') } catch { $threw = $true }
         Expect 'registry keys match case-sensitively' $threw $true
-        Set-Content -LiteralPath (Join-Path $portfolio 'repos.json') -Value 'not json'
+        Write-FileDoText -Path (Join-Path $portfolio 'repos.json') -Text ('not json' + [Environment]::NewLine)
         Expect 'registry that is not JSON is exit 2' (Invoke-NoRootArg 'check-drift.ps1').Exit 2
         Remove-FileDoItem -Path (Join-Path $portfolio 'repos.json') -Permanent
         Expect 'missing registry is exit 2' (Invoke-NoRootArg 'check-drift.ps1').Exit 2
@@ -91,35 +91,35 @@ try {
     # --- extraction.sourceProject of the profile (HARNESS-PROFILE rule 13), read from a throw-away profile
     $tmpProfile = Join-Path $base 'profile.json'
     Expect 'no profile file: no source project' ($null -eq (Get-ExtractionSourceProject $tmpProfile)) $true
-    [System.IO.File]::WriteAllText($tmpProfile, '{"projectName":"x"}')
+    Write-FileDoText -Path ($tmpProfile) -Text ('{"projectName":"x"}')
     Expect 'profile without an extraction block: no source project' ($null -eq (Get-ExtractionSourceProject $tmpProfile)) $true
-    [System.IO.File]::WriteAllText($tmpProfile, '{"extraction":{"ledger":"l.jsonl"}}')
+    Write-FileDoText -Path ($tmpProfile) -Text ('{"extraction":{"ledger":"l.jsonl"}}')
     Expect 'extraction block without sourceProject: no source project' ($null -eq (Get-ExtractionSourceProject $tmpProfile)) $true
-    [System.IO.File]::WriteAllText($tmpProfile, '{"extraction":{"ledger":"l.jsonl","sourceProject":"src-key"}}')
+    Write-FileDoText -Path ($tmpProfile) -Text ('{"extraction":{"ledger":"l.jsonl","sourceProject":"src-key"}}')
     Expect 'extraction.sourceProject is read' (Get-ExtractionSourceProject $tmpProfile) 'src-key'
-    [System.IO.File]::WriteAllText($tmpProfile, 'not json')
+    Write-FileDoText -Path ($tmpProfile) -Text ('not json')
     $threw = $false
     try { $null = Get-ExtractionSourceProject $tmpProfile } catch { $threw = $true }
     Expect 'profile that is not JSON throws' $threw $true
 
     # --- this repository's own profile: the block exists and agrees with the tools' defaults, and no path is tracked
     . (Join-Path $PSScriptRoot '_scope.ps1')
-    $own = [System.IO.File]::ReadAllText($script:ProfileFile) | ConvertFrom-Json -AsHashtable
+    $own = (Read-FileDoText -Path ($script:ProfileFile)) | ConvertFrom-Json -AsHashtable
     $ext = $own['extraction']
     $relative = { param($p) [System.IO.Path]::GetRelativePath($script:RepoRoot, $p) -replace '\\', '/' }
     Expect 'profile declares extraction.sourceProject' (Get-ExtractionSourceProject) 'fms-a'
     Expect 'profile extraction.ledger equals the tools'' default ledger' $ext['ledger'] (& $relative $script:LedgerFile)
     Expect 'profile extraction.scope equals the tools'' default scope file' $ext['scope'] (& $relative $script:ScopeFile)
     $tracked = @(Get-FileDoList -Path $PSScriptRoot -Name '*.ps1' -Depth 1 | Where-Object { $_.Name -notlike 'test-*' } |
-        Where-Object { (Get-Content -LiteralPath $_.FullName -Raw) -match '(?i)[a-z]:\\[a-z]' })
+        Where-Object { (Read-FileDoText -Path $_.FullName) -match '(?i)[a-z]:\\[a-z]' })
     Expect 'no tool script holds a drive-letter path (rule 8: never a path in a tracked file)' $tracked.Count 0
 
-    [System.IO.File]::WriteAllText((Join-Path $upstream 'a.kt'), 'v1')
-    [System.IO.File]::WriteAllText((Join-Path $here 'a.kt'), 'v1')
+    Write-FileDoText -Path ((Join-Path $upstream 'a.kt')) -Text ('v1')
+    Write-FileDoText -Path ((Join-Path $here 'a.kt')) -Text ('v1')
     Expect 'record exits 0' (Invoke-Tool 'record-port.ps1' @{ Source = 'a.kt'; Destination = 'a.kt' }) 0
     Expect 'fresh row' (Get-OnlyState) 'in step'
 
-    [System.IO.File]::WriteAllText((Join-Path $upstream 'a.kt'), 'v2')
+    Write-FileDoText -Path ((Join-Path $upstream 'a.kt')) -Text ('v2')
     Expect 'changed source' (Get-OnlyState) 'DRIFT'
     Expect 'DRIFT exits 1' (Invoke-Tool 'check-drift.ps1' @{}) 1
 
@@ -127,7 +127,7 @@ try {
     Expect 'decision covers this version' (Get-OnlyState) 'decided'
     Expect 'decided exits 0' (Invoke-Tool 'check-drift.ps1' @{}) 0
 
-    [System.IO.File]::WriteAllText((Join-Path $upstream 'a.kt'), 'v3')
+    Write-FileDoText -Path ((Join-Path $upstream 'a.kt')) -Text ('v3')
     Expect 'next change is drift again' (Get-OnlyState) 'DRIFT'
 
     Expect 'refresh exits 0' (Invoke-Tool 'record-port.ps1' @{ Source = 'a.kt'; Destination = 'a.kt'; Refresh = $true }) 0
@@ -136,16 +136,16 @@ try {
 
     Remove-FileDoItem -Path (Join-Path $upstream 'a.kt') -Permanent
     Expect 'removed source' (Get-OnlyState) 'SOURCE GONE'
-    [System.IO.File]::WriteAllText((Join-Path $upstream 'a.kt'), 'v3')
+    Write-FileDoText -Path ((Join-Path $upstream 'a.kt')) -Text ('v3')
     Remove-FileDoItem -Path (Join-Path $here 'a.kt') -Permanent
     Expect 'removed destination' (Get-OnlyState) 'NO DEST'
 
     Expect 'escaping path is refused with 2' (Invoke-Tool 'record-port.ps1' @{ Source = '../x.kt'; Destination = 'a.kt' }) 2
-    Set-Content -LiteralPath $ledger -Value 'not json'
+    Write-FileDoText -Path $ledger -Text ('not json' + [Environment]::NewLine)
     Expect 'malformed ledger exits 2' (Invoke-Tool 'check-drift.ps1' @{}) 2
 }
 finally {
-    if ($base.StartsWith($scratch) -and (Test-Path -LiteralPath $base)) { Remove-FileDoItem -Path $base -Permanent }
+    if ($base.StartsWith($scratch) -and (Test-FileDoPath -Path $base)) { Remove-FileDoItem -Path $base -Permanent }
 }
 
 if ($failures -eq 0) { Write-Host 'port-ledger self-test: all expectations held.'; exit 0 }

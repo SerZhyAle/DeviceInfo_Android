@@ -20,6 +20,9 @@ private const val MICRO_PER_MILLI = 1000
  * (S2165 §2 goal 1), and every state arrives as a domain value rather than as a platform integer, so
  * this class imports nothing from `android.*` and stays testable on the plain JVM the module's unit
  * suite runs on.
+ *
+ * DEVINF-0267 deliberate difference from upstream: formats battery temperature with the degree
+ * symbol (`\u00B0C`) to match phone reporting.
  */
 class HealthInfoContributor @Inject constructor(
     private val dataSource: WearHealthDataSource
@@ -66,7 +69,7 @@ class HealthInfoContributor @Inject constructor(
     }
 
     private fun batteryTemperature(): String? = dataSource.batteryTemperatureDeciCelsius
-        ?.let { deci -> String.format(Locale.US, "%.1f C", deci / DECI) }
+        ?.let { deci -> String.format(Locale.US, "%.1f \u00B0C", deci / DECI) }
 
     private fun batteryVoltage(): String? = dataSource.batteryVoltageMilliVolts
         ?.let { millivolts -> String.format(Locale.US, "%d mV", millivolts) }

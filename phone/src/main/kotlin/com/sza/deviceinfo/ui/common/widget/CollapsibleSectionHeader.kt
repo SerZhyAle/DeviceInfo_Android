@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.os.Build
+import android.provider.Settings
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -29,7 +30,8 @@ import timber.log.Timber
  *
  * DEVINF-0084 deliberate differences from upstream: omits inline HelpableRow/HelpRowDelegate
  * (DeviceInfo uses HelpLauncher + toolbar/F1 help), guards the 150 ms chevron rotation with
- * ValueAnimator.areAnimatorsEnabled() instead of FMS_A's AnimationPolicy, keeps marker rotation
+ * ValueAnimator.areAnimatorsEnabled() (falling back to ANIMATOR_DURATION_SCALE below API 26,
+ * DEVINF-0148) instead of FMS_A's AnimationPolicy, keeps marker rotation
  * angles inline without CollapsibleMarker, and keeps csh_toggleRow separate from csh_trailingSlot
  * per COLLAPSIBLE-GROUP 1.3 and PhoneUiSizingResources.
  */
@@ -43,13 +45,14 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
     private val chevronView: ImageView
     private val iconView: ImageView
     private val prefixView: TextView
-    private val titleView: TextView
+    private val titleView: CountedTitleTextView
     private val summaryView: TextView
     private val trailingSlot: FrameLayout
 
     private var expanded = false
     private var titleText: CharSequence = ""
     private var summaryText: CharSequence? = null
+    private var currentIconRes: Int = 0
     private var expandContentDescriptionText: CharSequence? = null
     private var collapseContentDescriptionText: CharSequence? = null
     private var expandedChangeListener: ((Boolean) -> Unit)? = null
@@ -89,8 +92,9 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
     }
 
     fun setTitle(text: CharSequence) {
+        if (titleText === text) return
         titleText = text
-        titleView.text = text
+        titleView.setCountedTitle(text)
         updateStateDescription()
     }
 
@@ -99,11 +103,14 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
     }
 
     fun setSummary(text: CharSequence?) {
-        summaryText = text
         if (text.isNullOrBlank()) {
+            if (summaryText.isNullOrBlank() && summaryView.visibility == View.GONE) return
+            summaryText = null
             summaryView.text = ""
             summaryView.visibility = View.GONE
         } else {
+            if (summaryText == text && summaryView.visibility == View.VISIBLE) return
+            summaryText = text
             summaryView.text = text
             summaryView.visibility = View.VISIBLE
         }
@@ -115,11 +122,14 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
     }
 
     fun setIcon(icon: Drawable?) {
+        currentIconRes = 0
         iconView.setImageDrawable(icon)
         iconView.visibility = if (icon == null) View.GONE else View.VISIBLE
     }
 
     fun setIcon(@DrawableRes resId: Int) {
+        if (currentIconRes == resId && iconView.visibility == View.VISIBLE) return
+        currentIconRes = resId
         iconView.setImageResource(resId)
         iconView.visibility = View.VISIBLE
     }
@@ -227,7 +237,7 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
 
     private fun updateChevron(animate: Boolean) {
         val targetRotation = if (expanded) 0f else if (layoutDirection == View.LAYOUT_DIRECTION_RTL) 90f else -90f
-        if (animate && ValueAnimator.areAnimatorsEnabled()) {
+        if (animate && animatorsEnabled()) {
             chevronView.animate()
                 .rotation(targetRotation)
                 .setDuration(ROTATION_ANIMATION_DURATION_MS)
@@ -237,6 +247,15 @@ class CollapsibleSectionHeader @JvmOverloads constructor(
             chevronView.rotation = targetRotation
         }
     }
+
+    private fun animatorsEnabled(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ValueAnimator.areAnimatorsEnabled()
+        } else {
+            runCatching {
+                Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
+            }.getOrDefault(true)
+        }
 
     override fun onRtlPropertiesChanged(layoutDirection: Int) {
         super.onRtlPropertiesChanged(layoutDirection)

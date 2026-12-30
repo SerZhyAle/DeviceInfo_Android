@@ -9,4 +9,5 @@
     <string name="sysinfo_section_mounts">Монтування та сховище</string>
     <string name="sysinfo_section_network_diagnostics">Мережева діагностика</string>
     <string name="sysinfo_section_process">Ресурси процесу</string>
+    <string name="system_info_reveal_confirm_message">До копії увійдуть чутливі дані (імена пристрою й користувача, локальні адреси, хеш підпису, точки монтування). Продовжити?</string>
 </resources>

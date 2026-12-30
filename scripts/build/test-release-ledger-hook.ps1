@@ -57,15 +57,15 @@ try {
     $apkDir = Join-Path $scratch 'phone/build/outputs/apk/store/debug'
     New-FileDoDirectory -Path @($relDir, $apkDir)
     Copy-FileDoItem -Source (Join-Path $repoRoot 'dev/releases/channels.json') -Destination (Join-Path $relDir 'channels.json') -Replace -Permanent
-    [IO.File]::WriteAllText((Join-Path $apkDir 'phone-store-debug.apk'), 'dummy-apk-bytes')
+    Write-FileDoText -Path ((Join-Path $apkDir 'phone-store-debug.apk')) -Text ('dummy-apk-bytes')
 
     Invoke-ReleaseLedgerBuild -RepoRoot $scratch -Package 'phone' -Flavor 'store' -Kind 'debug' -Version $sentinel -Artifact 'phone/build/outputs/apk/store/debug/phone-store-debug.apk' -HarnessScript (Join-Path $repoRoot 'scripts/harness.ps1')
     $writeCode = $LASTEXITCODE
     $buildsPath = Join-Path $relDir 'builds.json'
     $renderPath = Join-Path $relDir 'RELEASES.md'
-    Assert-True ($writeCode -eq 0 -and (Test-Path -LiteralPath $buildsPath) -and (Test-Path -LiteralPath $renderPath)) 'scratch build write + RELEASES.md render' "exit=$writeCode"
-    if (Test-Path -LiteralPath $buildsPath) {
-        $builds = Get-Content -LiteralPath $buildsPath -Raw | ConvertFrom-Json
+    Assert-True ($writeCode -eq 0 -and (Test-FileDoPath -Path $buildsPath) -and (Test-FileDoPath -Path $renderPath)) 'scratch build write + RELEASES.md render' "exit=$writeCode"
+    if (Test-FileDoPath -Path $buildsPath) {
+        $builds = Read-FileDoText -Path $buildsPath | ConvertFrom-Json
         $row = @($builds.builds) | Select-Object -First 1
         Assert-True ($null -ne $row -and $row.package -eq 'phone' -and $row.flavor -eq 'store' -and $row.kind -eq 'debug' -and $row.version -eq $sentinel -and $row.sha256) 'scratch builds.json row fields and sha256'
     }
@@ -74,12 +74,12 @@ try {
     Assert-True ($LASTEXITCODE -eq 0) 'missing harness is non-fatal and resets LASTEXITCODE' "exit=$LASTEXITCODE"
 
     $failStub = Join-Path $scratch 'fail-harness.ps1'
-    [IO.File]::WriteAllText($failStub, "Write-Output 'simulated failure'; exit 1`n")
+    Write-FileDoText -Path ($failStub) -Text ("Write-Output 'simulated failure'; exit 1`n")
     Invoke-ReleaseLedgerBuild -RepoRoot $scratch -Package 'phone' -Flavor 'store' -Kind 'debug' -Version $sentinel -HarnessScript $failStub
     Assert-True ($LASTEXITCODE -eq 0) 'failing ledger exit code is non-fatal and resets LASTEXITCODE' "exit=$LASTEXITCODE"
 }
 finally {
-    if (Test-Path -LiteralPath $scratch) { Remove-FileDoItem -Path $scratch -Permanent -IgnoreErrors }
+    if (Test-FileDoPath -Path $scratch) { Remove-FileDoItem -Path $scratch -Permanent -IgnoreErrors }
 }
 
 Write-Host ("test-release-ledger-hook: {0} ({1} passed, {2} failed)" -f $(if ($failed -eq 0) { 'PASS' } else { 'FAIL' }), $passed, $failed)

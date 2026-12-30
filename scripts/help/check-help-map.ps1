@@ -55,8 +55,8 @@ function Add-Mismatch { param([string] $Text) $mismatches.Add($Text) }
 function Read-Text {
     param([string] $Relative)
     $path = Join-Path $Root $Relative
-    if (-not (Test-Path -LiteralPath $path)) { throw "Required file is missing: $Relative" }
-    [System.IO.File]::ReadAllText($path)
+    if (-not (Test-FileDoPath -Path $path)) { throw "Required file is missing: $Relative" }
+    (Read-FileDoText -Path $path)
 }
 
 function ConvertTo-Relative {
@@ -118,11 +118,11 @@ foreach ($pair in @(
         @{ Module = 'wear'; Files = @('wear/src/main/AndroidManifest.xml') })) {
     foreach ($relative in $pair.Files) {
         $path = Join-Path $Root $relative
-        if (-not (Test-Path -LiteralPath $path)) {
+        if (-not (Test-FileDoPath -Path $path)) {
             if ($relative -like '*restricted*') { continue }
             throw "Required manifest is missing: $relative"
         }
-        foreach ($m in [regex]::Matches([System.IO.File]::ReadAllText($path), '(?s)<activity(?:-alias)?\b[^>]*?android:name="([^"]+)"')) {
+        foreach ($m in [regex]::Matches((Read-FileDoText -Path $path), '(?s)<activity(?:-alias)?\b[^>]*?android:name="([^"]+)"')) {
             $codeActivities["$($pair.Module)|$($m.Groups[1].Value)"] = $true
         }
     }
@@ -145,19 +145,19 @@ foreach ($key in $rowActivities.Keys) {
 $dialogCounts = @{}
 $dialogRegex = [regex]'(?:MaterialAlertDialogBuilder|AlertDialog\.Builder)\('
 foreach ($file in @(Get-FileDoList -Path (Join-Path $Root 'phone/src') -Name '*.kt')) {
-    $count = $dialogRegex.Matches([System.IO.File]::ReadAllText($file.FullName)).Count
+    $count = $dialogRegex.Matches((Read-FileDoText -Path $file.FullName)).Count
     if ($count -gt 0) { $dialogCounts[(ConvertTo-Relative $file.FullName)] = $count }
 }
 $wearDialogRegex = [regex]'\b(?:Dialog|Alert|Confirmation)\s*\('
 foreach ($file in @(Get-FileDoList -Path (Join-Path $Root 'wear/src/main') -Name '*.kt')) {
-    $count = $wearDialogRegex.Matches([System.IO.File]::ReadAllText($file.FullName)).Count
+    $count = $wearDialogRegex.Matches((Read-FileDoText -Path $file.FullName)).Count
     if ($count -gt 0) { $dialogCounts[(ConvertTo-Relative $file.FullName)] = $count }
 }
 $rowDialogs = @{}
 foreach ($row in $map.surfaces) {
     if (([string]$row.source).StartsWith('dialog:')) {
         $file = ([string]$row.source).Substring('dialog:'.Length)
-        if (-not (Test-Path -LiteralPath (Join-Path $Root $file))) { Add-Mismatch "row with no surface: '$($row.id)' names dialog file $file, which does not exist" }
+        if (-not (Test-FileDoPath -Path (Join-Path $Root $file))) { Add-Mismatch "row with no surface: '$($row.id)' names dialog file $file, which does not exist" }
         $rowDialogs[$file] = 1 + $(if ($rowDialogs.ContainsKey($file)) { $rowDialogs[$file] } else { 0 })
     }
 }
@@ -168,7 +168,7 @@ foreach ($file in $dialogCounts.Keys) {
     }
 }
 foreach ($file in $rowDialogs.Keys) {
-    if (-not $dialogCounts.ContainsKey($file) -and (Test-Path -LiteralPath (Join-Path $Root $file))) {
+    if (-not $dialogCounts.ContainsKey($file) -and (Test-FileDoPath -Path (Join-Path $Root $file))) {
         Add-Mismatch "row with no surface: dialog rows name $file, which builds no dialog"
     }
 }
@@ -184,16 +184,20 @@ foreach ($outRoot in $script:HelpOutputRoots) {
     foreach ($loc in $locales) {
         foreach ($helpId in $needed) {
             $relative = "$outRoot/$loc/$helpId.html"
-            if (-not (Test-Path -LiteralPath (Join-Path $Root $relative))) { Add-Mismatch "page missing: $relative" } else { $pageCount++ }
+            if (-not (Test-FileDoPath -Path (Join-Path $Root $relative))) { Add-Mismatch "page missing: $relative" } else { $pageCount++ }
         }
     }
 }
+# One hash call per tree; equal SHA-256 means equal bytes.
+$appHashes = Get-FileDoDirSha256Map -Path (Join-Path $Root 'phone/src/main/assets/help')
+$siteHashes = Get-FileDoDirSha256Map -Path (Join-Path $Root 'site/help')
 foreach ($loc in $locales) {
     foreach ($helpId in $needed) {
         $a = Join-Path $Root "phone/src/main/assets/help/$loc/$helpId.html"
         $b = Join-Path $Root "site/help/$loc/$helpId.html"
-        if ((Test-Path -LiteralPath $a) -and (Test-Path -LiteralPath $b)) {
-            if (-not [System.Linq.Enumerable]::SequenceEqual([byte[]][System.IO.File]::ReadAllBytes($a), [byte[]][System.IO.File]::ReadAllBytes($b))) {
+        if ((Test-FileDoPath -Path $a) -and (Test-FileDoPath -Path $b)) {
+            $appHash = $appHashes["$loc/$helpId.html"]
+            if (-not $appHash -or $appHash -cne $siteHashes["$loc/$helpId.html"]) {
                 Add-Mismatch "the app and the site hold different bytes for $loc/$helpId.html (CONTEXT-HELP rule 12)"
             }
         }
@@ -205,16 +209,16 @@ $ownSiteRoot = $siteBase
 $anchorsOf = @{}
 $htmlFiles = @()
 $assetHelp = Join-Path $Root 'phone/src/main/assets/help'
-if (Test-Path -LiteralPath $assetHelp) { $htmlFiles = @(Get-FileDoList -Path $assetHelp -Name '*.html') }
+if (Test-FileDoPath -Path $assetHelp) { $htmlFiles = @(Get-FileDoList -Path $assetHelp -Name '*.html') }
 foreach ($file in $htmlFiles) {
-    $text = [System.IO.File]::ReadAllText($file.FullName)
+    $text = (Read-FileDoText -Path $file.FullName)
     $set = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($m in [regex]::Matches($text, '\bid="([^"]+)"')) { [void]$set.Add($m.Groups[1].Value) }
     $anchorsOf[$file.FullName] = $set
 }
 foreach ($file in $htmlFiles) {
     $relative = ConvertTo-Relative $file.FullName
-    $text = [System.IO.File]::ReadAllText($file.FullName)
+    $text = (Read-FileDoText -Path $file.FullName)
     $loc = Split-Path -Leaf (Split-Path -Parent $file.FullName)
     if ($text -notmatch "<html lang=`"$loc`" dir=`"ltr`">") { Add-Mismatch "$relative has no lang=`"$loc`" and dir (rule 13)" }
     if ($text -notmatch '<meta name="referrer" content="no-referrer">') { Add-Mismatch "$relative has no no-referrer meta (rule 12)" }
@@ -245,7 +249,7 @@ foreach ($file in $htmlFiles) {
             $frag = ''
             if ($rest.Contains('#')) { $frag = $rest.Substring($rest.IndexOf('#') + 1); $rest = $rest.Substring(0, $rest.IndexOf('#')) }
             $target = if ($rest -eq '' -or $rest.EndsWith('/')) { "site/$($rest)index.html" } else { "site/$rest" }
-            if (-not (Test-Path -LiteralPath (Join-Path $Root $target))) { Add-Mismatch "$relative links $href, and $target does not exist" }
+            if (-not (Test-FileDoPath -Path (Join-Path $Root $target))) { Add-Mismatch "$relative links $href, and $target does not exist" }
         } elseif ($href -match '^https?:') {
             Add-Mismatch "$relative links $href, which is neither the support address nor this product's site"
         } else {
@@ -253,7 +257,7 @@ foreach ($file in $htmlFiles) {
             $frag = ''
             if ($name.Contains('#')) { $frag = $name.Substring($name.IndexOf('#') + 1); $name = $name.Substring(0, $name.IndexOf('#')) }
             $targetPath = Join-Path (Split-Path -Parent $file.FullName) $name
-            if (-not (Test-Path -LiteralPath $targetPath)) { Add-Mismatch "$relative links $href, and the file does not exist" }
+            if (-not (Test-FileDoPath -Path $targetPath)) { Add-Mismatch "$relative links $href, and the file does not exist" }
             elseif ($frag -ne '' -and $anchorsOf.ContainsKey((Resolve-Path -LiteralPath $targetPath).Path) -and -not $anchorsOf[(Resolve-Path -LiteralPath $targetPath).Path].Contains($frag)) {
                 Add-Mismatch "$relative links $href, which has no such anchor"
             }
@@ -262,27 +266,27 @@ foreach ($file in $htmlFiles) {
 }
 
 $sitemapPath = Join-Path $Root 'site/sitemap.xml'
-if (Test-Path -LiteralPath $sitemapPath) {
-    if ([System.IO.File]::ReadAllText($sitemapPath).Contains('/help/')) { Add-Mismatch 'site/sitemap.xml lists a help page (0.2 item G: help pages stay out of the sitemap)' }
+if (Test-FileDoPath -Path $sitemapPath) {
+    if ((Read-FileDoText -Path $sitemapPath).Contains('/help/')) { Add-Mismatch 'site/sitemap.xml lists a help page (0.2 item G: help pages stay out of the sitemap)' }
 }
 $landingLinks = [ordered]@{ 'site/index.html' = 'help/en/'; 'site/ru/index.html' = '../help/ru/'; 'site/uk/index.html' = '../help/uk/' }
 foreach ($landing in $landingLinks.Keys) {
     $landingPath = Join-Path $Root $landing
-    if ((Test-Path -LiteralPath $landingPath) -and -not [System.IO.File]::ReadAllText($landingPath).Contains("href=`"$($landingLinks[$landing])`"")) {
+    if ((Test-FileDoPath -Path $landingPath) -and -not (Read-FileDoText -Path $landingPath).Contains("href=`"$($landingLinks[$landing])`"")) {
         Add-Mismatch "$landing does not link down to the help index $($landingLinks[$landing]) (CONTEXT-HELP rule 11)"
     }
 }
 $robotsPath = Join-Path $Root 'site/robots.txt'
-if (Test-Path -LiteralPath $robotsPath) {
-    if ([System.IO.File]::ReadAllText($robotsPath) -match '(?im)^\s*Disallow:\s*/help') { Add-Mismatch 'site/robots.txt blocks /help (0.2 item G: help pages stay crawlable)' }
+if (Test-FileDoPath -Path $robotsPath) {
+    if ((Read-FileDoText -Path $robotsPath) -match '(?im)^\s*Disallow:\s*/help') { Add-Mismatch 'site/robots.txt blocks /help (0.2 item G: help pages stay crawlable)' }
 }
 
 # ------------------------------------------------------------------------------------- map elements: anchors and views
 $layoutText = ''
 $resDir = Join-Path $Root 'phone/src/main/res'
-if (Test-Path -LiteralPath $resDir) {
+if (Test-FileDoPath -Path $resDir) {
     foreach ($dir in @(Get-FileDoList -Path $resDir -Directories -Depth 1 | Where-Object { $_.Name -like 'layout*' -or $_.Name -like 'menu*' })) {
-        foreach ($file in @(Get-FileDoList -Path $dir.FullName -Name '*.xml' -Depth 1)) { $layoutText += [System.IO.File]::ReadAllText($file.FullName) }
+        foreach ($file in @(Get-FileDoList -Path $dir.FullName -Name '*.xml' -Depth 1)) { $layoutText += (Read-FileDoText -Path $file.FullName) }
     }
 }
 foreach ($row in $map.surfaces) {
@@ -296,7 +300,7 @@ foreach ($row in $map.surfaces) {
         }
         foreach ($loc in $locales) {
             $pagePath = Join-Path $Root "phone/src/main/assets/help/$loc/$($row.help).html"
-            if ((Test-Path -LiteralPath $pagePath) -and -not [System.IO.File]::ReadAllText($pagePath).Contains("id=`"$anchor`"")) {
+            if ((Test-FileDoPath -Path $pagePath) -and -not (Read-FileDoText -Path $pagePath).Contains("id=`"$anchor`"")) {
                 Add-Mismatch "map: element '$anchor' of '$($row.id)' has no anchor in $loc/$($row.help).html"
             }
         }
@@ -311,7 +315,7 @@ foreach ($row in $map.surfaces) {
 $windowManager = Read-Text 'phone/src/main/kotlin/com/sza/deviceinfo/ui/systeminfo/helpers/SystemInfoWindowManager.kt'
 if ($windowManager -notmatch 'R\.id\.action_help\s*->\s*HelpLauncher\.open\(') { Add-Mismatch 'SystemInfoWindowManager: the action_help branch does not call HelpLauncher.open (an empty Help branch)' }
 $activity = Read-Text 'phone/src/main/kotlin/com/sza/deviceinfo/ui/systeminfo/SystemInfoActivity.kt'
-$f1 = [regex]::Match($activity, '(?s)KEYCODE_F1.{0,400}')
+$f1 = [regex]::Match($activity, '(?s)KEYCODE_F1\)\s*\{(.*?)return true')
 if (-not $f1.Success) { Add-Mismatch 'SystemInfoActivity: no F1 handler (CONTEXT-HELP rule 1)' }
 elseif ($f1.Value -notmatch 'HelpLauncher\.open\(') { Add-Mismatch 'SystemInfoActivity: the F1 handler does not call HelpLauncher.open (a swallowed F1)' }
 if ($activity -match 'Reserved for in-app help viewer') { Add-Mismatch 'SystemInfoActivity: the placeholder comment of the swallowed F1 is still there' }

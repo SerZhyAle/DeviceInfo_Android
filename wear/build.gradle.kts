@@ -1,6 +1,4 @@
-import com.sza.deviceinfo.buildlogic.PackageFamily
-import com.sza.deviceinfo.buildlogic.ReleaseSigning
-import com.sza.deviceinfo.buildlogic.VersionStamp
+import com.sza.deviceinfo.buildlogic.DeviceInfoConventions
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -10,30 +8,13 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
-// PACKAGE-VERSIONING, Android profile: the pair a release orchestrator pins wins (rule 5), an invocation that
-// builds a release variant stamps itself from the one clock reading of the build (rule 6), and a device-debug
-// build carries the checked-in sentinel (rule 7). The watch app owns band 6..9 of the last code digit, so it never
-// repeats a code of the phone app that shares its application id. The derivation is in buildSrc.
-val stamp = VersionStamp.select(
-    family = PackageFamily.WEAR,
-    taskNames = gradle.startParameter.taskNames,
-    property = { providers.gradleProperty(it).orNull },
-    instant = rootProject.extra[VersionStamp.BUILD_INSTANT] as String,
-)
-
-// The upload key of the release variant (Play App Signing). Read only when a release variant is requested, so a
-// debug build never depends on key material.
-val releaseRequested = gradle.startParameter.taskNames.any { VersionStamp.isReleaseTask(it) }
-val releaseSigning: ReleaseSigning.Config? = if (releaseRequested) {
-    ReleaseSigning.load(
-        ReleaseSigning.directory(
-            providers.gradleProperty(ReleaseSigning.DIRECTORY_PROPERTY).orNull,
-            providers.environmentVariable(ReleaseSigning.DIRECTORY_ENV).orNull,
-        ),
-    )
-} else {
-    null
-}
+// PACKAGE-VERSIONING 0.14 / GOOGLE-PLAY 0.15 via com.sza.build:android-conventions: the 3-property pin wins
+// (rule 5), a release invocation stamps itself from one shared clock reading (rule 6), and a debug build carries
+// the checked-in sentinel (rule 7). The watch app owns band 6..9 of the last code digit. The plugin's whenReady
+// guard refuses unsigned release packaging tasks.
+val conventions = DeviceInfoConventions.configure(project, DeviceInfoConventions.WEAR_FAMILY)
+val stamp = conventions.version
+val releaseSigning = conventions.releaseSigning
 
 android {
     // The code namespace keeps the .wear segment; only the install identity has to match the phone.
@@ -110,6 +91,7 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.wear.compose.foundation)
     implementation(libs.androidx.wear.compose.material)
+    implementation(libs.sza.wear.kit.core)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.wear.tiles)
     implementation(libs.androidx.protolayout)
@@ -126,13 +108,4 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.kotlinx.coroutines.test)
-}
-
-// A release variant is never packaged without the upload key: an unsigned bundle is useless to Play and the
-// refusal says what to configure instead of failing later in the signing task.
-gradle.taskGraph.whenReady {
-    val packaging = allTasks.any { it.path.startsWith(":wear:") && ReleaseSigning.isPackagingTask(it.name) }
-    if (packaging && releaseSigning == null) {
-        throw GradleException(ReleaseSigning.missingKeyMessage("wear"))
-    }
 }

@@ -65,8 +65,8 @@ function Add-Ok { param([int] $Count = 1) $script:okCount += $Count }
 function Read-RepoFile {
     param([string] $Relative)
     $path = Join-Path $repoRoot $Relative
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "required file '$Relative' does not exist" }
-    return (Get-Content -LiteralPath $path -Raw -Encoding UTF8)
+    if (-not (Test-FileDoPath -Path $path -PathType Leaf)) { throw "required file '$Relative' does not exist" }
+    return (Read-FileDoText -Path $path)
 }
 
 function Get-XmlColors {
@@ -114,19 +114,19 @@ function Test-VocabularyGlyph {
         return
     }
     $file = Join-Path $repoRoot "$Module/src/main/res/drawable/$Drawable.xml"
-    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
+    if (-not (Test-FileDoPath -Path $file -PathType Leaf)) {
         Add-Mismatch 'vocabulary' "$Context : drawable '$Drawable.xml' is missing"
         return
     }
-    $paths = @(Get-PathData (Get-Content -LiteralPath $file -Raw -Encoding UTF8))
+    $paths = @(Get-PathData (Read-FileDoText -Path $file))
     if ($paths.Count -ne 1 -or $paths[0] -cne $match.Groups[1].Value) {
         Add-Mismatch 'vocabulary' "$Context : '$Id' glyph path data differs from drawable '$Drawable.xml'"
     } else { Add-Ok }
 }
 
 $tokensPath = if ($Tokens) { $Tokens } else { Join-Path $repoRoot 'docs/design/tokens.json' }
-if (-not (Test-Path -LiteralPath $tokensPath -PathType Leaf)) { throw "tokens file '$tokensPath' does not exist" }
-$src = Get-Content -LiteralPath $tokensPath -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
+if (-not (Test-FileDoPath -Path $tokensPath -PathType Leaf)) { throw "tokens file '$tokensPath' does not exist" }
+$src = Read-FileDoText -Path $tokensPath | ConvertFrom-Json -AsHashtable
 
 # ---- colors ----------------------------------------------------------------------------------------------------
 $phoneDay = Get-XmlColors (Read-RepoFile 'phone/src/main/res/values/colors.xml')
@@ -221,7 +221,7 @@ foreach ($rel in $plate.phoneFile, $plate.wearFile) {
 
 # ---- type roles ------------------------------------------------------------------------------------------------
 $phoneTypeText = (Read-RepoFile 'phone/src/main/res/values/styles.xml') + (Read-RepoFile 'phone/src/main/res/layout/view_collapsible_section_header.xml')
-$wearSources = (Get-FileDoList -Path (Join-Path $repoRoot 'wear/src/main/kotlin') -Name '*.kt' | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8 }) -join "`n"
+$wearSources = (Get-FileDoList -Path (Join-Path $repoRoot 'wear/src/main/kotlin') -Name '*.kt' | ForEach-Object { Read-FileDoText -Path $_.FullName }) -join "`n"
 foreach ($role in $src.typeRoles) {
     if ($phoneTypeText.Contains($role.phone)) { Add-Ok } else { Add-Mismatch 'type' "role '$($role.role)': the phone style or id '$($role.phone)' is not in styles.xml or the section header layout" }
     if ($wearSources.Contains("MaterialTheme.typography.$($role.wear)")) { Add-Ok } else { Add-Mismatch 'type' "role '$($role.role)': no watch code uses MaterialTheme.typography.$($role.wear)" }
@@ -252,7 +252,7 @@ foreach ($g in $groups) {
     if (@($kinds).Count -gt 1) { Add-Mismatch 'glyphs' "group $($g.group): more than one of meaning, provisional and notShipped is set" }
     if (-not $id) { Add-Mismatch 'glyphs' "group $($g.group): none of meaning, provisional and notShipped is set"; continue }
     if ($phoneIcons[$g.group] -ne $d) { Add-Mismatch 'glyphs' "group $($g.group): SystemInfoGroupIcons uses '$($phoneIcons[$g.group])', the source says '$d'" } else { Add-Ok }
-    if (-not (Test-Path -LiteralPath (Join-Path $repoRoot "phone/src/main/res/drawable/$d.xml"))) { Add-Mismatch 'glyphs' "phone drawable '$d.xml' does not exist" }
+    if (-not (Test-FileDoPath -Path (Join-Path $repoRoot "phone/src/main/res/drawable/$d.xml"))) { Add-Mismatch 'glyphs' "phone drawable '$d.xml' does not exist" }
     if ($meaningToDrawable.ContainsKey($id) -and $meaningToDrawable[$id] -ne $d) { Add-Mismatch 'glyphs' "meaning '$id' has two glyphs: $($meaningToDrawable[$id]) and $d" }
     if ($drawableToMeaning.ContainsKey($d) -and $drawableToMeaning[$d] -ne $id) { Add-Mismatch 'glyphs' "glyph '$d' stands for two meanings: $($drawableToMeaning[$d]) and $id" }
     $meaningToDrawable[$id] = $d
@@ -264,7 +264,7 @@ foreach ($x in $src.glyphs.extraWear) {
     if ($drawableToMeaning[$x.drawable] -ne $x.meaning) { Add-Mismatch 'glyphs' "watch section $($x.section): glyph '$($x.drawable)' is the phone's glyph of '$($drawableToMeaning[$x.drawable])', the source says it stands for '$($x.meaning)'" }
 }
 foreach ($x in $src.glyphs.outOfScope) {
-    if (-not (Test-Path -LiteralPath (Join-Path $repoRoot "phone/src/main/res/drawable/$($x.drawable).xml"))) { Add-Mismatch 'glyphs' "out-of-scope drawable '$($x.drawable).xml' does not exist" }
+    if (-not (Test-FileDoPath -Path (Join-Path $repoRoot "phone/src/main/res/drawable/$($x.drawable).xml"))) { Add-Mismatch 'glyphs' "out-of-scope drawable '$($x.drawable).xml' does not exist" }
 }
 # watch headers with no phone group of their own (S0035): the watch's own drawing under a meaning of the vocabulary or a
 # provisional one; phoneSameDrawing says the phone also ships that drawing and the two must draw the same path data
@@ -287,14 +287,14 @@ foreach ($section in $expectedWear.Keys) {
     if ($wearIcons[$section] -ne $d) { Add-Mismatch 'glyphs' "watch section $section : WearSectionIcons uses '$($wearIcons[$section])', the source says '$d'"; continue }
     $wearFile = Join-Path $repoRoot "wear/src/main/res/drawable/$d.xml"
     $phoneFile = Join-Path $repoRoot "phone/src/main/res/drawable/$d.xml"
-    if (-not (Test-Path -LiteralPath $wearFile)) { Add-Mismatch 'glyphs' "watch drawable '$d.xml' does not exist"; continue }
-    $wearPaths = Get-PathData (Get-Content -LiteralPath $wearFile -Raw -Encoding UTF8)
+    if (-not (Test-FileDoPath -Path $wearFile)) { Add-Mismatch 'glyphs' "watch drawable '$d.xml' does not exist"; continue }
+    $wearPaths = Get-PathData (Read-FileDoText -Path $wearFile)
     if ($watchOnly.ContainsKey($section) -and -not $watchOnly[$section].phoneSameDrawing) {
         if ($wearPaths.Count -eq 0) { Add-Mismatch 'glyphs' "watch drawable '$d.xml' draws no path" } else { Add-Ok }
         continue
     }
-    if (-not (Test-Path -LiteralPath $phoneFile)) { Add-Mismatch 'glyphs' "the phone has no drawable '$d.xml' for the watch drawable to equal"; continue }
-    $phonePaths = Get-PathData (Get-Content -LiteralPath $phoneFile -Raw -Encoding UTF8)
+    if (-not (Test-FileDoPath -Path $phoneFile)) { Add-Mismatch 'glyphs' "the phone has no drawable '$d.xml' for the watch drawable to equal"; continue }
+    $phonePaths = Get-PathData (Read-FileDoText -Path $phoneFile)
     if ($wearPaths.Count -eq 0 -or ($wearPaths -join '|') -ne ($phonePaths -join '|')) { Add-Mismatch 'glyphs' "watch drawable '$d.xml' does not draw the same path data as the phone's" } else { Add-Ok }
 }
 foreach ($section in $wearIcons.Keys) { if (-not $expectedWear.ContainsKey($section)) { Add-Mismatch 'glyphs' "WearSectionIcons maps section $section, which the source does not give a glyph" } }
@@ -323,13 +323,13 @@ if ($SkipCatalog) {
         $catalog = $m.Groups[1].Value
     }
     $vocabFile = Join-Path $catalog 'iconography/vocabulary.jsonl'
-    if (-not (Test-Path -LiteralPath $vocabFile)) { throw "the ICON-SET vocabulary '$vocabFile' is unreachable (use -SkipCatalog offline)" }
+    if (-not (Test-FileDoPath -Path $vocabFile)) { throw "the ICON-SET vocabulary '$vocabFile' is unreachable (use -SkipCatalog offline)" }
     $records = @{}
-    foreach ($line in Get-Content -LiteralPath $vocabFile -Encoding UTF8) {
+    foreach ($line in Read-FileDoLines -Path $vocabFile) {
         if ($line.Trim()) { $r = $line | ConvertFrom-Json -AsHashtable; $records[$r.id] = $r }
     }
     $proposalPath = Join-Path $catalog ('iconography/' + $src.glyphs.provisionalProposal)
-    $proposalText = if (Test-Path -LiteralPath $proposalPath) { Get-Content -LiteralPath $proposalPath -Raw -Encoding UTF8 } else { $null }
+    $proposalText = if (Test-FileDoPath -Path $proposalPath) { Read-FileDoText -Path $proposalPath } else { $null }
     foreach ($g in $groups) {
         if ($g.meaning) {
             $r = $records[$g.meaning]

@@ -78,7 +78,7 @@ class WearInterfaceScaleStore @Inject constructor(@ApplicationContext context: C
     private val preferences = context.getSharedPreferences("wear_interface_scale", Context.MODE_PRIVATE)
 
     var percent: Int by mutableIntStateOf(
-        WearInterfaceScale.normalize(preferences.getInt(KEY_PERCENT, WearInterfaceScale.DEFAULT_PERCENT))
+        WearInterfaceScale.normalize(storedPercent())
     )
         private set
 
@@ -90,6 +90,13 @@ class WearInterfaceScaleStore @Inject constructor(@ApplicationContext context: C
 
     /** One tap on the watch moves to the next step; the last step wraps to the baseline. */
     fun cycle() = select(WearInterfaceScale.next(percent))
+
+    /** A value of another type under the key (tampered or damaged data) reads as the default. */
+    private fun storedPercent(): Int = try {
+        preferences.getInt(KEY_PERCENT, WearInterfaceScale.DEFAULT_PERCENT)
+    } catch (ignored: ClassCastException) {
+        WearInterfaceScale.DEFAULT_PERCENT
+    }
 
     private companion object {
         const val KEY_PERCENT = "percent"

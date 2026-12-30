@@ -20,7 +20,7 @@ $check = Join-Path $PSScriptRoot 'check-tokens.ps1'
 $tokens = Join-Path $repoRoot 'docs/design/tokens.json'
 $scratch = Join-Path $repoRoot 'temp/S0022'
 New-FileDoDirectory -Path $scratch
-$text = Get-Content -LiteralPath $tokens -Raw -Encoding UTF8
+$text = Read-FileDoText -Path $tokens
 $failed = 0
 $total = 0
 
@@ -28,7 +28,7 @@ function Assert-Run {
     param([string] $Name, [string] $Content, [int] $ExpectedExit, [string[]] $ExpectedText)
     $script:total++
     $path = Join-Path $scratch "selftest-$Name.json"
-    [System.IO.File]::WriteAllText($path, $Content, [System.Text.UTF8Encoding]::new($false))
+    Write-FileDoText -Path ($path) -Text ($Content)
     $output = (& pwsh -NoProfile -File $check -Tokens $path 2>&1) -join "`n"
     $exit = $LASTEXITCODE
     $ok = $exit -eq $ExpectedExit
@@ -55,7 +55,7 @@ $previousCatalog = $env:DEVICEINFO_CONTRACTS_CATALOG
 try {
     $catalog = $previousCatalog
     if (-not $catalog) {
-        $rules = Get-Content -LiteralPath (Join-Path $repoRoot 'CLAUDE.md') -Raw -Encoding UTF8
+        $rules = Read-FileDoText -Path (Join-Path $repoRoot 'CLAUDE.md')
         $catalogMatch = [regex]::Match($rules, 'catalog at [`]([^`]+)[`]')
         if (-not $catalogMatch.Success) { throw 'catalog pointer not found in CLAUDE.md' }
         $catalog = $catalogMatch.Groups[1].Value
@@ -63,7 +63,7 @@ try {
     $fixtureRoot = Join-Path $scratch 'catalog-s0045'
     $fixtureIcons = Join-Path $fixtureRoot 'iconography'
     New-FileDoDirectory -Path $fixtureIcons
-    $fixtureLines = foreach ($line in Get-Content -LiteralPath (Join-Path $catalog 'iconography/vocabulary.jsonl') -Encoding UTF8) {
+    $fixtureLines = foreach ($line in @(Read-FileDoLines -Path (Join-Path $catalog 'iconography/vocabulary.jsonl'))) {
         if (-not $line.Trim()) { continue }
         $record = $line | ConvertFrom-Json -AsHashtable
         switch ($record.id) {
@@ -76,7 +76,7 @@ try {
         }
         $record | ConvertTo-Json -Compress -Depth 30
     }
-    [System.IO.File]::WriteAllLines((Join-Path $fixtureIcons 'vocabulary.jsonl'), [string[]]$fixtureLines, [System.Text.UTF8Encoding]::new($false))
+    Write-FileDoText -Path (Join-Path $fixtureIcons 'vocabulary.jsonl') -Text ((@($fixtureLines) -join [Environment]::NewLine) + [Environment]::NewLine)
     $env:DEVICEINFO_CONTRACTS_CATALOG = $fixtureRoot
     Assert-Run 'catalog-glyph-and-reference-mismatches' $text 1 @(
         "'system.hardware' glyph path data differs",

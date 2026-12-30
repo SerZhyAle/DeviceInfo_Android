@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  DEVINF-0261: Stateful stroke color for focusable MaterialCardView surfaces (e.g. Wear OS companion
+  card in dialog_about.xml). MaterialCardView replaces android:foreground with its own clickable
+  LayerDrawable, so the focus ring uses MaterialCardView's native rounded stroke instead.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/focus_button_stroke" android:state_focused="true" />
+    <item android:color="@color/focus_button_stroke" android:state_hovered="true" />
+    <item android:color="@android:color/transparent" />
+</selector>

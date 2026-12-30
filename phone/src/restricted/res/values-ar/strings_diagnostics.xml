@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="system_info_reveal_confirm_message">ستتضمن النسخة قيمًا حساسة (أسماء الجهاز والمستخدم، والعناوين المحلية، وتجزئة التوقيع، ومسارات التحميل). هل تريد المتابعة؟</string>
+</resources>

@@ -16,9 +16,7 @@
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $work = Join-Path ([IO.Path]::GetTempPath()) ('deviceinfo-play-test-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
-if (-not (Get-Variable -Name 'FileDoCliProbed' -Scope Script -ErrorAction SilentlyContinue)) {
-    . (Join-Path $repoRoot 'scripts\filedo-cli.ps1')
-}
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'filedo-cli.ps1')
 New-FileDoDirectory -Path $work
 
 $savedEnv = @{ key = $env:SZA_PLAY_SERVICE_ACCOUNT_JSON; tier = $env:DEVICEINFO_TIER; claude = $env:CLAUDECODE }
@@ -29,6 +27,7 @@ $baseNow = [datetimeoffset]::new(2026, 12, 1, 10, 0, 0, [TimeSpan]::FromHours(2)
 $script:PlayNow = $baseNow
 . (Join-Path $PSScriptRoot 'PlayPublisher.ps1')
 . (Join-Path $PSScriptRoot 'VersionStamp.ps1')
+
 
 . (Join-Path $PSScriptRoot '_play-sim.ps1')
 
@@ -93,7 +92,7 @@ try {
         @{ n = 'stop: phone bundle on a watch track'; c = 'track'; e = { param($f) $f.artifacts[0].track = 'wear:internal' } }
         @{ n = 'stop: uk-UA notes'; c = 'notes'; e = { param($f) $f.notes.Remove('uk'); $f.notes['uk-UA'] = 'x' } }
         @{ n = 'stop: notes over 500 characters'; c = 'notes'; e = { param($f) $f.notes['ru-RU'] = 'я' * 501 } }
-        @{ n = 'stop: notes changed after the order'; c = 'notes'; post = { param($dir) Add-Content (Join-Path $dir 'release-notes.json') ' ' } }
+        @{ n = 'stop: notes changed after the order'; c = 'notes'; post = { param($dir) $p = Join-Path $dir 'release-notes.json'; Write-FileDoText -Path $p -Text ((Read-FileDoText -Path $p) + ' ' + [Environment]::NewLine) } }
         @{ n = 'stop: staged rollout'; c = 'authorization-invalid'; e = { param($f) $f.artifacts[0].status = 'inProgress' } }
         @{ n = 'stop: bytes differ from the order'; c = 'artifact-mismatch'; e = { param($f) $f.artifacts[0].sha256 = ('a' * 64) } }
         @{ n = 'stop: two phone bundles'; c = 'authorization-invalid'; e = { param($f) $f.artifacts[1].family = 'phone'; $f.artifacts[1].versionCode = [long]261120112; $f.artifacts[1].track = 'internal' } }
@@ -166,7 +165,7 @@ try {
     $d = New-Release 'pub-ok'
     $sha = Get-AuthSha $d
     $r = Invoke-Mode Publish $d -Execute -Sha $sha
-    $rec = Get-Content -LiteralPath (Join-Path $d 'play-publish.json') -Raw | ConvertFrom-Json
+    $rec = Read-FileDoText -Path (Join-Path $d 'play-publish.json') | ConvertFrom-Json
     $commits = @($r.Calls | Where-Object { $_.Op -eq 'commit' })
     Assert-Case 'publish commits once' ($r.Code -eq 0 -and $commits.Count -eq 1 -and $rec.outcome -eq 'committed-automatic')
     Assert-Case 'one edit for phone and watch (rule 28)' ((Count-Op $r 'insert') -eq 1 -and (Count-Op $r 'upload') -eq 2 -and (Count-Op $r 'track-put') -eq 2 -and (Count-Op $r 'validate') -eq 1)
@@ -180,7 +179,7 @@ try {
     $tokenCall = @($r.Calls | Where-Object { $_.Op -eq 'token' })[0]
     Assert-Case 'the token is a JWT bearer grant' ($tokenCall.Form.grant_type -eq 'urn:ietf:params:oauth:grant-type:jwt-bearer' -and ($tokenCall.Form.assertion -split '\.').Count -eq 3)
     Assert-Case 'API calls carry the bearer token' (@($r.Calls | Where-Object { $_.Op -ne 'token' -and $_.Token -ne 'test-token' }).Count -eq 0)
-    $recText = Get-Content -LiteralPath (Join-Path $d 'play-publish.json') -Raw
+    $recText = Read-FileDoText -Path (Join-Path $d 'play-publish.json')
     Assert-Case 'the key never reaches the output or the record' ($r.Out -notmatch 'PRIVATE KEY' -and $recText -notmatch 'PRIVATE KEY' -and $r.Out -notmatch [regex]::Escape($tokenCall.Form.assertion))
     Assert-Case 'the record names the guard, mode and both observations' ($rec.commit.requests[0].guard -eq $true -and $rec.observationAtStart.inReview -eq $false -and $null -ne $rec.observationBeforeCommit)
     Assert-Case 'the section 8.2 row is printed' ($r.Out -match '\| `2\.61\.1201\.120` \| 2026-12-01 \|.*automatic guard=True HTTP 200 ok -> committed-automatic')
@@ -192,7 +191,7 @@ try {
     $script:Calls.Clear()
     $r = Invoke-Mode ReadBack $d -Execute -Sha $sha
     $ops = @($r.Calls.Op)
-    $rb = Get-Content -LiteralPath (Join-Path $d 'play-readback.json') -Raw | ConvertFrom-Json
+    $rb = Read-FileDoText -Path (Join-Path $d 'play-readback.json') | ConvertFrom-Json
     Assert-Case 'read-back matches' ($r.Code -eq 0 -and $rb.match -eq $true -and $r.Out -match 'PLAY READBACK: PASS')
     Assert-Case 'read-back commits nothing and deletes its read edit' ((Count-Op $r 'commit') -eq 0 -and (Count-Op $r 'delete') -eq 1 -and (Count-Op $r 'track-get') -eq 2)
     Assert-Case 'the lifecycle is read after the read edit ended' ([array]::IndexOf($ops, 'lifecycle') -gt [array]::IndexOf($ops, 'delete') -and (Count-Op $r 'lifecycle') -eq 2)
@@ -227,14 +226,14 @@ try {
     $d = New-Release 'pub-in-review'
     $script:Handlers['commit'] = { New-Answer 400 @{ error = @{ code = 400; message = 'Changes are already in review'; details = @(@{ reason = 'CHANGES_ALREADY_IN_REVIEW' }) } } }
     $r = Invoke-Mode Publish $d -Execute -Sha (Get-AuthSha $d)
-    $rec = Get-Content -LiteralPath (Join-Path $d 'play-publish.json') -Raw | ConvertFrom-Json
+    $rec = Read-FileDoText -Path (Join-Path $d 'play-publish.json') | ConvertFrom-Json
     Assert-Case 'CHANGES_ALREADY_IN_REVIEW stops the commit path' ($r.Code -eq 1 -and (Count-Op $r 'commit') -eq 1 -and $rec.outcome -eq 'stopped-already-in-review')
 
     Reset-Sim
     $d = New-Release 'pub-lost'
     $script:Handlers['commit'] = { throw [System.Net.Http.HttpRequestException]::new('connection reset') }
     $r = Invoke-Mode Publish $d -Execute -Sha (Get-AuthSha $d)
-    $rec = Get-Content -LiteralPath (Join-Path $d 'play-publish.json') -Raw | ConvertFrom-Json
+    $rec = Read-FileDoText -Path (Join-Path $d 'play-publish.json') | ConvertFrom-Json
     Assert-Case 'a lost commit answer is indeterminate, exit 3' ($r.Code -eq 3 -and $rec.outcome -eq 'indeterminate' -and $r.Out -match 'INDETERMINATE')
     Assert-Case 'a lost commit is never retried and its edit kept' ((Count-Op $r 'commit') -eq 1 -and (Count-Op $r 'delete') -eq 0)
     $r2 = Invoke-Mode Publish $d -Execute -Sha (Get-AuthSha $d)
@@ -282,7 +281,7 @@ try {
     $script:Handlers['upload'] = { param($m, $u, $b, $fp) if ((Split-Path -Leaf $fp) -like 'phone*') { New-Answer 403 'APK specifies a version code that has already been used.' } }
     $script:Handlers['bundles-list'] = { New-Answer 200 @{ bundles = @(@{ versionCode = 261120112; sha256 = $phoneSha }) } }
     $r = Invoke-Mode Publish $d -Execute -Sha (Get-AuthSha $d)
-    $rec = Get-Content -LiteralPath (Join-Path $d 'play-publish.json') -Raw | ConvertFrom-Json
+    $rec = Read-FileDoText -Path (Join-Path $d 'play-publish.json') | ConvertFrom-Json
     Assert-Case 'a held code with the same bytes is used' ($r.Code -eq 0 -and @($rec.uploads | Where-Object { $_.result -eq 'present' }).Count -eq 1)
 
     Reset-Sim

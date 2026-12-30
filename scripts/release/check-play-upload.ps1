@@ -57,8 +57,8 @@ function Parse-BacktickList([string]$Cell) {
 }
 
 function Read-ReleaseRecord([string]$Path) {
-    if (-not (Test-Path -LiteralPath $Path)) { Stop-CouldNotVerify "release record not found: $Path" }
-    $lines = Get-Content -LiteralPath $Path
+    if (-not (Test-FileDoPath -Path $Path)) { Stop-CouldNotVerify "release record not found: $Path" }
+    $lines = Read-FileDoLines -Path $Path
     $floors = @{}
     $bundles = @()
     $section = ''
@@ -250,17 +250,17 @@ if ($CheckRecordOnly) {
     exit 0
 }
 
-if ($VerdictOut -and (Test-Path -LiteralPath $VerdictOut)) { Remove-FileDoItem -Path $VerdictOut -Permanent }
+if ($VerdictOut -and (Test-FileDoPath -Path $VerdictOut)) { Remove-FileDoItem -Path $VerdictOut -Permanent }
 if (-not $Bundle) { Stop-CouldNotVerify 'pass -Bundle <path-to-aab> or -CheckRecordOnly' }
 if (-not $Family) { Stop-CouldNotVerify 'pass -Family phone|wear' }
-if (-not (Test-Path -LiteralPath $Bundle)) { Stop-CouldNotVerify "bundle not found: $Bundle" }
+if (-not (Test-FileDoPath -Path $Bundle)) { Stop-CouldNotVerify "bundle not found: $Bundle" }
 $bundleFull = (Resolve-Path -LiteralPath $Bundle).Path
 
 # Resolve bundletool
 $btCmd = $null
 $btArgsPrefix = @()
 if ($BundletoolJar) {
-    if (-not (Test-Path -LiteralPath $BundletoolJar)) { Stop-CouldNotVerify "bundletool jar not found: $BundletoolJar" }
+    if (-not (Test-FileDoPath -Path $BundletoolJar)) { Stop-CouldNotVerify "bundletool jar not found: $BundletoolJar" }
     $btCmd = 'java'
     $btArgsPrefix = @('-jar', $BundletoolJar)
 }
@@ -273,8 +273,8 @@ else {
 
 # Resolve aapt2 from local.properties
 $localProps = Join-Path $repoRoot 'local.properties'
-if (-not (Test-Path -LiteralPath $localProps)) { Stop-CouldNotVerify 'local.properties not found' }
-$sdkMatch = Select-String -LiteralPath $localProps -Pattern '^\s*sdk\.dir\s*=\s*(.+?)\s*$' | Select-Object -First 1
+if (-not (Test-FileDoPath -Path $localProps)) { Stop-CouldNotVerify 'local.properties not found' }
+$sdkMatch = Read-FileDoLines -Path $localProps | Select-String -Pattern '^\s*sdk\.dir\s*=\s*(.+?)\s*$' | Select-Object -First 1
 if (-not $sdkMatch) { Stop-CouldNotVerify 'sdk.dir missing in local.properties' }
 $sdkDir = ($sdkMatch.Matches[0].Groups[1].Value -replace '\\\\', '\' -replace '\\:', ':')
 $aapt2 = Get-FileDoList -Path (Join-Path $sdkDir 'build-tools') -Name 'aapt2.exe' -Depth 2 |
@@ -291,7 +291,7 @@ try {
     $unzipDir = Join-Path $workDir 'unzipped'
     Expand-FileDoZip -Archive $apksPath -Destination $unzipDir -Force
     $universalApk = Join-Path $unzipDir 'universal.apk'
-    if (-not (Test-Path -LiteralPath $universalApk)) { Stop-CouldNotVerify 'universal.apk missing from bundletool output' }
+    if (-not (Test-FileDoPath -Path $universalApk)) { Stop-CouldNotVerify 'universal.apk missing from bundletool output' }
 
     $badging = & $aapt2.FullName dump badging $universalApk 2>&1
     if ($LASTEXITCODE -ne 0) { Stop-CouldNotVerify "aapt2 dump badging failed (exit $LASTEXITCODE)" }
@@ -352,7 +352,7 @@ try {
             -Failures @($failures)
         $verdictDir = Split-Path -Parent ([IO.Path]::GetFullPath($VerdictOut))
         if ($verdictDir) { New-FileDoDirectory -Path $verdictDir }
-        $verdict | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $VerdictOut -Encoding utf8NoBOM
+        Write-FileDoText -Path $VerdictOut -Text (($verdict | ConvertTo-Json -Depth 6) + [Environment]::NewLine)
         Write-Host "verdict     $VerdictOut"
     }
 

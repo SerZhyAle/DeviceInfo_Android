@@ -7,9 +7,9 @@
     "screens": [
       { "id": "system-info", "steps": [ { "wait": 4 }, { "tapText": "notifications_prompt_later" }, { "wait": 2 } ] },
       { "id": "help", "steps": [ { "tapDesc": "Help (F1)" }, { "wait": 2 }, { "back": true } ] },
-      { "id": "snapshots", "steps": [ { "tapDesc": "More options" }, { "tapText": "snapshot_action_list" }, { "wait": 2 }, { "back": true } ] },
-      { "id": "watch-reports", "steps": [ { "tapDesc": "More options" }, { "tapText": "watch_reports_title" }, { "wait": 2 }, { "back": true } ] },
-      { "id": "display-check", "steps": [ { "tapDesc": "More options" }, { "tapText": "display_check_title" }, { "wait": 2 }, { "back": true } ] },
+      { "id": "snapshots", "steps": [ { "tapDesc": "More options" }, { "tapText": "sysinfo_menu_tools" }, { "tapText": "snapshot_action_list" }, { "wait": 2 }, { "back": true } ] },
+      { "id": "watch-reports", "steps": [ { "tapDesc": "More options" }, { "tapText": "sysinfo_menu_tools" }, { "tapText": "watch_reports_title" }, { "wait": 2 }, { "back": true } ] },
+      { "id": "display-check", "steps": [ { "tapDesc": "More options" }, { "tapText": "sysinfo_menu_tools" }, { "tapText": "display_check_title" }, { "wait": 2 }, { "back": true } ] },
       { "id": "about", "steps": [ { "tapDesc": "More options" }, { "tapText": "sysinfo_action_about" }, { "wait": 2 }, { "back": true } ] }
     ]
   },
@@ -17,7 +17,8 @@
     "package": "com.sza.deviceinfo",
     "activity": "com.sza.deviceinfo.wear.MainActivity",
     "screens": [
-      { "id": "watch-system-info", "steps": [ { "wait": 4 }, { "swipeUp": 3 } ] }
+      { "id": "watch-system-info", "steps": [ { "wait": 4 }, { "swipeUp": 3 } ] },
+      { "id": "watch-leave", "steps": [ { "back": true }, { "wait": 2 } ] }
     ]
   }
 }

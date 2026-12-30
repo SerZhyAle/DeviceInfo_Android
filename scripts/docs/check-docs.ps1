@@ -71,13 +71,16 @@ trap { Stop-CouldNotVerify $_.Exception.Message }
 
 if ([string]::IsNullOrWhiteSpace($RepoRoot)) { $RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
 $RepoRoot = [IO.Path]::GetFullPath($RepoRoot).TrimEnd('\', '/')
+if (-not (Get-Command Test-FileDoPath -ErrorAction SilentlyContinue)) {
+    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'filedo-cli.ps1')
+}
 $utf8 = [Text.UTF8Encoding]::new($false)
 [Console]::OutputEncoding = $utf8
 
 # ------------------------------------------------------------------------------------------ configuration
 $configPath = Join-Path $RepoRoot 'scripts/docs/docs.config.json'
-if (-not (Test-Path -LiteralPath $configPath)) { Stop-CouldNotVerify 'scripts/docs/docs.config.json is missing' }
-try { $config = [IO.File]::ReadAllText($configPath, $utf8) | ConvertFrom-Json } catch { Stop-CouldNotVerify 'docs.config.json is not valid JSON' }
+if (-not (Test-FileDoPath -Path $configPath)) { Stop-CouldNotVerify 'scripts/docs/docs.config.json is missing' }
+try { $config = (Read-FileDoText -Path $configPath) | ConvertFrom-Json } catch { Stop-CouldNotVerify 'docs.config.json is not valid JSON' }
 foreach ($key in 'corpus', 'registry', 'baseline') {
     if (-not ($config.PSObject.Properties.Name -contains $key)) { Stop-CouldNotVerify "docs.config.json has no '$key'" }
 }
@@ -94,7 +97,7 @@ $listed = & git -C $RepoRoot -c core.quotepath=false ls-files --cached --others 
 if ($LASTEXITCODE -ne 0) { Stop-CouldNotVerify 'git ls-files failed' }
 $trackable = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 foreach ($path in $listed) {
-    if ($path -and (Test-Path -LiteralPath (Join-Path $RepoRoot $path) -PathType Leaf)) { [void]$trackable.Add($path) }
+    if ($path -and (Test-FileDoPath -Path (Join-Path $RepoRoot $path) -PathType Leaf)) { [void]$trackable.Add($path) }
 }
 $byName = @{}
 foreach ($path in $trackable) {
@@ -138,10 +141,10 @@ foreach ($path in ($trackable | Sort-Object)) {
 
 # ------------------------------------------------------------------------------------------ the registry
 $registryPath = Join-Path $RepoRoot $registryRel
-if (-not (Test-Path -LiteralPath $registryPath)) { Stop-CouldNotVerify "$registryRel is missing" }
+if (-not (Test-FileDoPath -Path $registryPath)) { Stop-CouldNotVerify "$registryRel is missing" }
 $records = [System.Collections.Generic.List[object]]::new()
 $lineNumber = 0
-foreach ($line in [IO.File]::ReadAllLines($registryPath, $utf8)) {
+foreach ($line in (Read-FileDoLines -Path $registryPath)) {
     $lineNumber++
     if (-not $line.Trim()) { continue }
     try { $records.Add(($line | ConvertFrom-Json)) } catch { Stop-CouldNotVerify "$registryRel line ${lineNumber}: not valid JSON" }
@@ -160,8 +163,8 @@ $ignoreRegexes = @($ignoreEntries | ForEach-Object { [pscustomobject]@{ Entry = 
 
 $contractIds = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 $contractsReadme = Join-Path $RepoRoot 'dev/contracts/README.md'
-if (Test-Path -LiteralPath $contractsReadme) {
-    foreach ($m in [regex]::Matches([IO.File]::ReadAllText($contractsReadme, $utf8), '`([A-Z][A-Z0-9]+(?:-[A-Z0-9]+)+)`')) { [void]$contractIds.Add($m.Groups[1].Value) }
+if (Test-FileDoPath -Path $contractsReadme) {
+    foreach ($m in [regex]::Matches((Read-FileDoText -Path $contractsReadme), '`([A-Z][A-Z0-9]+(?:-[A-Z0-9]+)+)`')) { [void]$contractIds.Add($m.Groups[1].Value) }
 }
 
 function Test-Registry {
@@ -257,7 +260,7 @@ function Get-Slug([string] $Heading) {
 $modelCache = @{}
 function Get-Model([string] $Path) {
     if ($modelCache.ContainsKey($Path)) { return $modelCache[$Path] }
-    $text = [IO.File]::ReadAllText((Join-Path $RepoRoot $Path), $utf8)
+    $text = (Read-FileDoText -Path (Join-Path $RepoRoot $Path))
     $lines = $text -split "`r?`n"
     $inFence = $false
     $prose = [System.Collections.Generic.List[object]]::new()    # @{ N; Text } with code removed
@@ -435,8 +438,8 @@ $baselineHeader = @(
     '# it is removed. Rewritten only by check-docs.ps1 -UpdateBaseline, which prints every identifier it accepts.'
 )
 $baseline = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-if (Test-Path -LiteralPath $baselinePath) {
-    foreach ($line in [IO.File]::ReadAllLines($baselinePath, $utf8)) { if ($line.Trim() -and -not $line.StartsWith('#')) { [void]$baseline.Add($line.TrimEnd()) } }
+if (Test-FileDoPath -Path $baselinePath) {
+    foreach ($line in (Read-FileDoLines -Path $baselinePath)) { if ($line.Trim() -and -not $line.StartsWith('#')) { [void]$baseline.Add($line.TrimEnd()) } }
 }
 $selectedKinds = @($selected | ForEach-Object { $kindOf[$_] })
 
@@ -445,7 +448,7 @@ if ($UpdateBaseline) {
     $accepted = @($findings | ForEach-Object { "$($_.Kind) $($_.Id)" } | Sort-Object -Unique -CaseSensitive)
     foreach ($id in $accepted) { Write-Host "baseline accepts: $id" }
     $all = @($kept + $accepted | Sort-Object -Unique -CaseSensitive)
-    [IO.File]::WriteAllText($baselinePath, ((@($baselineHeader) + $all) -join "`n") + "`n", $utf8)
+    Write-FileDoText -Path $baselinePath -Text (((@($baselineHeader) + $all) -join "`n") + "`n")
     Write-Host "docs-check: PASS (baseline rewritten, $($accepted.Count) accepted for $($selectedKinds -join ', '))"
     exit 0
 }
@@ -465,7 +468,7 @@ foreach ($id in $baseline) {
 # ------------------------------------------------------------------------------------------ the harness validator
 if ($Check -eq 'all' -and -not $SkipHarness) {
     $forwarder = Join-Path $RepoRoot 'scripts/harness.ps1'
-    if (-not (Test-Path -LiteralPath $forwarder)) { Stop-CouldNotVerify 'scripts/harness.ps1 is missing' }
+    if (-not (Test-FileDoPath -Path $forwarder)) { Stop-CouldNotVerify 'scripts/harness.ps1 is missing' }
     $out = & pwsh -NoProfile -File $forwarder 'document_registry/validate' 2>&1
     $code = $LASTEXITCODE
     if ($code -eq 2) { Stop-CouldNotVerify 'the harness document_registry/validate could not run' }

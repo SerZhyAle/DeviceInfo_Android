@@ -69,10 +69,11 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
+                <com.sza.deviceinfo.ui.common.widget.CountedTitleTextView
                     android:id="@+id/csh_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:textAlignment="viewStart"
                     android:textColor="?attr/colorOnSurface"
                     android:textSize="@dimen/collapsible_section_title_text_size"
                     android:textStyle="bold" />
@@ -84,7 +85,9 @@
                     android:importantForAccessibility="no"
                     android:maxLines="1"
                     android:ellipsize="end"
+                    android:textAlignment="viewStart"
                     android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textDirection="firstStrongLtr"
                     android:textSize="@dimen/toggler_desc_text_size"
                     android:visibility="gone" />
 

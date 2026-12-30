@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="system_info_reveal_confirm_message">কপিটিতে সংবেদনশীল মান (ডিভাইস ও ব্যবহারকারীর নাম, স্থানীয় ঠিকানা, স্বাক্ষর হ্যাশ, মাউন্ট পাথ) অন্তর্ভুক্ত থাকবে। চালিয়ে যাবেন?</string>
+</resources>

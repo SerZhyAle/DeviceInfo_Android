@@ -2,11 +2,11 @@ package com.sza.deviceinfo.ui.systeminfo
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
 import com.sza.deviceinfo.R
 import com.sza.deviceinfo.databinding.ActivitySystemInfoBinding
 import com.sza.deviceinfo.ui.common.ColorThemePrefs
@@ -17,7 +17,6 @@ import com.sza.deviceinfo.ui.help.HelpLauncher
 import com.sza.deviceinfo.ui.help.HelpSurfaces
 import com.sza.deviceinfo.ui.systeminfo.helpers.SystemInfoWindowManager
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -30,6 +29,9 @@ import javax.inject.Inject
  * supports Ctrl+F/Ctrl+S, and [onPause] saves the viewport anchor.
  * DEVINF-0069: matches upstream unfocused initial search while preserving Ctrl+F/Ctrl+S/F1, [InterfaceScale], and
  * the optional phone color theme overlay.
+ * DEVINF-0227 deliberate difference from upstream: before Android 9 the framework gives the initial focus to the first
+ * view that accepts it in touch mode, which is the search field and opens the keyboard; on those phones the window
+ * root takes that focus instead. TVs keep their remote focus order.
  */
 @AndroidEntryPoint
 class SystemInfoActivity : AppCompatActivity() {
@@ -49,12 +51,11 @@ class SystemInfoActivity : AppCompatActivity() {
         binding = ActivitySystemInfoBinding.inflate(layoutInflater)
         setContentView(binding.root)
         systemInfoWindowManager.bind(this, binding)
-        lifecycleScope.launch {
-            val report = systemInfoWindowManager.gather(this@SystemInfoActivity)
-            if (isFinishing || isDestroyed) return@launch
-            systemInfoWindowManager.render(binding, report)
-            systemInfoWindowManager.onScreenShown(this@SystemInfoActivity)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P && !TvDevice.isTelevision(this)) {
+            binding.root.isFocusableInTouchMode = true
+            binding.root.requestFocus()
         }
+        systemInfoWindowManager.loadReport(this, binding)
     }
 
     override fun onResume() {

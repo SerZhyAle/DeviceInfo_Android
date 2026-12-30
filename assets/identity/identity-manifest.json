@@ -47,7 +47,7 @@
       "format": "png",
       "width": 320,
       "height": 180,
-      "sha256": "79d309df0271d018d53fd51969167168817c950d8e4bb7431cfda4f71fc27e66"
+      "sha256": "f5b0b9bd1618532de7974f1052efd8f05d8f316430c0045287a3004654214ff6"
     },
     {
       "surface": "app.wear",
@@ -89,79 +89,79 @@
       "surface": "app.splash",
       "path": "phone/src/main/res/drawable/ic_splash_app_brand.xml",
       "format": "xml",
-      "sha256": "ab59b67077e7ce9b920d08d05ccf9e74d42b0807694f22176900d3b5f3629d71"
+      "sha256": "50505cf24b1909ee7c92ab92af5574342fab189a10af239bbbce48804305cca7"
     },
     {
       "surface": "app.splash",
       "path": "phone/src/main/res/drawable-ar/ic_splash_app_brand.xml",
       "format": "xml",
-      "sha256": "2a5deee10e0577caafe1daa3f770631888407926a570e42d0a8054d2a7151d60"
+      "sha256": "a0d43829336c443679b335cc038d2ccbdb272ea62ae3c3a0d899307610c2139a"
     },
     {
       "surface": "app.splash",
       "path": "phone/src/main/res/drawable-b+zh+Hans/ic_splash_app_brand.xml",
       "format": "xml",
-      "sha256": "60c37809eac5ef995c940ab81c69f5f98ce8299a0111059d57317497a8053d51"
+      "sha256": "ba6840bd78c8890d43c92f63dc06c3b63793dd422176e6d411539b8e79875b1f"
     },
     {
       "surface": "app.splash",
       "path": "phone/src/main/res/drawable-bn/ic_splash_app_brand.xml",
       "format": "xml",
-      "sha256": "8704f8188cdbd84d64aaa0793b790688a85420a48419ae01a098a2b105e0027f"
+      "sha256": "ba11046899243800244d764612e0f5cb20aea38d726ca305cf32fe457ebe83e1"
     },
     {
       "surface": "app.splash",
       "path": "phone/src/main/res/drawable-de/ic_splash_app_brand.xml",
       "format": "xml",
-      "sha256": "1c05d51a902e1b23c06c0fac0200c0d7a4d9e64f9af7f24a07297d977cc04743"
+      "sha256": "c91b46d0e2580c818d730e0bc336ad00e35bb9bb27b7fa488ac1470df17b69e7"
     },
     {
       "surface": "app.splash",
       "path": "phone/src/main/res/drawable-es/ic_splash_app_brand.xml",
       "format": "xml",
-      "sha256": "f7351bd3e578e476af34d31e483388ab3be104794ea76f72a50445fc37801de2"
+      "sha256": "b4124d99ff03439115ca9bf26cd026e64302d8823345b90f5263a9b8b9106f8f"
     },
     {
       "surface": "app.splash",
       "path": "phone/src/main/res/drawable-fr/ic_splash_app_brand.xml",
       "format": "xml",
-      "sha256": "092389c5956831c8834d302e7f43b2828121643b42a0569cbf2d6e9c1149bc20"
+      "sha256": "3d90e7402fa1aff23fd84d7b0b126930db5a10a9222bb3d1f50b030af61abb81"
     },
     {
       "surface": "app.splash",
       "path": "phone/src/main/res/drawable-hi/ic_splash_app_brand.xml",
       "format": "xml",
-      "sha256": "01ff0fada19755063fd1cdcf07d402f3a9f623f393ed2b87a20199b1b50ee89b"
+      "sha256": "f489a85893a8d29fa8081ffdbe4342a42ba0a14dfa8cfbf0c8ff3c2b63f45427"
     },
     {
       "surface": "app.splash",
       "path": "phone/src/main/res/drawable-it/ic_splash_app_brand.xml",
       "format": "xml",
-      "sha256": "87e915f8223f5e72944ffaab7db8e71a7122d42759e1e737263f4fbebb1ba4d2"
+      "sha256": "9f1048b76cbd0bfa51ae4476d68de429b6e528b19a74d0000d72e6216de467d3"
     },
     {
       "surface": "app.splash",
       "path": "phone/src/main/res/drawable-pt/ic_splash_app_brand.xml",
       "format": "xml",
-      "sha256": "074fae54758ec22d289862fafe470f4ee366d5dd4f014b10b542124a263f1549"
+      "sha256": "bb67dd6522f124388126c8e317ad212676f4e5466780f669c89262495b6a1e90"
     },
     {
       "surface": "app.splash",
       "path": "phone/src/main/res/drawable-ru/ic_splash_app_brand.xml",
       "format": "xml",
-      "sha256": "b5ea5d6eca8eaee81759717d4254cc593ecbfc946819b06cd809d4d899b8b9e4"
+      "sha256": "4b1c3f7639b8d077f3bc44d94f9e586fc79570092ef58b6cb5c7371212e1bf24"
     },
     {
       "surface": "app.splash",
       "path": "phone/src/main/res/drawable-uk/ic_splash_app_brand.xml",
       "format": "xml",
-      "sha256": "59cc5d3b485033275d5a559632e62ad851edefbab55882f3e004e44071ba6664"
+      "sha256": "2c5252c180799428e2e363685b2b0712ffe9ded90a802dc7a8f65a79e6fbb1d9"
     },
     {
       "surface": "app.splash",
       "path": "phone/src/main/res/drawable-ur/ic_splash_app_brand.xml",
       "format": "xml",
-      "sha256": "42586875fc7af47839dfa3162919a73a03bed38f832278123e333d82891e27e1"
+      "sha256": "bc8b174fa6311fca4179be5110b665981f3053ddd10870a4e64883f31faefaae"
     },
     {
       "surface": "play.icon",
@@ -177,7 +177,7 @@
       "format": "png",
       "width": 1024,
       "height": 500,
-      "sha256": "d4d332ece96077300f0881800004976123ba18e171c3f5ee3efa0a0591d37b8f"
+      "sha256": "44c52159158777d998068fbacc2c1b513e0be599b370264f0f0abb225d1b9b86"
     },
     {
       "surface": "other.play-tv-banner",
@@ -185,7 +185,7 @@
       "format": "png",
       "width": 1280,
       "height": 720,
-      "sha256": "c4aa081ba445696c61b5d4bd141e4f57409638947064999d58f844ba7c4f8d62"
+      "sha256": "9d25f65a604e3fcc64e0d2f9b0583372b21a02b26375164bc67c66d843af5edf"
     },
     {
       "surface": "github.social-preview",
@@ -193,7 +193,7 @@
       "format": "png",
       "width": 1280,
       "height": 640,
-      "sha256": "0858c17dcb50adae307e3b407fcefd0533372bc1fa3c44fdee33b81f84419df6"
+      "sha256": "d90b4f19ecf7a4d93bc315686d3281a0b60beceabdc4e1c24a2ae4026349d830"
     },
     {
       "surface": "site.identity",
@@ -217,7 +217,7 @@
       "format": "png",
       "width": 1200,
       "height": 630,
-      "sha256": "4e371d271cad1e7d507d37ced5339fec390fdfc473d75cdfadbe6bf02fabf2b4"
+      "sha256": "a36d5818f4f3e7b51f90503b6717a4a44221ce6400098b40cb3d4caf0e60ba59"
     },
     {
       "surface": "web.favicon-svg",

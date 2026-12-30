@@ -132,6 +132,34 @@ class GatherWearSystemInfoUseCaseTest {
     }
 
     @Test
+    fun `literal unknown manufacturer and soc tokens are omitted`() = runTest {
+        val unknownMfr = FakeWearSystemInfoDataSource().apply {
+            manufacturer = "unknown"
+            model = "sdk_gwear_x86_64"
+        }
+        val paddedUnknownMfr = FakeWearSystemInfoDataSource().apply {
+            manufacturer = "  UNKNOWN  "
+            model = "sdk_gwear_x86_64"
+        }
+        val onlyUnknownMfr = FakeWearSystemInfoDataSource().apply {
+            manufacturer = "unknown"
+            model = null
+        }
+        val unknownSocVendor = FakeWearHardwareDataSource().apply {
+            socManufacturer = "unknown"
+            socModel = "Exynos W1000"
+        }
+
+        assertEquals("sdk_gwear_x86_64", modelValue(unknownMfr))
+        assertEquals("sdk_gwear_x86_64", modelValue(paddedUnknownMfr))
+        val emptyModelDevice = collect(onlyUnknownMfr).first { it.titleRes == R.string.system_info_section_device }
+        assertNull(emptyModelDevice.fields.firstOrNull { it.labelRes == R.string.system_info_model })
+        val socDevice = collect(FakeWearSystemInfoDataSource(), unknownSocVendor)
+            .first { it.titleRes == R.string.system_info_section_device }
+        assertEquals("Exynos W1000", textOf(socDevice, R.string.system_info_chipset))
+    }
+
+    @Test
     fun `byte counts read in gigabytes above a gigabyte and in megabytes below it`() = runTest {
         val memory = collect(FakeWearSystemInfoDataSource()).first { section ->
             section.titleRes == R.string.system_info_section_memory
@@ -224,14 +252,17 @@ class GatherWearSystemInfoUseCaseTest {
         return (field.value as WearSystemInfoValue.Label).res
     }
 
-    private suspend fun collect(dataSource: WearSystemInfoDataSource): List<WearSystemInfoSection> =
+    private suspend fun collect(
+        dataSource: WearSystemInfoDataSource,
+        hardware: FakeWearHardwareDataSource = FakeWearHardwareDataSource()
+    ): List<WearSystemInfoSection> =
         GatherWearSystemInfoUseCase(
             setOf(
-                DeviceInfoContributor(dataSource, FakeWearHardwareDataSource()),
+                DeviceInfoContributor(dataSource, hardware),
                 AppInfoContributor(dataSource),
                 HealthInfoContributor(FakeWearHealthDataSource()),
-                SensorsInfoContributor(FakeWearHardwareDataSource()),
-                RadioCapabilityContributor(FakeWearHardwareDataSource()),
+                SensorsInfoContributor(hardware),
+                RadioCapabilityContributor(hardware),
                 MemoryInfoContributor(dataSource),
                 StorageInfoContributor(dataSource),
                 PhoneLinkContributor(dataSource)

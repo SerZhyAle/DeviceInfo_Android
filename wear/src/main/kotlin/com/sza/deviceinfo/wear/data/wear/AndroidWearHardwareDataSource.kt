@@ -29,6 +29,13 @@ private const val ANDROID_SENSOR_PREFIX = "android.sensor."
  *
  * No permission is added by any of this. Describing a sensor is not reading one, and the Wi-Fi
  * capability queries run under `ACCESS_WIFI_STATE`, which this module's manifest declares.
+ *
+ * Deliberate difference from FastMediaSorter (DEVINF-0155): below API 31, or when `Build.SOC_MODEL`
+ * is blank or `Build.UNKNOWN`, [socModel] falls back to `ro.hardware.chipname`, `/proc/cpuinfo`
+ * `Hardware`, and `ro.board.platform` via [resolveWearSocFallback]. When the fallback supplies the
+ * model, [socManufacturer] returns null so no mismatched vendor prefix is prepended; if all fallback
+ * sources are absent on API 31+, [socManufacturer] keeps what the platform reported. Bare
+ * `Build.HARDWARE` is omitted so the row stays hidden instead of showing a bare vendor token.
  */
 class AndroidWearHardwareDataSource @Inject constructor(
     @ApplicationContext private val context: Context
@@ -50,11 +57,26 @@ class AndroidWearHardwareDataSource @Inject constructor(
     override val supportedAbis: List<String>?
         get() = read("abi set") { Build.SUPPORTED_ABIS?.toList() }
 
+    private val fallbackSocModel: String? by lazy {
+        resolveWearSocFallback(
+            property = ::readWearSystemProperty,
+            cpuInfo = ::readWearCpuInfo,
+        )
+    }
+
     override val socManufacturer: String?
-        get() = read("soc manufacturer") { soc { Build.SOC_MANUFACTURER } }
+        get() = resolveWearSocIdentity(
+            socManufacturer = readPlatformSoc("soc manufacturer") { Build.SOC_MANUFACTURER },
+            socModel = readPlatformSoc("soc model") { Build.SOC_MODEL },
+            fallback = { read("soc fallback") { fallbackSocModel } },
+        ).manufacturer
 
     override val socModel: String?
-        get() = read("soc model") { soc { Build.SOC_MODEL } }
+        get() = resolveWearSocIdentity(
+            socManufacturer = null,
+            socModel = readPlatformSoc("soc model") { Build.SOC_MODEL },
+            fallback = { read("soc fallback") { fallbackSocModel } },
+        ).model
 
     override val cpuCoreCount: Int?
         get() = read("cpu cores") { Runtime.getRuntime().availableProcessors() }
@@ -107,13 +129,13 @@ class AndroidWearHardwareDataSource @Inject constructor(
         }
     }
 
-    /** `Build.UNKNOWN` is the platform's way of saying it will not tell, so it is treated as absent. */
-    private fun soc(value: () -> String): String? =
+    private fun readPlatformSoc(what: String, value: () -> String): String? = read(what) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            value().takeUnless { answer -> answer.isBlank() || answer == Build.UNKNOWN }
+            value()
         } else {
             null
         }
+    }
 
     /**
      * What the sensor is for, in the platform's vocabulary: `android.sensor.heart_rate` reads back as

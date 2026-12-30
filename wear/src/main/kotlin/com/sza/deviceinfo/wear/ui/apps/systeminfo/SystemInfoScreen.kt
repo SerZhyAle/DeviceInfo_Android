@@ -1,17 +1,25 @@
 package com.sza.deviceinfo.wear.ui.apps.systeminfo
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.PowerManager
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -27,10 +35,13 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,21 +50,28 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -70,36 +88,67 @@ import com.sza.deviceinfo.wear.domain.model.WearColorScheme
 import com.sza.deviceinfo.wear.domain.model.WearSystemInfoField
 import com.sza.deviceinfo.wear.domain.model.WearSystemInfoSection
 import com.sza.deviceinfo.wear.domain.model.WearSystemInfoValue
+import com.sza.deviceinfo.wear.ui.common.LocalWearCellWidthPx
 import com.sza.deviceinfo.wear.ui.common.LocalWearInterfaceScale
 import com.sza.deviceinfo.wear.ui.common.LocalWearSectionExpansion
 import com.sza.deviceinfo.wear.ui.common.LocalWearTileEven
 import com.sza.deviceinfo.wear.ui.common.WearActionButton
 import com.sza.deviceinfo.wear.ui.common.WearInformationRow
 import com.sza.deviceinfo.wear.ui.common.WearInformationRowGestures
-import com.sza.deviceinfo.wear.ui.common.WearListColumn
 import com.sza.deviceinfo.wear.ui.common.WearReportDivider
-import com.sza.deviceinfo.wear.ui.common.WearScreenScaffold
 import com.sza.deviceinfo.wear.ui.common.WearInterfaceScaleStore
 import com.sza.deviceinfo.wear.ui.common.WearSectionExpansionStore
 import com.sza.deviceinfo.wear.ui.common.WearSettingsItem
 import com.sza.deviceinfo.wear.ui.common.WearSettingsRow
 import com.sza.deviceinfo.wear.ui.common.WearViewportAnchor
 import com.sza.deviceinfo.wear.ui.common.WearViewportStore
+import com.sza.deviceinfo.wear.ui.common.WEAR_TEXT_SHRINK_MARGIN
 import com.sza.deviceinfo.wear.ui.common.findAnchorRow
+import com.sza.deviceinfo.wear.ui.common.fitTextStyleToWidth
+import com.sza.deviceinfo.wear.ui.common.longestWordWidth
 import com.sza.deviceinfo.wear.ui.common.packSettingsRows
-import com.sza.deviceinfo.wear.ui.common.rememberWearListState
+import com.sza.deviceinfo.wear.ui.common.rememberTitleClearOfClock
+import com.sza.deviceinfo.wear.ui.common.resolveLeadingTextFit
 import com.sza.deviceinfo.wear.ui.common.rowAnchorKeys
+import com.sza.deviceinfo.wear.ui.common.scaleStyleToFitWord as commonScaleStyleToFitWord
+import com.sza.deviceinfo.wear.ui.common.wearClockClearance
 import com.sza.deviceinfo.wear.ui.theme.LocalWearColorScheme
 import com.sza.deviceinfo.wear.ui.theme.WearColorSchemeStore
+import com.sza.ui.wear.WEAR_LIST_NO_ANCHOR
+import com.sza.ui.wear.WearListColumn
+import com.sza.ui.wear.WearScreenScaffold
+import com.sza.ui.wear.rememberWearListState
+import com.sza.ui.wear.wearRingInset
+import com.sza.ui.wear.wearScreenInsets
 import com.sza.deviceinfo.wear.util.dottedBuildNumber
-import kotlinx.coroutines.flow.filter
+import com.sza.deviceinfo.wear.util.ltrIsolate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import timber.log.Timber
 
 private const val SYSTEM_INFO_SCREEN_KEY = "apps/systeminfo"
 private const val SYSTEM_INFO_FIELDS_KEY = "apps/systeminfo/fields"
 
-/** List items before the report rows: the title, then the loading indicator or the two actions. */
-private const val LEADING_ITEMS = 2
+/** List items always present before the report rows: the title, then the loading indicator or the actions. */
+private const val BASE_LEADING_ITEMS = 2
+
+/** Index of the standalone send-outcome item when present, right after the title and actions (DEVINF-0206). */
+internal const val SEND_OUTCOME_ITEM_INDEX = BASE_LEADING_ITEMS
+private const val SEND_OUTCOME_ITEM_KEY = "system_info_send_outcome"
+
+internal const val ANCHOR_LEADING_TITLE = "leading:title"
+internal const val ANCHOR_LEADING_ACTIONS = "leading:actions"
+internal const val ANCHOR_LEADING_SEND_OUTCOME = "leading:send_outcome"
+internal const val ANCHOR_TRAILING_INTERFACE_SCALE = "trailing:interface_scale"
+internal const val ANCHOR_TRAILING_COLOR_SCHEME = "trailing:color_scheme"
+internal const val ANCHOR_TRAILING_DISPLAY_CHECK = "trailing:display_check"
+internal const val ANCHOR_TRAILING_HELP = "trailing:help"
+internal const val ANCHOR_TRAILING_ABOUT = "trailing:about"
+
+/** Extra side inset for the send-outcome notice so multi-line text stays clear of the round bezel (DEVINF-0206). */
+private val SEND_OUTCOME_HORIZONTAL_INSET = 8.dp
 
 private const val TWO_COLUMN_MIN_SCREEN_WIDTH_DP = 225
 
@@ -110,6 +159,11 @@ private val TITLE_HORIZONTAL_INSET = 12.dp
 private val HEADER_MARKER_SIZE = 16.dp
 private val HEADER_MARKER_GAP = 8.dp
 private val ROW_VERTICAL_PADDING = 4.dp
+private val ROW_CARD_HORIZONTAL_PADDING = 6.dp
+private val ROW_CARD_VERTICAL_PADDING = 4.dp
+private val ENTRY_GAP = 6.dp
+private val ENTRY_CORNER = 8.dp
+private val ENTRY_HORIZONTAL_PADDING = 6.dp
 
 // The marker's corners as fractions of its square: a triangle half as deep as it is wide, centred in the box.
 private const val MARKER_NEAR = 0.25f
@@ -122,24 +176,28 @@ private val CHIP_VERTICAL_PADDING = 6.dp
 private val SECTION_GLYPH_SIZE = 16.dp
 private val SECTION_GLYPH_GAP = 6.dp
 
+/** Keeps a shrunk header word clear of rounding in the text layout. */
+private const val HEADER_SHRINK_MARGIN = WEAR_TEXT_SHRINK_MARGIN
+
 /**
  * What the watch can say about itself, in the same shape the phone's report uses: a section title, then
  * name-value pairs.
+ *
+ * DEVINF-0230: adopts com.sza.ui:wear-kit-core WearScreenScaffold and WearListColumn while retaining
+ * DEVINF-0269 title-clearance clock hiding.
  */
 @Composable
 fun SystemInfoScreen(
     viewModel: SystemInfoViewModel = hiltViewModel(),
+    // DEVINF-0269, a deliberate difference from upstream's WEAR_LIST_ANCHOR: this list starts with its title and
+    // actions, so it opens at the top, with the title whole under the clock.
     listState: ScalingLazyListState = rememberWearListState(
+        initialCenterItemIndex = WEAR_LIST_NO_ANCHOR,
         positionKey = SYSTEM_INFO_SCREEN_KEY,
         restored = rememberHasSavedViewport(SYSTEM_INFO_SCREEN_KEY)
     )
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    // DEVINF-0108: live ticks run only while this screen is resumed.
-    LifecycleResumeEffect(viewModel) {
-        viewModel.setForeground(true)
-        onPauseOrDispose { viewModel.setForeground(false) }
-    }
     val context = LocalContext.current.applicationContext
     val expansion = LocalWearSectionExpansion.current ?: remember(context) { WearSectionExpansionStore(context) }
     val interfaceScale = LocalWearInterfaceScale.current
@@ -155,67 +213,137 @@ fun SystemInfoScreen(
     val rowKeys = rows.map(::rowAnchorKeys)
     val viewportStore = remember(context) { WearViewportStore(context) }
     var viewportRestored by remember { mutableStateOf(false) }
+    val hasSendOutcome = hasVisibleSendOutcome(uiState)
+    val leadingItems = leadingItemCount(hasSendOutcome)
+    val viewportKeys = viewportAnchorKeys(
+        hasSendOutcome = hasSendOutcome,
+        rowKeys = rowKeys,
+        hasInterfaceScale = interfaceScale != null,
+        hasColorScheme = colorScheme != null,
+    )
+    val currentViewportKeys by rememberUpdatedState(viewportKeys)
+    var lastKnownPosition by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var lastScrolledSendOutcomeSeq by remember { mutableLongStateOf(uiState.sendOutcomeSeq) }
+
+    // DEVINF-0108, DEVINF-0222: live ticks run only while this screen is resumed and the watch is interactive.
+    // Always-on keeps the activity resumed in ambient mode, so pause alone does not stop them.
+    // DEVINF-0223: flush a changed viewport position on pause so pressing Home mid-fling persists it.
+    LifecycleResumeEffect(viewModel, context) {
+        val screenReceiver = object : BroadcastReceiver() {
+            override fun onReceive(receiverContext: Context, intent: Intent) {
+                viewModel.setForeground(intent.action == Intent.ACTION_SCREEN_ON)
+            }
+        }
+        val screenFilter = IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) }
+        context.registerReceiver(screenReceiver, screenFilter)
+        var receiverRegistered = true
+        viewModel.setForeground(context.getSystemService(PowerManager::class.java).isInteractive)
+        onPauseOrDispose {
+            // DEVINF-0277: this block runs on pause and again when a paused screen is disposed.
+            if (receiverRegistered) {
+                receiverRegistered = false
+                context.unregisterReceiver(screenReceiver)
+            }
+            viewModel.setForeground(false)
+            if (viewportRestored) {
+                val currentPosition = listState.centerItemIndex to listState.centerItemScrollOffset
+                if (currentPosition != lastKnownPosition) {
+                    val anchor = viewportAnchorFor(currentViewportKeys, currentPosition.first, currentPosition.second)
+                    if (anchor != null) {
+                        viewportStore.save(SYSTEM_INFO_SCREEN_KEY, anchor)
+                        lastKnownPosition = currentPosition
+                    }
+                }
+            }
+        }
+    }
 
     // The activated header stays the anchor (COLLAPSIBLE-GROUP 1.2 section 4 rule 2): after its group opens or
     // closes, the row that now holds it is brought to the middle of the list so it cannot drift out of view.
-    LaunchedEffect(activatedKey, rowKeys) {
+    LaunchedEffect(activatedKey, rowKeys, leadingItems) {
         val key = activatedKey ?: return@LaunchedEffect
         val index = findAnchorRow(rowKeys, key)
         if (index >= 0) {
-            listState.scrollToItem(index + LEADING_ITEMS)
+            listState.scrollToItem(index + leadingItems)
         }
         activatedKey = null
     }
 
     // Rule 7: the viewport comes back as an anchor plus an offset once the report is on screen, and a missing
     // anchor restores nothing. Restoring is not an edit and writes nothing.
-    LaunchedEffect(rowKeys, uiState.loading) {
+    LaunchedEffect(uiState.loading, rowKeys.isNotEmpty()) {
         if (viewportRestored || uiState.loading || rowKeys.isEmpty()) return@LaunchedEffect
-        viewportRestored = true
-        val anchor = viewportStore.load(SYSTEM_INFO_SCREEN_KEY) ?: return@LaunchedEffect
-        val index = findAnchorRow(rowKeys, anchor.key)
-        if (index >= 0) {
-            listState.scrollToItem(index + LEADING_ITEMS, anchor.offset)
+        try {
+            val anchor = viewportStore.load(SYSTEM_INFO_SCREEN_KEY) ?: return@LaunchedEffect
+            val index = findAnchorRow(currentViewportKeys, anchor.key)
+            if (index >= 0) {
+                withFrameNanos {}
+                snapshotFlow { listState.layoutInfo.totalItemsCount }
+                    .first { it >= currentViewportKeys.size && it > index }
+                listState.scrollToItem(index, anchor.offset)
+            }
+        } finally {
+            lastKnownPosition = listState.centerItemIndex to listState.centerItemScrollOffset
+            viewportRestored = true
         }
     }
 
-    // The anchor is the row at the center of the list once scrolling settles.
-    LaunchedEffect(listState, rowKeys) {
-        snapshotFlow { listState.isScrollInProgress }
-            .filter { settled -> !settled }
-            .collect {
-                val key = rowKeys.getOrNull(listState.centerItemIndex - LEADING_ITEMS)?.firstOrNull()
-                if (key != null) {
-                    viewportStore.save(SYSTEM_INFO_SCREEN_KEY, WearViewportAnchor(key, listState.centerItemScrollOffset))
+    // The anchor is the row at the center of the list once scrolling settles, including leading and trailing items.
+    LaunchedEffect(listState, viewportRestored) {
+        if (!viewportRestored) return@LaunchedEffect
+        snapshotFlow {
+            if (listState.isScrollInProgress) {
+                null
+            } else {
+                listState.centerItemIndex to listState.centerItemScrollOffset
+            }
+        }
+            .filterNotNull()
+            .distinctUntilChanged()
+            .drop(1)
+            .collect { (centerIndex, centerOffset) ->
+                val anchor = viewportAnchorFor(currentViewportKeys, centerIndex, centerOffset)
+                if (anchor != null) {
+                    viewportStore.save(SYSTEM_INFO_SCREEN_KEY, anchor)
+                    lastKnownPosition = centerIndex to centerOffset
                 }
             }
+    }
+
+    // DEVINF-0206: scroll each newly completed send outcome to the middle of the round viewport so the full
+    // multi-line sentence stays clear of the curved bottom bezel.
+    LaunchedEffect(uiState.sendOutcomeSeq, hasSendOutcome) {
+        if (!shouldAutoScrollSendOutcome(hasSendOutcome, uiState.sendOutcomeSeq, lastScrolledSendOutcomeSeq)) {
+            return@LaunchedEffect
+        }
+        lastScrolledSendOutcomeSeq = uiState.sendOutcomeSeq
+        withFrameNanos {}
+        snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it > SEND_OUTCOME_ITEM_INDEX }
+        listState.animateScrollToItem(SEND_OUTCOME_ITEM_INDEX)
     }
 
     LaunchedEffect(uiState.sections) {
         val formattedCount = uiState.sections.sumOf { section -> section.fields.count { it.value is WearSystemInfoValue.Formatted } }
     }
 
+    val showClock = rememberTitleClearOfClock(listState)
     WearScreenScaffold(
         contentPadding = PaddingValues(0.dp),
-        scrollState = listState,
+        scrollState = null,
+        showTimeText = showClock,
+        hierarchicalFocus = true,
         positionIndicator = { PositionIndicator(listState) }
     ) {
+        val clockClearance = wearClockClearance()
         WearListColumn(
             modifier = Modifier.fillMaxSize(),
             state = listState,
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             item {
-                Text(
+                ScreenTitle(
                     text = stringResource(R.string.system_info_title),
-                    style = MaterialTheme.typography.title2,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = TITLE_HORIZONTAL_INSET)
-                        .padding(bottom = TITLE_BOTTOM_PADDING),
-                    textAlign = TextAlign.Center,
-                    onTextLayout = { layout ->
-                    }
+                    clockClearance = clockClearance
                 )
             }
             if (uiState.loading) {
@@ -228,12 +356,25 @@ fun SystemInfoScreen(
                             modifier = Modifier.size(24.dp),
                             strokeWidth = 2.dp
                         )
-                        Text(
-                            text = stringResource(R.string.system_info_loading),
-                            style = MaterialTheme.typography.caption1,
-                            modifier = Modifier.padding(top = ROW_VERTICAL_PADDING),
-                            textAlign = TextAlign.Center
-                        )
+                        val loadingText = stringResource(R.string.system_info_loading)
+                        BoxWithConstraints(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = ROW_VERTICAL_PADDING)
+                        ) {
+                            val baseStyle = MaterialTheme.typography.caption1
+                            val style = if (constraints.hasBoundedWidth) {
+                                fitTextStyleToWidth(loadingText, baseStyle, constraints.maxWidth)
+                            } else {
+                                baseStyle
+                            }
+                            Text(
+                                text = loadingText,
+                                style = style,
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
                 }
             } else {
@@ -245,9 +386,14 @@ fun SystemInfoScreen(
                         onToggleLive = { viewModel.setLive(!uiState.live) },
                         sendEnabled = !uiState.sending && uiState.sections.isNotEmpty(),
                         sending = uiState.sending,
-                        outcomeRes = uiState.sendOutcomeRes,
                         onSend = viewModel::sendToPhone
                     )
+                }
+                val outcomeRes = uiState.sendOutcomeRes
+                if (hasSendOutcome && outcomeRes != null) {
+                    item(key = SEND_OUTCOME_ITEM_KEY) {
+                        SendOutcomeNotice(text = stringResource(outcomeRes))
+                    }
                 }
             }
             itemsIndexed(rows) { rowIndex, row ->
@@ -409,14 +555,29 @@ private fun WearHelpEntry() {
  *
  * DEVINF-0077 deliberate difference from upstream: upstream watch System Info has no About entry of its own.
  * Its build number is written with dots (DEVINF-0091).
+ * DEVINF-0251: prints the shared product site URL once when the companion URL equals it and adds readable wrap points to URLs.
+ * DEVINF-0274: wraps version and dotted build tokens in Unicode LTR isolates so hyphenated versions stay unscrambled in RTL locales.
  */
+private data class AboutPanelLine(
+    val displayText: String,
+    val spokenText: String = displayText,
+)
+
+private fun aboutUrlLine(label: String, url: String): AboutPanelLine {
+    val cleanLabel = label.trim()
+    return AboutPanelLine(
+        displayText = "$cleanLabel\n${WearAboutLinks.wrappableUrl(url)}",
+        spokenText = "$cleanLabel\n$url",
+    )
+}
+
 @Composable
 private fun WearAboutEntry() {
     var open by remember { mutableStateOf(false) }
     val context = LocalContext.current.applicationContext
     val language = LocalConfiguration.current.locales[0]?.language
     val isPlayInstall = remember(context) { WearAboutLinks.isGooglePlayInstall(context) }
-    val companionUrl = WearAboutLinks.companionUrl(isPlayInstall, language)
+    val distinctCompanionUrl = WearAboutLinks.distinctCompanionUrl(isPlayInstall, language)
     val productSiteUrl = WearAboutLinks.productSiteUrl(language)
     val helpUrl = WearAboutLinks.helpUrl(language)
     val privacyUrl = WearAboutLinks.privacyUrl(language)
@@ -428,28 +589,52 @@ private fun WearAboutEntry() {
             onClick = { open = !open }
         )
         if (open) {
+            val authorSiteUrl = stringResource(R.string.system_info_about_author_site)
+            val phoneAppDescription = stringResource(R.string.system_info_about_phone_app, "").trim()
             val lines = listOf(
-                stringResource(R.string.system_info_about_description),
-                stringResource(
-                    R.string.system_info_about_version,
-                    BuildConfig.VERSION_NAME,
-                    dottedBuildNumber(BuildConfig.VERSION_CODE.toLong()),
+                AboutPanelLine(stringResource(R.string.system_info_about_description)),
+                AboutPanelLine(
+                    stringResource(
+                        R.string.system_info_about_version,
+                        ltrIsolate(BuildConfig.VERSION_NAME),
+                        ltrIsolate(dottedBuildNumber(BuildConfig.VERSION_CODE.toLong())),
+                    )
                 ),
-                stringResource(R.string.system_info_about_author, stringResource(R.string.system_info_about_author_name)),
-                stringResource(R.string.system_info_about_author_site),
-                stringResource(R.string.system_info_about_phone_app, companionUrl),
-                stringResource(R.string.system_info_about_product_page, productSiteUrl),
-                stringResource(R.string.system_info_about_help, helpUrl),
-                stringResource(R.string.system_info_about_privacy, privacyUrl),
+                AboutPanelLine(
+                    stringResource(
+                        R.string.system_info_about_author,
+                        stringResource(R.string.system_info_about_author_name),
+                    )
+                ),
+                AboutPanelLine(
+                    displayText = WearAboutLinks.wrappableUrl(authorSiteUrl),
+                    spokenText = authorSiteUrl,
+                ),
+                if (distinctCompanionUrl != null) {
+                    aboutUrlLine(phoneAppDescription, distinctCompanionUrl)
+                } else {
+                    AboutPanelLine(phoneAppDescription)
+                },
+                aboutUrlLine(stringResource(R.string.system_info_about_product_page, ""), productSiteUrl),
+                aboutUrlLine(stringResource(R.string.system_info_about_help, ""), helpUrl),
+                aboutUrlLine(stringResource(R.string.system_info_about_privacy, ""), privacyUrl),
             )
             lines.forEach { line ->
+                val textModifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = ROW_VERTICAL_PADDING)
+                    .let { base ->
+                        if (line.spokenText != line.displayText) {
+                            base.semantics { contentDescription = line.spokenText }
+                        } else {
+                            base
+                        }
+                    }
                 Text(
-                    text = line,
+                    text = line.displayText,
                     style = MaterialTheme.typography.caption2,
                     color = MaterialTheme.colors.onSurfaceVariant,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = ROW_VERTICAL_PADDING),
+                    modifier = textModifier,
                     textAlign = TextAlign.Center
                 )
             }
@@ -458,8 +643,12 @@ private fun WearAboutEntry() {
 }
 
 /**
- * The two screen actions in one content-sized flow (S0023, exception E2): they share a row when the screen is wide
+ * The screen actions in one content-sized flow (S0023, exception E2): they share a row when the screen is wide
  * enough for both captions and wrap to separate rows when it is not or when the text is enlarged.
+ *
+ * DEVINF-0206 deliberate difference from upstream: the send outcome message renders in its own [SendOutcomeNotice]
+ * list item beneath this flow rather than inside it, so it centers cleanly in the round viewport instead of
+ * clipping on the bottom curved bezel.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -470,10 +659,10 @@ private fun ActionButtons(
     onToggleLive: () -> Unit,
     sendEnabled: Boolean,
     sending: Boolean,
-    outcomeRes: Int?,
     onSend: () -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val flowWidth = constraints.maxWidth
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(CHIP_GAP, Alignment.CenterHorizontally),
@@ -483,13 +672,15 @@ private fun ActionButtons(
                 label = stringResource(R.string.system_info_refresh),
                 icon = Icons.Default.Refresh,
                 enabled = refreshEnabled,
-                onClick = onRefresh
+                onClick = onRefresh,
+                availableWidthPx = flowWidth
             )
             WearActionButton(
                 label = stringResource(if (live) R.string.system_info_live_updates_on else R.string.system_info_live_updates),
                 icon = if (live) Icons.Default.Check else Icons.Default.PlayArrow,
                 enabled = true,
-                onClick = onToggleLive
+                onClick = onToggleLive,
+                availableWidthPx = flowWidth
             )
             WearActionButton(
                 label = stringResource(
@@ -497,20 +688,91 @@ private fun ActionButtons(
                 ),
                 icon = Icons.AutoMirrored.Filled.Send,
                 enabled = sendEnabled,
-                onClick = onSend
+                onClick = onSend,
+                availableWidthPx = flowWidth
             )
         }
-        if (outcomeRes != null && !sending) {
-            Text(
-                text = stringResource(outcomeRes),
-                style = MaterialTheme.typography.caption3,
-                color = MaterialTheme.colors.onSurfaceVariant,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = ROW_VERTICAL_PADDING),
-                textAlign = TextAlign.Center
-            )
+    }
+}
+
+/** Whether the standalone send-outcome item is emitted directly below [ActionButtons] (DEVINF-0206). */
+internal fun hasVisibleSendOutcome(uiState: SystemInfoUiState): Boolean =
+    !uiState.loading && !uiState.sending && uiState.sendOutcomeRes != null
+
+/** Number of list items placed ahead of the report rows (DEVINF-0206). */
+internal fun leadingItemCount(hasSendOutcome: Boolean): Int =
+    if (hasSendOutcome) BASE_LEADING_ITEMS + 1 else BASE_LEADING_ITEMS
+
+/** Whether a newly completed send outcome should auto-scroll into view (DEVINF-0206). */
+internal fun shouldAutoScrollSendOutcome(
+    hasSendOutcome: Boolean,
+    currentSeq: Long,
+    lastScrolledSeq: Long
+): Boolean = hasSendOutcome && currentSeq > lastScrolledSeq
+
+/**
+ * DEVINF-0223 deliberate difference from upstream: builds the full-list viewport anchor key map (leading
+ * title/actions/send outcome, report rows, and trailing utility entries) so WearViewportStore remembers the
+ * top and bottom of the watch screen as well as report section/field rows.
+ */
+internal fun viewportAnchorKeys(
+    hasSendOutcome: Boolean,
+    rowKeys: List<List<String>>,
+    hasInterfaceScale: Boolean,
+    hasColorScheme: Boolean,
+): List<List<String>> = buildList {
+    add(listOf(ANCHOR_LEADING_TITLE))
+    if (hasSendOutcome) {
+        add(listOf(ANCHOR_LEADING_ACTIONS))
+        add(listOf(ANCHOR_LEADING_SEND_OUTCOME))
+    } else {
+        add(listOf(ANCHOR_LEADING_ACTIONS, ANCHOR_LEADING_SEND_OUTCOME))
+    }
+    addAll(rowKeys)
+    if (hasInterfaceScale) {
+        add(listOf(ANCHOR_TRAILING_INTERFACE_SCALE))
+    }
+    if (hasColorScheme) {
+        add(listOf(ANCHOR_TRAILING_COLOR_SCHEME))
+    }
+    add(listOf(ANCHOR_TRAILING_DISPLAY_CHECK))
+    add(listOf(ANCHOR_TRAILING_HELP))
+    add(listOf(ANCHOR_TRAILING_ABOUT))
+}
+
+/** Resolves the [WearViewportAnchor] for [centerItemIndex] in [viewportKeys], or `null` for unkeyed/out-of-range rows. */
+internal fun viewportAnchorFor(
+    viewportKeys: List<List<String>>,
+    centerItemIndex: Int,
+    centerItemScrollOffset: Int,
+): WearViewportAnchor? =
+    viewportKeys.getOrNull(centerItemIndex)?.firstOrNull()?.let { WearViewportAnchor(it, centerItemScrollOffset) }
+
+/**
+ * Standalone send-outcome notice item (DEVINF-0206): rendered with extra side inset padding and a polite
+ * live region so TalkBack announces it and the round list centers the full sentence clear of the bezel.
+ */
+@Composable
+private fun SendOutcomeNotice(text: String) {
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = SEND_OUTCOME_HORIZONTAL_INSET, vertical = ROW_VERTICAL_PADDING)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+    ) {
+        val baseStyle = MaterialTheme.typography.caption3
+        val style = if (constraints.hasBoundedWidth) {
+            fitTextStyleToWidth(text, baseStyle, constraints.maxWidth)
+        } else {
+            baseStyle
         }
+        Text(
+            text = text,
+            style = style,
+            color = MaterialTheme.colors.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center
+        )
     }
 }
 
@@ -581,6 +843,34 @@ private fun reportItems(
     flushCollapsed()
 }
 
+/**
+ * True when [text] is a whitespace-free dotted identifier (such as a version or build string) long
+ * enough to break mid-segment inside a half-width watch card (DEVINF-0267).
+ */
+internal fun isLongDottedValue(text: String): Boolean {
+    val trimmed = text.trim()
+    return trimmed.isNotEmpty() &&
+        trimmed.none(Char::isWhitespace) &&
+        trimmed.count { it == '.' } >= 2 &&
+        trimmed.length >= 10
+}
+
+/**
+ * DEVINF-0267 deliberate difference from upstream: Version, Build, enumerated rows, and long
+ * dotted text values claim a full-width row so they read intact without mid-segment breaks.
+ */
+internal fun fieldNeedsFullWidth(field: WearSystemInfoField): Boolean = when {
+    field.value is WearSystemInfoValue.Enumerated -> true
+    field.labelRes == R.string.system_info_app_version -> true
+    field.labelRes == R.string.system_info_build_number -> true
+    field.value is WearSystemInfoValue.Text && isLongDottedValue(field.value.text) -> true
+    else -> false
+}
+
+/** Omits `(0)` on collapsed empty sections that explain why no fields are shown (DEVINF-0267). */
+internal fun collapsedSectionCount(section: WearSystemInfoSection): Int? =
+    section.fields.size.takeIf { it > 0 }
+
 private fun sectionBody(
     section: WearSystemInfoSection,
     expansion: WearSectionExpansionStore,
@@ -595,9 +885,10 @@ private fun sectionBody(
         val fieldKeys = listOf("field:$sectionEntry/${entryName(field.labelRes)}")
         val enumerated = field.value as? WearSystemInfoValue.Enumerated
         if (enumerated == null) {
+            val fullWidth = fieldNeedsFullWidth(field)
             add(
-                WearSettingsItem(fullWidth = false, keys = fieldKeys) { narrow ->
-                    SystemInfoRow(field = field, narrow = narrow)
+                WearSettingsItem(fullWidth = fullWidth, keys = fieldKeys) { narrow ->
+                    SystemInfoRow(field = field, narrow = narrow, keepValueUnbroken = fullWidth)
                 }
             )
         } else {
@@ -616,6 +907,10 @@ private fun sectionBody(
     }
 }
 
+/**
+ * DEVINF-0266 deliberate difference from upstream: the row carries the section headers' disclosure
+ * marker, so a sighted user can see that it opens.
+ */
 @Composable
 private fun EnumeratedRow(
     field: WearSystemInfoField,
@@ -640,19 +935,40 @@ private fun EnumeratedRow(
             gestures = WearInformationRowGestures(
                 onClick = onToggle,
                 copyText = entries.joinToString(separator = "\n")
-            )
+            ),
+            leadingMarker = { GroupStateMarker(open = open, color = MaterialTheme.colors.onSurfaceVariant) }
         )
         if (open) {
-            entries.forEach { entry ->
-                Text(
-                    text = entry,
-                    style = MaterialTheme.typography.caption3,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = ROW_VERTICAL_PADDING),
-                    textAlign = TextAlign.Center
-                )
-            }
+            EnumeratedEntries(entries)
+        }
+    }
+}
+
+/**
+ * DEVINF-0265 deliberate difference from upstream: each entry is its own card, inset to the width of the
+ * largest square the round screen holds, so long lines stay clear of the bezel and entries read apart.
+ */
+@Composable
+private fun EnumeratedEntries(entries: List<String>) {
+    val listInset = wearScreenInsets().calculateStartPadding(LocalLayoutDirection.current)
+    val sideInset = (wearRingInset() - listInset).coerceAtLeast(0.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = sideInset, end = sideInset, top = ENTRY_GAP),
+        verticalArrangement = Arrangement.spacedBy(ENTRY_GAP)
+    ) {
+        entries.forEach { entry ->
+            Text(
+                text = entry,
+                style = MaterialTheme.typography.caption3,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(ENTRY_CORNER))
+                    .background(MaterialTheme.colors.surface)
+                    .padding(horizontal = ENTRY_HORIZONTAL_PADDING, vertical = ROW_VERTICAL_PADDING),
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
@@ -673,17 +989,22 @@ private fun SectionEmptyReason(@StringRes reasonRes: Int) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SectionChipCloud(sections: List<WearSystemInfoSection>, onToggle: (Int) -> Unit) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(CHIP_GAP, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(CHIP_GAP)
-    ) {
-        sections.forEach { section ->
-            SectionChip(
-                titleRes = section.titleRes,
-                hiddenCount = section.fields.size,
-                onToggle = { onToggle(section.titleRes) }
-            )
+    // Measured around the flow, not per chip: a chip stays content-sized and needs no subcomposition of its own.
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val cloudWidth = constraints.maxWidth
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(CHIP_GAP, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(CHIP_GAP)
+        ) {
+            sections.forEach { section ->
+                SectionChip(
+                    titleRes = section.titleRes,
+                    hiddenCount = collapsedSectionCount(section),
+                    availableWidth = cloudWidth,
+                    onToggle = { onToggle(section.titleRes) }
+                )
+            }
         }
     }
 }
@@ -702,44 +1023,131 @@ private fun SectionChipCloud(sections: List<WearSystemInfoSection>, onToggle: (I
  * `InterfaceScaleEntry`, `WearHelpEntry`, and `WearAboutEntry`.
  */
 @Composable
-private fun SectionChip(titleRes: Int, hiddenCount: Int, onToggle: () -> Unit) {
+private fun SectionChip(titleRes: Int, hiddenCount: Int?, availableWidth: Int, onToggle: () -> Unit) {
     val title = stringResource(titleRes)
     val state = stringResource(R.string.sysinfo_group_collapsed)
     val minimumTarget = dimensionResource(R.dimen.system_info_touch_target_min)
     val color = MaterialTheme.colors.primary
     val glyphRes = WearSectionIcons.iconFor(titleRes)
-    Row(
-        modifier = Modifier
-            .sizeIn(minWidth = minimumTarget, minHeight = minimumTarget)
-            .clip(RoundedCornerShape(CHIP_CORNER))
-            .background(MaterialTheme.colors.surface)
-            .clickable(role = Role.Button, onClick = onToggle)
-            .padding(horizontal = CHIP_HORIZONTAL_PADDING, vertical = CHIP_VERTICAL_PADDING)
-            .semantics { stateDescription = state },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        GroupStateMarker(open = false, color = color)
-        Spacer(Modifier.width(HEADER_MARKER_GAP))
-        if (glyphRes != null) {
-            Icon(
-                painter = painterResource(glyphRes),
-                contentDescription = null,
-                modifier = Modifier.size(SECTION_GLYPH_SIZE),
-                tint = color
-            )
-            Spacer(Modifier.width(SECTION_GLYPH_GAP))
+    val textWidth = with(LocalDensity.current) { availableWidth - (CHIP_HORIZONTAL_PADDING * 2).roundToPx() }
+    val fit = headerFit(title, MaterialTheme.typography.caption2, textWidth, glyphRes != null)
+    val caption = groupCaption(title, hiddenCount)
+    val chipModifier = Modifier
+        .sizeIn(minWidth = minimumTarget, minHeight = minimumTarget)
+        .clip(RoundedCornerShape(CHIP_CORNER))
+        .background(MaterialTheme.colors.surface)
+        .clickable(role = Role.Button, onClick = onToggle)
+        .padding(horizontal = CHIP_HORIZONTAL_PADDING, vertical = CHIP_VERTICAL_PADDING)
+        .semantics { stateDescription = state }
+    if (fit.stacked) {
+        Column(modifier = chipModifier, horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                HeaderLead(open = false, color = color, glyphRes = glyphRes)
+            }
+            Text(text = caption, style = fit.style, color = color, textAlign = TextAlign.Center)
         }
-        Text(
-            text = groupCaption(title, hiddenCount),
-            style = MaterialTheme.typography.caption2,
-            color = color,
-            textAlign = TextAlign.Start
+    } else {
+        Row(modifier = chipModifier, verticalAlignment = Alignment.CenterVertically) {
+            HeaderLead(open = false, color = color, glyphRes = glyphRes)
+            Spacer(Modifier.width(if (glyphRes != null) SECTION_GLYPH_GAP else HEADER_MARKER_GAP))
+            Text(text = caption, style = fit.style, color = color, textAlign = TextAlign.Start)
+        }
+    }
+}
+
+/** The state marker and, when the group has one, its glyph. */
+@Composable
+private fun HeaderLead(open: Boolean, color: Color, @DrawableRes glyphRes: Int?) {
+    GroupStateMarker(open = open, color = color)
+    if (glyphRes != null) {
+        Spacer(Modifier.width(HEADER_MARKER_GAP))
+        Icon(
+            painter = painterResource(glyphRes),
+            contentDescription = null,
+            modifier = Modifier.size(SECTION_GLYPH_SIZE),
+            tint = color
         )
     }
 }
 
+/**
+ * DEVINF-0252: keeps the screen title inside [TITLE_HORIZONTAL_INSET] and below [clockClearance] while
+ * ensuring no word breaks mid-word at any interface scale (100-150%), system fontScale, or UI language.
+ */
+@Composable
+private fun ScreenTitle(text: String, clockClearance: Dp) {
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = TITLE_HORIZONTAL_INSET)
+            .padding(top = clockClearance, bottom = TITLE_BOTTOM_PADDING)
+    ) {
+        val baseStyle = MaterialTheme.typography.title2
+        val style = if (constraints.hasBoundedWidth) {
+            fitTextStyleToWidth(text, baseStyle, constraints.maxWidth)
+        } else {
+            baseStyle
+        }
+        Text(
+            text = text,
+            style = style,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+/**
+ * Scales [style] down so a word measured at [wordWidthPx] fits inside [availableWidthPx] with [shrinkMargin]
+ * headroom, scaling `lineHeight` proportionally and dropping positive `letterSpacing`. Returns [style] unchanged
+ * when the word already fits or inputs are non-finite / non-positive / unspecified.
+ */
+internal fun scaleStyleToFitWord(
+    style: TextStyle,
+    wordWidthPx: Float,
+    availableWidthPx: Int,
+    shrinkMargin: Float = HEADER_SHRINK_MARGIN,
+): TextStyle = commonScaleStyleToFitWord(style, wordWidthPx, availableWidthPx, shrinkMargin)
+
+/** How a header caption is laid out: beside its marker and glyph or under them, and at which text size. */
+private data class HeaderFit(val stacked: Boolean, val style: TextStyle)
+
+/**
+ * DEVINF-0169 / DEVINF-0225: a header never breaks a word in the middle. When the longest word of [title] does not
+ * fit beside the marker and glyph, the caption moves under them and gets the whole [width] in pixels; when it is
+ * wider than that too (interface size 150 percent with enlarged text), the text shrinks proportionally (including
+ * `lineHeight`, with a one-step hinting re-measure guard) just enough for the word to fit.
+ */
+@Composable
+private fun headerFit(title: String, style: TextStyle, width: Int, hasGlyph: Boolean): HeaderFit {
+    val boldStyle = style.copy(fontWeight = FontWeight.Bold)
+    val wordWidth = longestWordWidth(title, boldStyle)
+    val leadWidth = with(LocalDensity.current) {
+        val glyph = if (hasGlyph) HEADER_MARKER_GAP.roundToPx() + SECTION_GLYPH_SIZE.roundToPx() else 0
+        val gap = if (hasGlyph) SECTION_GLYPH_GAP else HEADER_MARKER_GAP
+        HEADER_MARKER_SIZE.roundToPx() + glyph + gap.roundToPx()
+    }
+    val firstPass = resolveLeadingTextFit(boldStyle, wordWidth, width, leadWidth)
+    val finalStyle = if (firstPass.style != boldStyle) {
+        val shrunkWidth = longestWordWidth(title, firstPass.style)
+        val fittedBold = if (shrunkWidth > width) {
+            commonScaleStyleToFitWord(firstPass.style, shrunkWidth, width)
+        } else {
+            firstPass.style
+        }
+        style.copy(
+            fontSize = fittedBold.fontSize,
+            lineHeight = fittedBold.lineHeight,
+            letterSpacing = fittedBold.letterSpacing,
+        )
+    } else {
+        style
+    }
+    return HeaderFit(stacked = firstPass.stacked, style = finalStyle)
+}
+
 /** A bold caption with the row count in the body weight (COLLAPSIBLE-GROUP section 10 item J). */
-private fun groupCaption(title: String, count: Int?): AnnotatedString = buildAnnotatedString {
+internal fun groupCaption(title: String, count: Int?): AnnotatedString = buildAnnotatedString {
     withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(title) }
     if (count != null) {
         withStyle(SpanStyle(fontWeight = FontWeight.Normal)) { append(" ($count)") }
@@ -758,33 +1166,37 @@ private fun SectionTitle(titleRes: Int, hiddenCount: Int?, open: Boolean, onTogg
     val minimumTarget = dimensionResource(R.dimen.system_info_touch_target_min)
     val color = MaterialTheme.colors.primary
     val glyphRes = WearSectionIcons.iconFor(titleRes)
-    Row(
+    val caption = groupCaption(title, hiddenCount)
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
             .sizeIn(minWidth = minimumTarget, minHeight = minimumTarget)
             .clickable(role = Role.Button, onClick = onToggle)
             .padding(vertical = ROW_VERTICAL_PADDING)
             .semantics { stateDescription = state },
-        verticalAlignment = Alignment.CenterVertically
+        contentAlignment = Alignment.CenterStart
     ) {
-        GroupStateMarker(open = open, color = color)
-        Spacer(Modifier.width(HEADER_MARKER_GAP))
-        if (glyphRes != null) {
-            Icon(
-                painter = painterResource(glyphRes),
-                contentDescription = null,
-                modifier = Modifier.size(SECTION_GLYPH_SIZE),
-                tint = color
-            )
-            Spacer(Modifier.width(SECTION_GLYPH_GAP))
+        val fit = headerFit(title, MaterialTheme.typography.title3, constraints.maxWidth, glyphRes != null)
+        if (fit.stacked) {
+            Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    HeaderLead(open = open, color = color, glyphRes = glyphRes)
+                }
+                Text(text = caption, style = fit.style, color = color, textAlign = TextAlign.Center)
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                HeaderLead(open = open, color = color, glyphRes = glyphRes)
+                Spacer(Modifier.width(if (glyphRes != null) SECTION_GLYPH_GAP else HEADER_MARKER_GAP))
+                Text(
+                    text = caption,
+                    style = fit.style,
+                    color = color,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Start
+                )
+            }
         }
-        Text(
-            text = groupCaption(title, hiddenCount),
-            style = MaterialTheme.typography.title3,
-            color = color,
-            modifier = Modifier.weight(1f),
-            textAlign = TextAlign.Start
-        )
     }
 }
 
@@ -837,26 +1249,36 @@ private fun valueOf(field: WearSystemInfoField): String = when (val fieldValue =
 private fun accentColor(field: WearSystemInfoField): Color? =
     if (field.accentHint) MaterialTheme.colors.error else null
 
+/**
+ * DEVINF-0267 deliberate difference from upstream: stretches cards in bounded multi-column rows to
+ * equal height via [LocalWearCellWidthPx] and forwards pre-measured width (plus [keepValueUnbroken]
+ * for full-width dotted values) into [WearInformationRow].
+ */
 @Composable
-private fun SystemInfoRow(field: WearSystemInfoField, narrow: Boolean = false) {
+private fun SystemInfoRow(
+    field: WearSystemInfoField,
+    narrow: Boolean = false,
+    keepValueUnbroken: Boolean = false
+) {
     val isEven = LocalWearTileEven.current ?: true
+    val cellWidthPx = LocalWearCellWidthPx.current
+    val horizontalPaddingPx = with(LocalDensity.current) { (ROW_CARD_HORIZONTAL_PADDING * 2).roundToPx() }
+    val contentWidthPx = cellWidthPx?.let { (it - horizontalPaddingPx).coerceAtLeast(0) }
+    val matchRowHeight = narrow && cellWidthPx != null
     val backgroundColor = if (isEven) {
         MaterialTheme.colors.surface
     } else {
         MaterialTheme.colors.onSurface.copy(alpha = 0.08f)
     }
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(backgroundColor)
-            .padding(horizontal = 6.dp, vertical = 4.dp)
-    ) {
-        WearInformationRow(
-            labelRes = field.labelRes,
-            value = valueOf(field),
-            accentColor = accentColor(field),
-            narrow = narrow
-        )
-    }
+    WearInformationRow(
+        labelRes = field.labelRes,
+        value = valueOf(field),
+        modifier = if (matchRowHeight) Modifier.fillMaxHeight() else Modifier,
+        accentColor = accentColor(field),
+        narrow = narrow,
+        availableWidthPx = contentWidthPx,
+        keepValueUnbroken = keepValueUnbroken,
+        cardColor = backgroundColor,
+        cardPadding = PaddingValues(horizontal = ROW_CARD_HORIZONTAL_PADDING, vertical = ROW_CARD_VERTICAL_PADDING)
+    )
 }

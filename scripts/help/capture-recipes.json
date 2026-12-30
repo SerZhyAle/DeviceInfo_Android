@@ -16,6 +16,11 @@
       "locate": {
         "help": { "by": "id", "value": "action_help" }
       },
+      "pinRightInset": {
+        "search": 12,
+        "groups": 30,
+        "field": 20
+      },
       "shots": [
         {
           "id": "menu",
@@ -28,6 +33,14 @@
           ],
           "languageProof": ["sysinfo_action_interface_size"],
           "pin": "before",
+          "pinBeforeOffset": 8,
+          "pinRightInset": {
+            "copy": 8,
+            "save": 8,
+            "expand-collapse": 8,
+            "share": 8,
+            "interface-size": 8
+          },
           "locate": {
             "copy": { "by": "textRef", "value": "copy" },
             "save": { "by": "textRef", "value": "save" },

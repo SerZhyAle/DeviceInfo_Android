@@ -40,6 +40,9 @@ import javax.inject.Inject
  * arrives while notifications are suppressed leaves the user nothing to act on and the watch must be
  * able to say so.
  *
+ * A declined report is not stored (DEVINF-0268), where upstream writes it first: both apps tell the user
+ * the send was declined, so a retry must not pile up reports in Watch reports.
+ *
  * The stored report's header writes the watch app's versionCode with dots (DEVINF-0091), where upstream prints the
  * bare integer; the payload still carries the integer.
  */
@@ -66,22 +69,19 @@ class WearSystemInfoReportReceiver @Inject constructor(
     }
 
     private suspend fun store(nodeId: String, payload: WearSystemInfoReportPayload) {
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+            answer(nodeId, payload.requestId, accepted = false, reason = REASON_NOTIFICATIONS_OFF)
+            return
+        }
+
         val written = writeReport(payload)
         if (written == null) {
             answer(nodeId, payload.requestId, accepted = false, reason = REASON_NOT_STORED)
             return
         }
 
-        val canNotify = NotificationManagerCompat.from(context).areNotificationsEnabled()
-        if (canNotify) {
-            postNotification(payload, written)
-        }
-        answer(
-            nodeId = nodeId,
-            requestId = payload.requestId,
-            accepted = canNotify,
-            reason = if (canNotify) null else REASON_NOTIFICATIONS_OFF
-        )
+        postNotification(payload, written)
+        answer(nodeId, payload.requestId, accepted = true, reason = null)
     }
 
     /** Writes the report into the phone's log directory, off the main thread. */

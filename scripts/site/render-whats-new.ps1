@@ -26,6 +26,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not (Get-Variable -Name 'FileDoCliProbed' -Scope Script -ErrorAction SilentlyContinue)) {
+    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'filedo-cli.ps1')
+}
 trap {
     Write-Host "whats-new: COULD NOT VERIFY ($($_.Exception.Message))" -ForegroundColor Red
     exit 2
@@ -39,7 +42,7 @@ $changelogPath = Join-Path $Root 'CHANGELOG.md'
 $outRel = 'site/whats-new.html'
 $outPath = Join-Path $Root 'site\whats-new.html'
 
-if (-not (Test-Path -LiteralPath $changelogPath)) {
+if (-not (Test-FileDoPath -Path $changelogPath)) {
     throw "Missing CHANGELOG.md at $changelogPath"
 }
 
@@ -74,7 +77,7 @@ function Format-PublicIntro([string] $Text) {
     $clean
 }
 
-$raw = (Get-Content -LiteralPath $changelogPath -Raw -Encoding UTF8) -replace "`r`n", "`n"
+$raw = (Read-FileDoText -Path $changelogPath) -replace "`r`n", "`n"
 $lines = @($raw -split "`n")
 
 $releases = [System.Collections.Generic.List[hashtable]]::new()
@@ -285,10 +288,10 @@ $utf8 = [System.Text.UTF8Encoding]::new($false)
 $bytes = $utf8.GetBytes($html)
 
 if ($Check) {
-    if (-not (Test-Path -LiteralPath $outPath)) {
+    if (-not (Test-FileDoPath -Path $outPath)) {
         Fail "$outRel is missing; run scripts/site/render-whats-new.ps1"
     }
-    $current = [System.IO.File]::ReadAllBytes($outPath)
+    $current = (Read-FileDoBytes -Path $outPath)
     if (-not [System.Linq.Enumerable]::SequenceEqual([byte[]]$current, [byte[]]$bytes)) {
         Fail "$outRel is out of date; run scripts/site/render-whats-new.ps1"
     }
@@ -296,6 +299,6 @@ if ($Check) {
     exit 0
 }
 
-[System.IO.File]::WriteAllBytes($outPath, $bytes)
+Write-FileDoBytes -Path $outPath -Bytes $bytes
 Write-Host "whats-new: PASS ($outRel written, $($bytes.Length) bytes, $($releases.Count) releases)"
 exit 0

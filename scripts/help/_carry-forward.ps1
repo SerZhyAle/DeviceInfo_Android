@@ -45,10 +45,10 @@ function Read-CarryForward {
     )
     $attestations = [System.Collections.Generic.List[hashtable]]::new()
     $problems = [System.Collections.Generic.List[string]]::new()
-    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+    if (-not (Test-FileDoPath -Path $Path -PathType Leaf)) {
         return @{ Attestations = $attestations; Problems = $problems }
     }
-    $loaded = [System.IO.File]::ReadAllText($Path) | ConvertFrom-Json -AsHashtable
+    $loaded = (Read-FileDoText -Path $Path) | ConvertFrom-Json -AsHashtable
     if ($null -eq $loaded -or -not ($loaded -is [hashtable]) -or $loaded['schemaVersion'] -ne 1) {
         throw "$($script:CarryForwardFileName): schemaVersion is not 1"
     }

@@ -21,11 +21,25 @@ class WearViewportStore(context: Context) {
     private fun offsetName(screenKey: String) = "${screenKey.length}:$screenKey:offset"
 
     /** True when a viewport anchor is stored for [screenKey]; reads without emitting the load probe. */
-    fun hasSaved(screenKey: String): Boolean = preferences.getString(keyName(screenKey), null) != null
+    fun hasSaved(screenKey: String): Boolean = storedString(keyName(screenKey)) != null
 
     fun load(screenKey: String): WearViewportAnchor? {
-        val key = preferences.getString(keyName(screenKey), null) ?: return null
-        return WearViewportAnchor(key, preferences.getInt(offsetName(screenKey), 0))
+        val key = storedString(keyName(screenKey)) ?: return null
+        return WearViewportAnchor(key, storedOffset(offsetName(screenKey)))
+    }
+
+    /** A value of another type under the key (tampered or damaged data) reads as no anchor. */
+    private fun storedString(name: String): String? = try {
+        preferences.getString(name, null)
+    } catch (ignored: ClassCastException) {
+        null
+    }
+
+    /** A value of another type under the key (tampered or damaged data) reads as offset 0. */
+    private fun storedOffset(name: String): Int = try {
+        preferences.getInt(name, 0)
+    } catch (ignored: ClassCastException) {
+        0
     }
 
     fun save(screenKey: String, anchor: WearViewportAnchor) {

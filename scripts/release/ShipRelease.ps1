@@ -1,5 +1,5 @@
 # The one-way ship step of a DeviceInfo release (DEVINF-0128): GitHub Release, Google Play through the guarded
-# publisher, the changelog heading, the release ledger and the Play record row. SourceForge stays the owner's step.
+# publisher, the changelog heading, the release ledger and the Play record rows. SourceForge stays the owner's step.
 # Dot-sourced by ship.ps1 (the entry) and test-ship.ps1 (the self-test); never run directly. It does none of the work
 # the publisher, gh and the release-ledger harness script already do.
 # The order is play-authorization.json, the publisher's own record, with one more object the publisher ignores:
@@ -49,7 +49,7 @@ if (-not $script:ShipLedger) {
 function Read-ShipState([string] $ReleaseDir, [string] $Version) {
     $state = [ordered]@{ version = $Version; authorizationSha256 = $null; updatedAt = $null; channels = [ordered]@{}; ledger = @() }
     $path = Join-Path $ReleaseDir 'ship.json'
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $state }
+    if (-not (Test-FileDoPath -Path $path -PathType Leaf)) { return $state }
     $was = Read-PlayJsonFile $path 'the ship record (ship.json)'
     if ((Get-PlayProp $was 'version') -ne $Version) { Stop-Play 'ship-record' "ship.json records version $(Get-PlayProp $was 'version'), not $Version" }
     foreach ($p in @((Get-PlayProp $was 'channels').PSObject.Properties)) { $state.channels[$p.Name] = $p.Value }
@@ -78,20 +78,20 @@ function Resolve-ShipApks([string] $ReleaseDir, [string] $Version, $Order) {
         $name = [string](Get-PlayProp $rows[0] 'file')
         if ($name -cne "DeviceInfo_${family}_$Version.apk") { Stop-Play 'ship-order' "the $family APK of $Version is DeviceInfo_${family}_$Version.apk, the order names '$name'" }
         $file = Resolve-PlayReleaseFile $ReleaseDir $name "the $family APK"
-        if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { Stop-Play 'artifact-missing' "$name is not in the release folder" }
+        if (-not (Test-FileDoPath -Path $file -PathType Leaf)) { Stop-Play 'artifact-missing' "$name is not in the release folder" }
         $sha = Get-PlayFileSha256 $file
         if ($sha -ne ([string](Get-PlayProp $rows[0] 'sha256')).ToLowerInvariant()) { Stop-Play 'artifact-mismatch' "$name differs from the authorized SHA-256" }
         $sumFile = "$file.sha256"
-        if (-not (Test-Path -LiteralPath $sumFile -PathType Leaf)) { Stop-Play 'artifact-missing' "$name.sha256 is not in the release folder" }
-        if (((Get-Content -LiteralPath $sumFile -Raw) -split '\s+')[0] -ne $sha) { Stop-Play 'artifact-mismatch' "$name.sha256 does not hold the hash of $name" }
+        if (-not (Test-FileDoPath -Path $sumFile -PathType Leaf)) { Stop-Play 'artifact-missing' "$name.sha256 is not in the release folder" }
+        if (((Read-FileDoText -Path $sumFile) -split '\s+')[0] -ne $sha) { Stop-Play 'artifact-mismatch' "$name.sha256 does not hold the hash of $name" }
         [pscustomobject]@{ family = $family; name = $name; file = $file; sha256 = $sha }
     }
 }
 
 # 'present' when the version already has its heading, 'ready' when [Unreleased] holds entries to move; else a stop.
 function Get-ShipChangelogState([string] $Version) {
-    if (-not (Test-Path -LiteralPath $script:ShipChangelogPath -PathType Leaf)) { Stop-Play 'changelog' 'CHANGELOG.md is missing' }
-    $text = [IO.File]::ReadAllText($script:ShipChangelogPath)
+    if (-not (Test-FileDoPath -Path $script:ShipChangelogPath -PathType Leaf)) { Stop-Play 'changelog' 'CHANGELOG.md is missing' }
+    $text = Read-FileDoText -Path ($script:ShipChangelogPath)
     if ($text -match "(?m)^## \[$([regex]::Escape($Version))\]") { return 'present' }
     $m = [regex]::Match($text, '(?ms)^## \[Unreleased\][ \t]*\r?$(.*?)(?=^## \[|\z)')
     if (-not $m.Success -or $m.Groups[1].Value -notmatch '(?m)^\s*- ') { Stop-Play 'changelog' "CHANGELOG.md has neither a [$Version] heading nor entries under [Unreleased]" }
@@ -101,7 +101,7 @@ function Get-ShipChangelogState([string] $Version) {
 # Judges every input of the ship step offline. A Play result already recorded for this very order is not judged again:
 # the release record may by then hold this release's own codes, which the publisher's version-code guard refuses.
 function Resolve-ShipRelease([string] $ReleaseDir, [string] $Version) {
-    if (-not (Test-Path -LiteralPath $ReleaseDir -PathType Container)) { Stop-Play 'input-missing' "the release folder is missing ($ReleaseDir)" }
+    if (-not (Test-FileDoPath -Path $ReleaseDir -PathType Container)) { Stop-Play 'input-missing' "the release folder is missing ($ReleaseDir)" }
     $dir = [IO.Path]::GetFullPath($ReleaseDir)
     $authPath = Join-Path $dir 'play-authorization.json'
     $auth = Read-PlayJsonFile $authPath 'the authorization record (play-authorization.json)'
@@ -130,13 +130,13 @@ function Resolve-ShipRelease([string] $ReleaseDir, [string] $Version) {
     if ($skip -cnotcontains 'github' -and -not (Test-ShipGitHubDone $state)) {
         $apks = @(Resolve-ShipApks $dir $Version $order)
         $notes = Join-Path $dir 'github-notes.md'
-        if (-not (Test-Path -LiteralPath $notes -PathType Leaf) -or [string]::IsNullOrWhiteSpace((Get-Content -LiteralPath $notes -Raw))) {
+        if (-not (Test-FileDoPath -Path $notes -PathType Leaf) -or [string]::IsNullOrWhiteSpace((Read-FileDoText -Path $notes))) {
             Stop-Play 'input-missing' 'the GitHub Release notes are missing (github-notes.md)'
         }
     }
     if ($skip -cnotcontains 'changelog') { $null = Get-ShipChangelogState $Version }
     if ($skip -cnotcontains 'play' -and -not $played) {
-        if (-not (Test-Path -LiteralPath $script:ShipKeyPath -PathType Leaf)) { Stop-Play 'key-missing' "the publisher key file is missing ($($script:ShipKeyPath))" }
+        if (-not (Test-FileDoPath -Path $script:ShipKeyPath -PathType Leaf)) { Stop-Play 'key-missing' "the publisher key file is missing ($($script:ShipKeyPath))" }
         if (Test-PlayInsideRepository ([IO.Path]::GetFullPath($script:ShipKeyPath))) { Stop-Play 'key-location' 'the publisher key sits inside a repository' }
     }
     return [pscustomobject]@{ dir = $dir; plan = $plan; skip = $skip; apks = $apks; notes = $notes; state = $state }
@@ -150,7 +150,7 @@ function Write-ShipPlan($Ship) {
         @('changelog', 'local edit', "move [Unreleased] under [$v] after the first channel succeeds"),
         @('github', 'ONE-WAY', "release v$v of $($script:ShipRepo) (existing tag): the phone and watch APKs and their .sha256 files"),
         @('play', 'ONE-WAY', "publish-play-release.ps1 Publish, then ReadBack: $batch"),
-        @('ledger', 'append-only', 'release ledger rows of the steps that succeeded and the Play record section 8.2 row'),
+        @('ledger', 'append-only', 'release ledger rows of the steps that succeeded and the Play record section 5 and 8.2 rows'),
         @('sourceforge', 'OWNER STEP', "import v$v to $($script:ShipMirrorUrl)/, hash each APK against its .sha256, then re-run with -SourceForgeConfirmed"))
     Write-Host "SHIP PLAN $v (authorization sha256 $($Ship.plan.authorizationSha256))"
     $n = 0
@@ -170,11 +170,11 @@ function Invoke-ShipChangelog($Ship) {
     if ($Ship.skip -ccontains 'changelog' -or (Get-ShipResult $Ship.state 'changelog') -in 'moved', 'present') { return }
     $result = Get-ShipChangelogState $Ship.plan.version
     if ($result -eq 'ready') {
-        $text = [IO.File]::ReadAllText($script:ShipChangelogPath)
+        $text = Read-FileDoText -Path ($script:ShipChangelogPath)
         $m = [regex]::Match($text, '(?m)^## \[Unreleased\][ \t]*(\r?\n)')
         $nl = $m.Groups[1].Value
         $head = "$nl## [$($Ship.plan.version)] - $((Get-PlayNow).ToString('yyyy-MM-dd'))$nl"
-        [IO.File]::WriteAllText($script:ShipChangelogPath, $text.Insert($m.Index + $m.Length, $head))
+        Write-FileDoText -Path $script:ShipChangelogPath -Text $text.Insert($m.Index + $m.Length, $head)
         $result = 'moved'
     }
     $Ship.state.channels['changelog'] = [ordered]@{ state = $result }
@@ -200,10 +200,10 @@ function Invoke-ShipGitHub($Ship) {
         $result = 'present'; $url = [string](Get-PlayProp $release 'url')
     }
     elseif ($view.Output -match 'release not found') {
-        $body = (Get-Content -LiteralPath $Ship.notes -Raw -Encoding utf8).TrimEnd()
+        $body = (Read-FileDoText -Path $Ship.notes).TrimEnd()
         if ($body -notmatch 'signature-compatible') { $body += "`n`n$($script:ShipNote)" }
         $bodyPath = Join-Path $Ship.dir 'github-release-body.md'
-        Set-Content -LiteralPath $bodyPath -Value $body -Encoding utf8NoBOM
+        Write-FileDoText -Path $bodyPath -Text ($body + [Environment]::NewLine)
         $made = & $script:ShipGh (@('release', 'create', $tag) + $files + @('-R', $script:ShipRepo, '--verify-tag', '--title', "DeviceInfo $($Ship.plan.version)", '--notes-file', $bodyPath))
         if ($made.Code -ne 0) { Stop-Play 'github-refused' "gh release create $tag exited $($made.Code): $(([string]$made.Output).Trim())" }
         $result = 'created'; $url = "https://github.com/$($script:ShipRepo)/releases/tag/$tag"
@@ -218,7 +218,7 @@ function Invoke-ShipGitHub($Ship) {
 # Returns 0, 1, 2 or 3 as the publisher does.
 function Invoke-ShipPlay($Ship, [string] $Observation) {
     $recordPath = Join-Path $Ship.dir 'play-publish.json'
-    $getOutcome = { if (Test-Path -LiteralPath $recordPath) { [string](Get-PlayProp (Read-PlayJsonFile $recordPath 'the publish record') 'outcome') } else { '' } }
+    $getOutcome = { if (Test-FileDoPath -Path $recordPath) { [string](Get-PlayProp (Read-PlayJsonFile $recordPath 'the publish record') 'outcome') } else { '' } }
     $sha = $Ship.plan.authorizationSha256
     $outcome = & $getOutcome
     $was = Get-ShipResult $Ship.state 'play'
@@ -262,11 +262,11 @@ function Add-ShipLedgerRow($Ship, [string] $Verb, [string] $Key, [string] $State
 function Add-ShipRecordRow($Ship) {
     if ((Get-ShipResult $Ship.state 'record') -eq 'done') { return }
     $publishPath = Join-Path $Ship.dir 'play-publish.json'
-    $publish = if (Test-Path -LiteralPath $publishPath) { Read-PlayJsonFile $publishPath 'the publish record' }
+    $publish = if (Test-FileDoPath -Path $publishPath) { Read-PlayJsonFile $publishPath 'the publish record' }
     $seen = Get-PlayProp (Get-PlayProp $publish 'observationBeforeCommit') 'observedAt'
     if ($seen -is [datetime]) { $publish.observationBeforeCommit.observedAt = $seen.ToString('o') }
     $row = Format-PlayRecordRow $Ship.plan $publish (Read-PlayJsonFile (Join-Path $Ship.dir 'play-readback.json') 'the read-back record')
-    $text = [IO.File]::ReadAllText($script:PlayRecordPath)
+    $text = Read-FileDoText -Path ($script:PlayRecordPath)
     $nl = if ($text.Contains("`r`n")) { "`r`n" } else { "`n" }
     $lines = [System.Collections.Generic.List[string]]::new([string[]]($text -split "`r?`n"))
     $inSection = $false; $last = -1; $held = $false
@@ -279,10 +279,53 @@ function Add-ShipRecordRow($Ship) {
     if ($last -lt 0) { Write-Host "  record: section 8.2 table not found; add the row by hand: $row"; return }
     if (-not $held) {
         if ($lines[$last] -match '^\|(\s*-\s*\|)+\s*$') { $lines[$last] = $row } else { $lines.Insert($last + 1, $row) }
-        [IO.File]::WriteAllText($script:PlayRecordPath, ($lines -join $nl))
+        Write-FileDoText -Path $script:PlayRecordPath -Text ($lines -join $nl)
     }
     $Ship.state.channels['record'] = [ordered]@{ state = 'done' }
     Save-ShipState $Ship
+}
+
+# One section 5 bundle row per artifact of a read-back release, facts from its bundle gate verdict
+# (play-upload-<family>.json): the next release's reach and version-code gates take these rows as their baseline.
+# Returns 1 when a row is still owed; a re-run tries it again.
+function Add-ShipBundleRows($Ship) {
+    if ((Get-ShipResult $Ship.state 'bundles') -eq 'done') { return 0 }
+    $version = $Ship.plan.version
+    $text = Read-FileDoText -Path ($script:PlayRecordPath)
+    $nl = if ($text.Contains("`r`n")) { "`r`n" } else { "`n" }
+    $lines = [System.Collections.Generic.List[string]]::new([string[]]($text -split "`r?`n"))
+    $cell = { param($items) $all = @($items | Where-Object { $_ }); if ($all.Count) { ($all | ForEach-Object { "``$_``" }) -join ', ' } else { '(none)' } }
+    $owed = 0; $added = 0
+    foreach ($a in @($Ship.plan.artifacts)) {
+        $inSection = $false; $last = -1; $held = $false
+        for ($i = 0; $i -lt $lines.Count; $i++) {
+            if ($lines[$i] -match '^##\s') { $inSection = $lines[$i] -match '^##\s+5\.'; continue }
+            if (-not $inSection -or -not $lines[$i].StartsWith('|')) { continue }
+            $last = $i
+            if ($lines[$i].StartsWith("| ``$version`` | $($a.family) |")) { $held = $true }
+        }
+        if ($held) { continue }
+        $path = Join-Path $Ship.dir "play-upload-$($a.family).json"
+        $v = if (Test-FileDoPath -Path $path -PathType Leaf) { try { Read-FileDoText -Path $path | ConvertFrom-Json } catch { $null } }
+        $sha = ([string]$a.sha256).ToUpperInvariant()
+        $same = $sha.Length -eq 64 -and (Get-PlayProp $v 'verdict') -ceq 'PASS' -and (Get-PlayProp $v 'versionName') -eq $version -and
+            [long](Get-PlayProp $v 'versionCode') -eq [long]$a.versionCode -and ([string](Get-PlayProp $v 'sha256')) -eq $sha
+        if ($last -lt 0 -or -not $same) {
+            Write-Host "  record: no section 5 row for the $($a.family) bundle $($a.versionCode) (play-upload-$($a.family).json or the table is missing or differs); add the row by hand"
+            $owed = 1; continue
+        }
+        $fgs = Get-PlayProp (Get-PlayProp $v 'foregroundService') 'items'
+        $row = "| ``$version`` | $($a.family) | ``$($a.versionCode)`` | ``$($a.track)`` | ``$($sha.Substring(0, 8))..$($sha.Substring(59))`` | " +
+            "$(Get-PlayProp $v 'minSdk') | $(Get-PlayProp $v 'targetSdk') | $(& $cell (Get-PlayProp $v 'requiredFeatures')) | $(& $cell (Get-PlayProp $v 'abis')) | $(& $cell $fgs) |"
+        $lines.Insert($last + 1, $row)
+        $added++
+    }
+    if ($added) { Write-FileDoText -Path $script:PlayRecordPath -Text ($lines -join $nl) }
+    if (-not $owed) {
+        $Ship.state.channels['bundles'] = [ordered]@{ state = 'done' }
+        Save-ShipState $Ship
+    }
+    return $owed
 }
 
 # Step 4: what succeeded is recorded, whatever else failed.
@@ -300,6 +343,7 @@ function Invoke-ShipLedger($Ship) {
             $state = if ($a.status -eq 'draft') { 'pending' } else { 'submitted' }
             $failed += Add-ShipLedgerRow $Ship 'publish' "play-$($a.family)-$track" $state ([string]$a.versionCode) $script:ShipStoreUrl
         }
+        $failed += Add-ShipBundleRows $Ship
         Add-ShipRecordRow $Ship
     }
     if ((Get-ShipResult $Ship.state 'sourceforge') -eq 'confirmed') {
@@ -338,7 +382,7 @@ function Invoke-ShipMode {
         $runPlay = $ship.skip -cnotcontains 'play' -and (Get-ShipResult $ship.state 'play') -ne 'done'
         # A stale or missing Console observation stops the run before the first write of any channel.
         $publishRecord = Join-Path $ship.dir 'play-publish.json'
-        $sent = (Test-Path -LiteralPath $publishRecord) -and ([string](Get-PlayProp (Read-PlayJsonFile $publishRecord 'the publish record') 'outcome')) -match '^(committed-|indeterminate$)'
+        $sent = (Test-FileDoPath -Path $publishRecord) -and ([string](Get-PlayProp (Read-PlayJsonFile $publishRecord 'the publish record') 'outcome')) -match '^(committed-|indeterminate$)'
         if ($runPlay -and -not $sent -and (Get-ShipResult $ship.state 'play') -notin 'publish-started', 'indeterminate', 'committed') {
             if (-not $ConsoleObservation) { $ConsoleObservation = Join-Path $ship.dir 'console-observation.json' }
             $null = Test-PlayConsoleObservation $ConsoleObservation $ship.plan

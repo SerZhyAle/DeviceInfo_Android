@@ -29,6 +29,7 @@ $checks = 0
 
 # The formula lives in one place for the scripts of this repository: scripts/release/VersionStamp.ps1.
 . (Join-Path $PSScriptRoot 'VersionStamp.ps1')
+. (Join-Path $PSScriptRoot '..\filedo-cli.ps1')
 
 function Assert-Equal {
     param([string]$What, $Expected, $Actual)
@@ -68,14 +69,14 @@ for ($minute = 0; $minute -lt 60; $minute++) {
 $propertiesPath = Join-Path $Root 'gradle.properties'
 $testPath = Join-Path $Root 'buildSrc\src\test\kotlin\com\sza\deviceinfo\buildlogic\VersionStampTest.kt'
 foreach ($required in @($propertiesPath, $testPath)) {
-    if (-not (Test-Path -LiteralPath $required)) {
+    if (-not (Test-FileDoPath -Path $required)) {
         Write-Host "check-version-parity: could not verify - missing $required"
         exit 2
     }
 }
 
 $props = @{}
-foreach ($line in Get-Content -LiteralPath $propertiesPath) {
+foreach ($line in Read-FileDoLines -Path $propertiesPath) {
     if ($line -match '^\s*([A-Za-z0-9_.]+)\s*=\s*(.*?)\s*$' -and $line -notmatch '^\s*#') { $props[$Matches[1]] = $Matches[2] }
 }
 foreach ($key in 'deviceinfo.sentinel.versionName', 'deviceinfo.sentinel.versionCode.phone', 'deviceinfo.sentinel.versionCode.wear') {
@@ -99,7 +100,7 @@ else {
 }
 
 # 3. The Kotlin vectors carry the contract example too (the two derivations are tested against the same strings).
-$kotlinTest = Get-Content -LiteralPath $testPath -Raw
+$kotlinTest = Read-FileDoText -Path $testPath
 foreach ($needle in '2609262322', '2.60.9262.322', '260926232', '260926237') {
     $checks++
     if (-not $kotlinTest.Contains($needle)) { $failures.Add("VersionStampTest.kt does not carry the contract vector '$needle'") }

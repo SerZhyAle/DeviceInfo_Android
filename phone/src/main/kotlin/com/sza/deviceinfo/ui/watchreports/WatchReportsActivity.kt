@@ -1,37 +1,49 @@
 package com.sza.deviceinfo.ui.watchreports
 
-import android.content.ContentValues
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.os.Environment
-import android.provider.MediaStore
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.core.content.FileProvider
 import androidx.core.view.children
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import com.sza.deviceinfo.R
 import com.sza.deviceinfo.core.clipboard.copyTextToClipboard
+import com.sza.deviceinfo.core.clipboard.shouldShowCopyToast
 import com.sza.deviceinfo.core.systeminfo.WatchReport
 import com.sza.deviceinfo.core.systeminfo.WatchReportParser
 import com.sza.deviceinfo.core.systeminfo.WatchReportSection
+import com.sza.deviceinfo.core.util.rethrowIfCancellation
 import com.sza.deviceinfo.databinding.ActivityWatchReportsBinding
 import com.sza.deviceinfo.ui.common.ColorThemePrefs
 import com.sza.deviceinfo.ui.common.InterfaceScale
 import com.sza.deviceinfo.ui.common.RemoteAction
+import com.sza.deviceinfo.ui.common.ReportDocumentSaver
 import com.sza.deviceinfo.ui.common.TvDevice
 import com.sza.deviceinfo.ui.common.widget.CollapsibleSectionHeader
+import com.sza.deviceinfo.ui.common.writeReportToDownloads
 import com.sza.deviceinfo.util.applySystemBarInsetPadding
+import com.sza.deviceinfo.util.queryIntentActivitiesCompat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
 import kotlin.math.roundToInt
@@ -51,6 +63,15 @@ class WatchReportsActivity : AppCompatActivity() {
     private var report: WatchReport? = null
     private var query: String = ""
     private val searchCollapsed = mutableSetOf<String>()
+    private val documentSaver = ReportDocumentSaver(
+        registryKey = "watch_report_save",
+        cacheFileName = null,
+        ioDispatcher = Dispatchers.IO,
+        fallbackTextProvider = {
+            val resolved = file ?: WatchReportFiles.resolve(this, intent.getStringExtra(EXTRA_FILE))
+            resolved?.let { runCatching { it.readText() }.getOrNull() }
+        },
+    )
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(InterfaceScale.wrap(newBase))
@@ -62,6 +83,7 @@ class WatchReportsActivity : AppCompatActivity() {
         ColorThemePrefs.applyThemeOverlay(this)
         binding = ActivityWatchReportsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        documentSaver.bind(this)
         if (TvDevice.isTelevision(this)) {
             val h = resources.getDimensionPixelSize(R.dimen.tv_overscan_horizontal)
             val v = resources.getDimensionPixelSize(R.dimen.tv_overscan_vertical)
@@ -140,23 +162,51 @@ class WatchReportsActivity : AppCompatActivity() {
             content.addView(label(getString(R.string.watch_reports_empty), bold = false))
             return
         }
-        files.forEach { f ->
+        files.forEachIndexed { index, f ->
             val parsed = runCatching { WatchReportParser.parse(f.readText()) }.getOrNull()
-            val title = parsed?.device ?: f.name
-            val sub = listOfNotNull(parsed?.captured, parsed?.watchApp).joinToString("  ")
-            val row = label(if (sub.isEmpty()) title else "$title\n$sub", bold = false)
-            row.isFocusable = true
-            row.isClickable = true
-            row.setOnClickListener { startActivity(createIntent(this, f.name)) }
-            content.addView(row)
+            // One value per line, so a long watch app version never leaves its build number alone on a line.
+            val lines = listOfNotNull(parsed?.device, capturedText(parsed, f), parsed?.watchApp)
+            if (index > 0) content.addView(rule())
+            content.addView(reportRow(lines.joinToString("\n").ifEmpty { f.name }, f.name))
         }
+    }
+
+    private fun capturedText(parsed: WatchReport?, source: File): String? =
+        (parsed?.captured ?: WatchReportDates.stampOf(source.name))?.let { WatchReportDates.display(it) }
+
+    private fun reportRow(text: String, fileName: String): View = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        minimumHeight = (48 * resources.displayMetrics.density).toInt()
+        isFocusable = true
+        isClickable = true
+        val ripple = TypedValue()
+        context.theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
+        setBackgroundResource(ripple.resourceId)
+        addView(
+            label(text, bold = false).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+        )
+        addView(
+            ImageView(context).apply {
+                setImageResource(R.drawable.ic_chevron_right)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+        )
+        setOnClickListener { startActivity(createIntent(context, fileName)) }
     }
 
     private fun showReport() {
         val parsed = report ?: return
         val content = binding.watchReportsContent
         content.removeAllViews()
-        val header = listOfNotNull(parsed.device, parsed.watchApp, parsed.captured).joinToString("\n")
+        val captured = parsed.captured?.let { WatchReportDates.display(it) }
+        val header = listOfNotNull(parsed.device, captured, parsed.watchApp).joinToString("\n")
         if (header.isNotEmpty()) content.addView(label(header, bold = false))
         if (parsed.sections.isEmpty()) {
             val lines = filter(parsed.body.lines())
@@ -198,7 +248,46 @@ class WatchReportsActivity : AppCompatActivity() {
             }
         }
         header.findViewById<View>(R.id.csh_toggleRow).setOnLongClickListener {
-            copyTextToClipboard(section.title, (listOf(section.title) + section.lines).joinToString("\n"))
+            val isFiltered = searching && lines.size < section.lines.size
+            val fullMessage = getString(R.string.sysinfo_toast_section_copied, section.title)
+            if (isFiltered) {
+                copyTextToClipboard(
+                    label = "${section.title} (${lines.size}/${section.lines.size})",
+                    text = (listOf(section.title) + lines).joinToString("\n"),
+                    showToast = false,
+                )
+                if (!isFinishing && !isDestroyed) {
+                    val message = getString(
+                        R.string.sysinfo_toast_section_matching_copied,
+                        section.title,
+                        lines.size,
+                        section.lines.size,
+                    )
+                    Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG)
+                        .setAction(R.string.sysinfo_action_copy_full_section) {
+                            if (!isFinishing && !isDestroyed) {
+                                val fullText = (listOf(section.title) + section.lines).joinToString("\n")
+                                if (!shouldShowCopyToast()) {
+                                    copyTextToClipboard(section.title, fullText, showToast = false)
+                                    Snackbar.make(binding.root, fullMessage, Snackbar.LENGTH_SHORT).show()
+                                } else {
+                                    copyTextToClipboard(section.title, fullText, toastMessage = fullMessage)
+                                }
+                            }
+                        }
+                        .show()
+                }
+            } else {
+                val fullText = (listOf(section.title) + section.lines).joinToString("\n")
+                if (searching && !shouldShowCopyToast()) {
+                    copyTextToClipboard(section.title, fullText, showToast = false)
+                    if (!isFinishing && !isDestroyed) {
+                        Snackbar.make(binding.root, fullMessage, Snackbar.LENGTH_SHORT).show()
+                    }
+                } else {
+                    copyTextToClipboard(section.title, fullText, toastMessage = fullMessage)
+                }
+            }
             true
         }
         if (content.childCount > 0) content.addView(rule())
@@ -263,8 +352,21 @@ class WatchReportsActivity : AppCompatActivity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        val action = TvDevice.resolveRemoteAction(keyCode, event?.repeatCount ?: 0)
-        if (action == RemoteAction.FOCUS_SEARCH && focusSearch()) return true
+        when (TvDevice.resolveRemoteAction(keyCode, event?.repeatCount ?: 0)) {
+            RemoteAction.OPEN_MENU -> {
+                if (TvDevice.showOverflowMenu(binding.watchReportsToolbar)) return true
+            }
+            RemoteAction.FOCUS_SEARCH -> {
+                if (focusSearch()) return true
+            }
+            RemoteAction.PAGE_UP -> {
+                if (TvDevice.scrollPage(binding.watchReportsContent.parent as? ScrollView, up = true)) return true
+            }
+            RemoteAction.PAGE_DOWN -> {
+                if (TvDevice.scrollPage(binding.watchReportsContent.parent as? ScrollView, up = false)) return true
+            }
+            else -> Unit
+        }
         return super.onKeyDown(keyCode, event)
     }
 
@@ -291,8 +393,8 @@ class WatchReportsActivity : AppCompatActivity() {
             R.id.action_watch_reports_copy -> text?.let { copyTextToClipboard(getString(R.string.watch_reports_title), it) }
             R.id.action_watch_reports_save -> if (f != null && text != null) save(f.name, text)
             R.id.action_watch_reports_share -> f?.let(::share)
-            R.id.action_watch_reports_delete -> f?.let { confirm(R.string.watch_reports_delete_confirm) { delete(it) } }
-            R.id.action_watch_reports_clear -> confirm(R.string.watch_reports_clear_confirm) {
+            R.id.action_watch_reports_delete -> f?.let { confirm(deleteMessage(it)) { delete(it) } }
+            R.id.action_watch_reports_clear -> confirm(getString(R.string.watch_reports_clear_confirm)) {
                 WatchReportFiles.list(this).forEach { it.delete() }
                 refresh()
             }
@@ -301,10 +403,17 @@ class WatchReportsActivity : AppCompatActivity() {
         return true
     }
 
-    private fun confirm(messageRes: Int, onYes: () -> Unit) {
-        AlertDialog.Builder(this)
-            .setMessage(messageRes)
-            .setPositiveButton(android.R.string.ok) { _, _ -> onYes() }
+    /** The confirmation sentence followed by the watch and the moment of the report about to be deleted. */
+    private fun deleteMessage(target: File): String {
+        val which = listOfNotNull(report?.device, capturedText(report, target)).joinToString("\n")
+        val question = getString(R.string.watch_reports_delete_confirm)
+        return if (which.isEmpty()) question else "$question\n\n$which"
+    }
+
+    private fun confirm(message: String, onYes: () -> Unit) {
+        MaterialAlertDialogBuilder(this)
+            .setMessage(message)
+            .setPositiveButton(R.string.snapshot_action_delete) { _, _ -> onYes() }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
@@ -324,27 +433,40 @@ class WatchReportsActivity : AppCompatActivity() {
             putExtra(Intent.EXTRA_SUBJECT, getString(R.string.wear_system_info_share_subject))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        startActivity(Intent.createChooser(send, getString(R.string.wear_system_info_share_subject)))
+        if (packageManager.queryIntentActivitiesCompat(send, 0).isEmpty()) {
+            Toast.makeText(this, R.string.export_logs_no_share_target, Toast.LENGTH_LONG).show()
+            return
+        }
+        try {
+            startActivity(Intent.createChooser(send, getString(R.string.wear_system_info_share_subject)))
+        } catch (e: ActivityNotFoundException) {
+            Timber.w(e, "WatchReportsActivity: no share target")
+            Toast.makeText(this, R.string.export_logs_no_share_target, Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun save(name: String, text: String) {
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val values = ContentValues().apply {
-                    put(MediaStore.Downloads.DISPLAY_NAME, name)
-                    put(MediaStore.Downloads.MIME_TYPE, "text/plain")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            lifecycleScope.launch {
+                try {
+                    withContext(Dispatchers.IO) { writeReportToDownloads(contentResolver, name, text) }
+                    if (!isFinishing && !isDestroyed) {
+                        Toast.makeText(
+                            this@WatchReportsActivity,
+                            getString(R.string.s0116_toast_saved_to_downloads, name),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                    e.rethrowIfCancellation()
+                    Timber.w(e, "WatchReportsActivity: saving to Downloads failed")
+                    if (!isFinishing && !isDestroyed) {
+                        Toast.makeText(this@WatchReportsActivity, R.string.system_info_save_failed, Toast.LENGTH_LONG).show()
+                    }
                 }
-                val uri = checkNotNull(contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values))
-                checkNotNull(contentResolver.openOutputStream(uri)).use { it.write(text.toByteArray()) }
-            } else {
-                @Suppress("DEPRECATION")
-                File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), name)
-                    .writeText(text)
             }
-            Toast.makeText(this, getString(R.string.s0116_toast_saved_to_downloads, name), Toast.LENGTH_SHORT).show()
-        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-            Timber.w(e, "WatchReportsActivity: saving to Downloads failed")
-            Toast.makeText(this, R.string.system_info_save_failed, Toast.LENGTH_LONG).show()
+        } else {
+            documentSaver.launch(name, text)
         }
     }
 

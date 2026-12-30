@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="system_info_reveal_confirm_message">La copie inclura des valeurs sensibles (noms de l’appareil et de l’utilisateur, adresses locales, hachage de signature, chemins de montage). Continuer ?</string>
+</resources>

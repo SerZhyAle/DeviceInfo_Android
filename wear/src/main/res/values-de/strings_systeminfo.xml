@@ -89,7 +89,7 @@
     <string name="system_info_send_refused">Das Telefon konnte den Bericht nicht annehmen. Aktualisieren Sie dort die App</string>
     <string name="sysinfo_group_expanded">Aufgeklappt</string>
     <string name="sysinfo_group_collapsed">Zugeklappt</string>
-    <string name="system_info_interface_scale">Oberflächengröße: %1$d %%</string>
+    <string name="system_info_interface_scale">Oberflächengröße: %1$d&#160;%%</string>
     <string name="system_info_color_theme">Farbschema: %1$s</string>
     <string name="system_info_color_theme_default">Standard (Indigo)</string>
     <string name="system_info_color_theme_light">Hell</string>

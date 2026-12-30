@@ -89,7 +89,7 @@
     <string name="system_info_send_refused">Телефон не зміг прийняти звіт. Оновіть на ньому застосунок</string>
     <string name="sysinfo_group_expanded">Розгорнуто</string>
     <string name="sysinfo_group_collapsed">Згорнуто</string>
-    <string name="system_info_interface_scale">Розмір інтерфейсу: %1$d %%</string>
+    <string name="system_info_interface_scale">Розмір інтерфейсу: %1$d&#160;%%</string>
     <string name="system_info_color_theme">Колірна тема: %1$s</string>
     <string name="system_info_color_theme_default">За замовчуванням (індиго)</string>
     <string name="system_info_color_theme_light">Світла</string>

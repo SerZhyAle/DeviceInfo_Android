@@ -3,8 +3,15 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <!-- DEVINF-0069 (FMS_A S4798): report actions sit in overflow so the toolbar title is not clipped in portrait. -->
-    <!-- DEVINF-0108: refresh, live updates and benchmark re-run sit in the overflow popup without glyphs, like the
-         other title-only entries below. -->
+    <!-- DEVINF-0146: group secondary actions into native AppCompat submenus so portrait overflow stays compact
+         (7 normally visible top-level rows, 8 when notifications are off) while preserving every action ID,
+         shortcut, conditional visibility, and title-only sibling set (ICON-RENDER 0.25 section 25 rule 2). -->
+    <item
+        android:id="@+id/action_help"
+        android:icon="@drawable/ic_help_outline"
+        android:title="@string/help"
+        app:showAsAction="always" />
+
     <item
         android:id="@+id/action_system_info_refresh"
         android:alphabeticShortcut="r"
@@ -19,48 +26,98 @@
         app:showAsAction="never" />
 
     <item
-        android:id="@+id/action_system_info_rerun_benchmarks"
-        android:title="@string/sysinfo_action_rerun_benchmarks"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_system_info_copy"
-        android:icon="@drawable/ic_copy"
-        android:title="@string/copy"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_system_info_copy_full"
-        android:icon="@drawable/ic_copy"
-        android:title="@string/system_info_copy_full_report"
-        android:visible="false"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_system_info_save"
-        android:alphabeticShortcut="s"
-        android:alphabeticModifiers="CTRL"
-        android:icon="@drawable/ic_save"
-        android:title="@string/save"
-        app:showAsAction="never" />
-
-    <item
         android:id="@+id/action_system_info_expand_collapse"
         android:icon="@drawable/ic_expand_less"
         android:title="@string/sysinfo_action_collapse_all"
         app:showAsAction="never" />
 
     <item
-        android:id="@+id/action_system_info_share"
-        android:icon="@drawable/ic_share"
-        android:title="@string/share"
-        app:showAsAction="never" />
+        android:id="@+id/action_system_info_menu_export"
+        android:title="@string/sysinfo_menu_export"
+        app:showAsAction="never">
+        <menu>
+            <item
+                android:id="@+id/action_system_info_copy"
+                android:icon="@drawable/ic_copy"
+                android:title="@string/copy"
+                app:showAsAction="never" />
+
+            <item
+                android:id="@+id/action_system_info_copy_full"
+                android:icon="@drawable/ic_copy"
+                android:title="@string/system_info_copy_full_report"
+                android:visible="false"
+                app:showAsAction="never" />
+
+            <item
+                android:id="@+id/action_system_info_save"
+                android:alphabeticShortcut="s"
+                android:alphabeticModifiers="CTRL"
+                android:icon="@drawable/ic_save"
+                android:title="@string/save"
+                app:showAsAction="never" />
+
+            <item
+                android:id="@+id/action_system_info_share"
+                android:icon="@drawable/ic_share"
+                android:title="@string/share"
+                app:showAsAction="never" />
+        </menu>
+    </item>
 
     <item
-        android:id="@+id/action_help"
-        android:icon="@drawable/ic_help_outline"
-        android:title="@string/help"
-        app:showAsAction="always" />
+        android:id="@+id/action_system_info_menu_tools"
+        android:title="@string/sysinfo_menu_tools"
+        app:showAsAction="never">
+        <menu>
+            <!-- DEVINF-0111: save the report as a local snapshot and open the saved ones. -->
+            <item
+                android:id="@+id/action_system_info_save_snapshot"
+                android:title="@string/snapshot_action_save"
+                app:showAsAction="never" />
+
+            <item
+                android:id="@+id/action_system_info_snapshots"
+                android:title="@string/snapshot_action_list"
+                app:showAsAction="never" />
+
+            <!-- DEVINF-0109: always listed, title only like its overflow siblings. -->
+            <item
+                android:id="@+id/action_system_info_watch_reports"
+                android:title="@string/watch_reports_title"
+                app:showAsAction="never" />
+
+            <!-- DEVINF-0112: opens the offline Display & Touch check. -->
+            <item
+                android:id="@+id/action_system_info_display_check"
+                android:title="@string/display_check_title"
+                app:showAsAction="never" />
+
+            <!-- DEVINF-0108: re-run benchmarks explicitly outside ordinary refresh. -->
+            <item
+                android:id="@+id/action_system_info_rerun_benchmarks"
+                android:title="@string/sysinfo_action_rerun_benchmarks"
+                app:showAsAction="never" />
+        </menu>
+    </item>
+
+    <!-- Interface size (S0023, exception E1) and Color theme (DEVINF-0069). -->
+    <item
+        android:id="@+id/action_system_info_menu_appearance"
+        android:title="@string/sysinfo_menu_appearance"
+        app:showAsAction="never">
+        <menu>
+            <item
+                android:id="@+id/action_system_info_interface_size"
+                android:title="@string/sysinfo_action_interface_size"
+                app:showAsAction="never" />
+
+            <item
+                android:id="@+id/action_system_info_color_theme"
+                android:title="@string/sysinfo_action_color_theme"
+                app:showAsAction="never" />
+        </menu>
+    </item>
 
     <!-- Visible only while notifications are off (NotificationPermissionCoordinator.refreshMenu). It has no glyph on
          purpose: it lives in the overflow popup, which draws titles only because nothing here forces optional icons
@@ -72,42 +129,7 @@
         android:visible="false"
         app:showAsAction="never" />
 
-    <!-- Interface size (S0023, exception E1), Color theme (DEVINF-0069), and About (DEVINF-0076 / DEVINF-0077,
-         ABOUT-PAGE rule 1) live in the same overflow popup and have no glyph for the same reason, so the popup stays
-         a sibling set of titles. -->
-    <item
-        android:id="@+id/action_system_info_interface_size"
-        android:title="@string/sysinfo_action_interface_size"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_system_info_color_theme"
-        android:title="@string/sysinfo_action_color_theme"
-        app:showAsAction="never" />
-
-    <!-- DEVINF-0111: save the report as a local snapshot and open the saved ones; title only like their siblings. -->
-    <item
-        android:id="@+id/action_system_info_save_snapshot"
-        android:title="@string/snapshot_action_save"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_system_info_snapshots"
-        android:title="@string/snapshot_action_list"
-        app:showAsAction="never" />
-
-    <!-- DEVINF-0109: always listed, title only like its overflow siblings. -->
-    <item
-        android:id="@+id/action_system_info_watch_reports"
-        android:title="@string/watch_reports_title"
-        app:showAsAction="never" />
-
-    <!-- DEVINF-0112: opens the offline Display & Touch check; title only like its overflow siblings. -->
-    <item
-        android:id="@+id/action_system_info_display_check"
-        android:title="@string/display_check_title"
-        app:showAsAction="never" />
-
+    <!-- About (DEVINF-0076 / DEVINF-0077, ABOUT-PAGE rule 1) stays directly in the overflow popup. -->
     <item
         android:id="@+id/action_system_info_about"
         android:title="@string/sysinfo_action_about"

@@ -10,6 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** DEVINF-0265 deliberate difference from upstream: entries name the type in words and carry resolution units. */
 class SensorsInfoContributorTest {
 
     @Test
@@ -19,14 +20,14 @@ class SensorsInfoContributorTest {
         val field = section.fields.single()
         val entries = (field.value as WearSystemInfoValue.Enumerated).entries
         assertEquals(2, entries.size)
-        assertTrue(entries.first().startsWith("accelerometer - LSM6DSO Accelerometer - STM"))
+        assertTrue(entries.first().startsWith("Accelerometer - LSM6DSO Accelerometer - STM"))
     }
 
     @Test
     fun `an entry leads with what the sensor is for, not with its part number`() = runTest {
         val entries = enumerated(FakeWearHardwareDataSource())
 
-        assertTrue(entries[1].startsWith("heart_rate - "))
+        assertTrue(entries[1].startsWith("Heart rate - "))
     }
 
     @Test
@@ -36,6 +37,19 @@ class SensorsInfoContributorTest {
         }
 
         assertTrue(enumerated(unnamed).first().startsWith("LSM6DSO Accelerometer - STM"))
+    }
+
+    @Test
+    fun `a resolution is printed with its unit or not at all`() = runTest {
+        val known = enumerated(FakeWearHardwareDataSource())
+        val vendor = FakeWearHardwareDataSource().apply {
+            sensors = sensors?.map { sensor -> sensor.copy(type = "com.vendor.sensor.wrist_tilt") }
+        }
+
+        assertTrue(known[0].endsWith("0.0012 m/s\u00B2"))
+        assertTrue(known[1].endsWith("1.0000 bpm"))
+        assertTrue(enumerated(vendor)[0].startsWith("Wrist tilt - "))
+        assertTrue(enumerated(vendor)[0].endsWith(" mA"))
     }
 
     @Test
@@ -56,8 +70,8 @@ class SensorsInfoContributorTest {
     fun `the entry order is the one the watch answered in`() = runTest {
         val entries = enumerated(FakeWearHardwareDataSource())
 
-        assertTrue(entries[0].startsWith("accelerometer"))
-        assertTrue(entries[1].startsWith("heart_rate"))
+        assertTrue(entries[0].startsWith("Accelerometer"))
+        assertTrue(entries[1].startsWith("Heart rate"))
     }
 
     @Test

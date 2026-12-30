@@ -89,7 +89,7 @@
     <string name="system_info_send_refused">Телефон не смог принять отчёт. Обновите на нём приложение</string>
     <string name="sysinfo_group_expanded">Развёрнуто</string>
     <string name="sysinfo_group_collapsed">Свёрнуто</string>
-    <string name="system_info_interface_scale">Размер интерфейса: %1$d %%</string>
+    <string name="system_info_interface_scale">Размер интерфейса: %1$d&#160;%%</string>
     <string name="system_info_color_theme">Цветовая тема: %1$s</string>
     <string name="system_info_color_theme_default">По умолчанию (индиго)</string>
     <string name="system_info_color_theme_light">Светлая</string>

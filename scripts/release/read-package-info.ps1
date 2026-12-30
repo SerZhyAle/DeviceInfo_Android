@@ -42,7 +42,7 @@ function Stop-Unverified([string]$Why) {
     exit 2
 }
 
-if (-not (Test-Path -LiteralPath $Path)) { Stop-Unverified "no such file: $Path" }
+if (-not (Test-FileDoPath -Path $Path)) { Stop-Unverified "no such file: $Path" }
 $file = (Resolve-Path -LiteralPath $Path).Path
 $extension = [IO.Path]::GetExtension($file).ToLowerInvariant()
 
@@ -52,11 +52,11 @@ $permissions = New-Object System.Collections.Generic.List[string]
 if ($extension -eq '.apk') {
     $sdk = $null
     $localProperties = Join-Path $root 'local.properties'
-    if (Test-Path -LiteralPath $localProperties) {
-        $line = Select-String -LiteralPath $localProperties -Pattern '^\s*sdk\.dir\s*=\s*(.+?)\s*$' | Select-Object -First 1
+    if (Test-FileDoPath -Path $localProperties) {
+        $line = Read-FileDoLines -Path $localProperties | Select-String -Pattern '^\s*sdk\.dir\s*=\s*(.+?)\s*$' | Select-Object -First 1
         if ($line) { $sdk = ($line.Matches[0].Groups[1].Value -replace '\\\\', '\' -replace '\\:', ':') }
     }
-    if (-not $sdk -or -not (Test-Path -LiteralPath $sdk)) { Stop-Unverified 'sdk.dir of local.properties is missing or does not exist' }
+    if (-not $sdk -or -not (Test-FileDoPath -Path $sdk)) { Stop-Unverified 'sdk.dir of local.properties is missing or does not exist' }
     $aapt2 = Get-FileDoList -Path (Join-Path $sdk 'build-tools') -Name 'aapt2.exe' -Depth 2 |
         Sort-Object { [version]($_.Directory.Name -replace '[^\d.]', '') } -Descending | Select-Object -First 1
     if (-not $aapt2) { Stop-Unverified 'no aapt2.exe under the SDK build-tools' }
@@ -72,7 +72,7 @@ if ($extension -eq '.apk') {
 elseif ($extension -eq '.aab') {
     $manifest = $null
     if ($BundletoolJar) {
-        if (-not (Test-Path -LiteralPath $BundletoolJar)) { Stop-Unverified "no such bundletool jar: $BundletoolJar" }
+        if (-not (Test-FileDoPath -Path $BundletoolJar)) { Stop-Unverified "no such bundletool jar: $BundletoolJar" }
         $manifest = & java -jar $BundletoolJar dump manifest --bundle=$file 2>&1
     }
     elseif (Get-Command bundletool -ErrorAction SilentlyContinue) {

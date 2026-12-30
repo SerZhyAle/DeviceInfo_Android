@@ -87,7 +87,7 @@ charter.
 | PM-032 | Report notification on the phone | Notifications | none | offered | not offered: subset |
 | PM-033 | Run-time notification permission request | Notifications | none | offered | not offered: subset |
 | PM-034 | Sensitive-value masking (phone: hides local network addresses, DNS details, device and user names, and flagged extended fields until confirmed full copy) | Report | SYSTEM-INFO-REPORT | offered | not offered: subset |
-| PM-035 | Copy to clipboard (phone: the whole report; watch: one row) | Report | SYSTEM-INFO-REPORT | offered | offered |
+| PM-035 | Copy to clipboard (phone: the whole report, one section, or one field row with a subtle trailing copy cue; watch: one row) | Report | SYSTEM-INFO-REPORT | offered | offered |
 | PM-036 | Save report to file | Report | SYSTEM-INFO-REPORT | offered | not offered: subset |
 | PM-037 | Share report | Report | SYSTEM-INFO-REPORT | offered | not offered: form-factor |
 | PM-038 | Collapsible sections with persisted expansion | UI | UNIFIED-UI | offered | offered |
@@ -100,7 +100,7 @@ charter.
 | PM-045 | Color theme selector: phone `ColorThemePicker` (Auto indigo default, Light, Dark, and six tinted light/dark themes, `DEVINF-0069`) and watch `ColorSchemeEntry` (`DEVINF-0058` indigo default plus eight `FMS_A` light and dark palettes, `DEVINF-0082`) | UI | PRODUCT-IDENTITY | offered | offered |
 | PM-046 | Watch screen chrome and rotary navigation: curved top clock with scroll hiding, live battery charge bar, round-display proportional insets, edge scaling, opening anchor and crown/bezel rotary scroll (`DEVINF-0080`) | UI | UI-SIZING | not offered: form-factor | offered |
 | PM-047 | Android TV and remote control support: Leanback launcher entry, optional touchscreen/orientation features, 320x180 TV banner, TV overscan safe padding, initial TV focus, toggle-focus restoration, visible D-pad focus rings, and remote Menu/Help/Info/Search/Channel/Page navigation (`DEVINF-0097`) | UI | INPUT-PARITY | offered | not offered: form-factor |
-| PM-048 | Watch reports viewer on the phone: list of the 10 newest stored watch reports, collapsible sections, search, copy, save, share and delete; the report notification opens it (`DEVINF-0109`) | Notifications | none | offered | not offered: subset |
+| PM-048 | Watch reports viewer on the phone: list of the 10 newest stored watch reports, collapsible sections, search, copy, save, share and delete; the report notification opens it (`DEVINF-0109`); readable capture dates, separated rows with a chevron, a search icon and a Material delete confirmation naming the report (`DEVINF-0270`) | Notifications | none | offered | not offered: subset |
 | PM-049 | Wear OS status tile: battery level and temperature, thermal state, free memory and free storage on a round-screen tile in the watch carousel, with a Refresh tap and tap-to-open the full watch screen; readings gathered on request only, palette follows the selected watch color scheme (`DEVINF-0110`) | UI | none | not offered: os-only | offered |
 | PM-051 | Display & Touch check: Screen colors cycle and touch test (phone multi-touch grid; watch touch grid and rotary crown count), offline, no permission, nothing saved (`DEVINF-0112`) | UI | none | offered | offered |
 | PM-050 | Local snapshots on the phone: Save snapshot and Snapshots in the overflow menu, up to 20 masked snapshots kept in app storage, compare with the current report or two snapshots, changed/added/removed rows by section, live-changing values hidden by default, copy and share of the comparison (`DEVINF-0111`) | UI | none | offered | not offered: form-factor |
@@ -234,6 +234,8 @@ four one-sided tickets this product already had, applied to the matrix:
   (`offered` on Phone, `not offered: form-factor` on Watch).
 
 - **DEVINF-0103** (phone and watch) - phone base-report masking is part of PM-034 to PM-037. Watch retains its subset and does not have the phone identity-field disclosure flow. Phone and watch isolate collection failures per source. The PM-028 phone benchmark proceeds even when the worker starts after its shared budget.
+- **DEVINF-0161** (phone only) - the PM-028 storage read row is labelled as a cached read; the watch has no
+  benchmarks section, so it gets no change. Row states are unchanged.
 - **DEVINF-0110** (Wear OS status tile, 2026-12-15) - watch (`wear/`) only. Adds `StatusTileService`, a native Wear OS
   tile that shows the battery level with its temperature, the thermal state (highlighted from `SEVERE` up, the same
   line as the Health section), free memory and free storage, with a Refresh button and a tap that opens `MainActivity`.
@@ -248,6 +250,197 @@ four one-sided tickets this product already had, applied to the matrix:
   brightness toggle that is off by default, and hides the touch test on a device with no touchscreen or on Android TV,
   where Screen colors works with the remote. The watch offers it from a button at the end of the list and has no
   brightness toggle, because the watch keeps its own brightness policy. Row `PM-051` (`offered` on both).
+- **DEVINF-0264** (phone TV wording for the Screen colors hint and About, 2026-12-30) - phone (`phone/`) only. On Android
+  TV the Screen colors entry hint names the remote's OK button instead of a tap, and the About description says "Android
+  device" instead of "Android phone" on every phone-package device. The watch gets nothing: the watch app does not run on
+  a TV. Row `PM-051` keeps its state.
+- **DEVINF-0168** (watch Display & Touch check card scrolling, theme and spacing, 2026-12-23) - watch (`wear/`) only.
+  The start card scrolls (touch and crown or bezel), follows the chosen watch color scheme and interface size, and has
+  wider title insets and button spacing. The phone screen is built from Android Views and has none of these defects. Row
+  `PM-051` stays `offered`/`offered`.
+- **DEVINF-0157** (phone Hardware processor and app-bitness labels plus non-breaking CPU frequency unit, 2026-12-23) -
+  phone (`phone/`) only. Renames `sysinfo_field_soc` to plain-language "Processor" and `sysinfo_field_process_bits`
+  to distinct "App bitness" (or localized equivalent) across all 13 phone locales so novices do not confuse the
+  64-bit/32-bit row with the processor row, and keeps each CPU frequency range paired with its `MHz` unit using
+  non-breaking hyphen (`U+2011`) and non-breaking space (`U+00A0`). The watch app has no Hardware section, no
+  process-bitness row (`PM-004` `not offered: subset`), and no CPU frequencies row, and already labels its Device
+  chipset row in plain language across 13 locales. Rows `PM-003` and `PM-004` keep their existing cell statuses.
+- **DEVINF-0158** (phone offline SoC marketing-name mapping on top of `SocNameResolver`, 2026-12-23) - phone
+  (`phone/`) only. Maps common Android SoC part numbers (Qualcomm `SM*`/`SDM*`/`MSM*`/`QCM*`, Samsung Exynos
+  `S5E*`/`Exynos*`, MediaTek `MT*`, Google Tensor `GS*`/`Tensor*`, HiSilicon Kirin `Hi*`/`Kirin*`, and Unisoc
+  `UMS*`/`SC*`/`T*`) to human-readable marketing names while keeping the raw chip code visible and avoiding
+  repeated vendor names, passing unknown codes through unchanged and keeping `DEVINF-0139` resolution order.
+  Watch chipset resolution below API 31 is tracked separately in `DEVINF-0155`. Row `PM-003` stays
+  `offered`/`offered`.
+- **DEVINF-0159** (phone field-row trailing copy cue and TalkBack click-action label, 2026-12-23) - phone
+  (`phone/`) only. Adds a subtle trailing copy icon (`@drawable/ic_copy`, 16 dp, `?attr/colorOnSurfaceVariant`
+  tint, `0.4` alpha, `importantForAccessibility="no"`) to portrait and landscape field rows while preserving
+  `@dimen/touch_target_min_height` on `rowSystemInfoField`, and labels `ACTION_CLICK` with the localized
+  `R.string.copy` action in `SystemInfoAdapter` so TalkBack announces that activating a row copies it. Wear OS
+  is not changed: on 192 dp round screens, `WearInformationRow` splits the narrow width between label and value
+  and already documents tap/long-press copy with haptic feedback; adding a trailing icon per row would crowd the
+  watch screen. Row `PM-035` stays `offered`/`offered`.
+- **DEVINF-0160** (phone Hardware and Memory collapsed-card signposting and `ICON-SET` evaluation, 2026-12-23) -
+  phone (`phone/`) only. Shows collapsed-only subtitles (`csh_summary`, regular body weight per `COLLAPSIBLE-GROUP`
+  1.4 section 9 item E and 1.5 section 10 item J) on Hardware (`R.string.sysinfo_field_soc`: "Processor" /
+  "Процессор" / "Процесор" across all 13 phone locales) and Memory (`R.string.sysinfo_section_memory_summary`:
+  "RAM" / "ОЗУ" / "ОЗП" / "运行内存" across all 13 phone locales), hiding them when expanded and announcing them
+  through `CollapsibleSectionHeader`'s `contentDescription`. Section titles, 2-column portrait packing
+  (`DEVINF-0096`), and `scripts/store/` capture recipes stay unchanged. Under `ICON-SET`, `system.hardware`
+  (`ic_sysinfo_hardware`) and `system.memory` (`ic_sysinfo_memory`, shared with Wear OS and `feature.raw-probe`)
+  are kept unchanged to preserve `vocabulary.jsonl` parity (`scripts/design/check-tokens.ps1`) and avoid
+  cross-product icon re-learning; the collapsed subtitles resolve the Hardware vs Memory visual ambiguity without
+  a `canon` amendment. Wear OS is not changed: the watch has no Hardware section (its chipset row lives under
+  `Device`), and `Memory` renders as a compact chip inside `SectionChipCloud` on a 192 dp round screen where a
+  second-line subtitle would crowd the chip cloud. Rows `PM-038` and `PM-041` stay `offered`/`offered`.
+- **DEVINF-0146** (compact phone overflow menu via native AppCompat submenus, 2026-12-23) - phone (`phone/`) only.
+  Regroups `menu_system_info.xml` from 15-16 flat overflow rows to 7 normally visible top-level items (8 when
+  notifications are off): `Refresh`, `Live updates`, `Collapse all / Expand all`, `Copy & share` (`Copy`,
+  `Copy full report`, `Save`, `Share`), `Tools` (`Save snapshot`, `Snapshots`, `Watch reports`,
+  `Display & Touch check`, `Re-run benchmarks`), `Appearance` (`Interface size`, `Color theme`), conditional
+  `Turn on notifications`, and `About DeviceInfo`. All existing action IDs, keyboard shortcuts (`Ctrl+R`, `Ctrl+S`),
+  conditional visibility, checkable state, and toolbar `Help` action stay intact, and `snapshot_list_empty` points
+  to `Tools - Save snapshot` across all 13 phone locales. Wear OS is not changed: the watch app has no top app bar
+  or overflow menu and exposes its controls as inline buttons at the end of `SystemInfoScreen`. Rows `PM-035` to
+  `PM-045`, `PM-048`, `PM-050`, and `PM-051` keep their existing cell statuses.
+- **DEVINF-0147** (phone Help preview pin placement and `Media & Audio` output device labels, 2026-12-23) -
+  phone (`phone/`) and help tooling (`scripts/help/`). Adds `pinRightInset` placement in `capture-recipes.json`,
+  `_capture.ps1`, and `capture-help.ps1`, updates `system-info/{en,ru,uk}` pins in `captures.json` and re-renders
+  the 6 `system-info.html` targets so callout badges `8` (Search, `x=88%`), `9` (Section titles, `x=70%`), and
+  `11` (Rows, `x=80%`) sit in empty row space instead of clipping on the left edge over icons and `"Manufacturer"`.
+  In `MediaAudioDiagnosticsCollector`, maps additional Android `AudioDeviceInfo` output types (including
+  `TYPE_TELEPHONY` = 18 -> `"Telephony"`, resolving Android 9 `Other(18)`) and formats unrecognized types as
+  `"Other ($type)"` with a space. Wear OS is not changed: the watch app has no `Media & Audio` section (`PM-023`
+  `not offered: subset`), and its `watch-system-info` help screenshot pins are untouched (`PM-039` stays
+  `offered`/`offered`).
+- **DEVINF-0150** (phone Save via system document creator below Android 10, 2026-12-23) - phone (`phone/`) only.
+  Routes both phone save paths (`SystemInfoWindowManager` and `WatchReportsActivity`) through shared
+  `ReportDocumentSaver` using `ActivityResultContracts.CreateDocument("text/plain")` on API 24-28 instead of
+  writing directly to the public Downloads directory without `WRITE_EXTERNAL_STORAGE`, keeping zero storage
+  permissions in the manifest and keeping `MediaStore.Downloads` unchanged on API 29+. Adds location-agnostic
+  `system_info_toast_saved` and `system_info_save_failed_file` across all 13 phone locales. Wear OS is not
+  changed: the watch app has no Save-to-file action (`PM-036` `not offered: subset`, `PM-048`
+  `not offered: subset`). Rows `PM-036` and `PM-048` keep their existing cell statuses.
+- **DEVINF-0155** (watch chipset fallback below API 31, 2026-12-23) - watch (`wear/`) only. Mirrors the
+  `DEVINF-0139` fallback chain (`ro.hardware.chipname`, `/proc/cpuinfo` `Hardware`, `ro.board.platform`) in
+  `WearSocNameResolver` and `AndroidWearHardwareDataSource` when `Build.VERSION.SDK_INT < 31` or
+  `Build.SOC_MODEL` is blank or `Build.UNKNOWN`, keeping API 31+ `Build.SOC_MANUFACTURER` / `Build.SOC_MODEL`
+  unchanged when the model is known, suppressing `socManufacturer` when the fallback supplies the model, and
+  omitting bare `Build.HARDWARE` so the row stays hidden instead of showing a generic vendor token such as
+  `qcom`. Phone already received `DEVINF-0139` (and marketing-name mapping in `DEVINF-0158`, which stays
+  phone-only here). Row `PM-003` stays `offered`/`offered`.
+- **DEVINF-0167** (Wear OS status tile clipping, square padding, and refresh target, 2026-12-23) - watch (`wear/`)
+  only. Adjusts `StatusTileLayout` so round screens use `0.10f` side / `0.08f` top-bottom padding shares
+  (matching `WearScreenScaffold` horizontally) while `SCREEN_SHAPE_RECT` screens use `8 dp` side / `6 dp`
+  top-bottom padding; gives each reading row a fixed `6 dp` label-to-value gap with the label in an expanding
+  start-aligned box so the right-side reading keeps its units intact while long labels ellipsize cleanly at
+  `fontScale=1.3`; and wraps the `36 dp` Refresh pill in a `48 dp` clickable touch container (keeping vertical
+  fit on `192 dp` round and `180 dp` square profiles). Phone does not get it: the status tile is Wear OS only
+  (`PM-049` `not offered: os-only` on phone). Row `PM-049` stays `not offered: os-only` / `offered`.
+- **DEVINF-0224** (Wear OS status tile text cut at large font, 2026-12-30) - watch (`wear/`) only. Widens the
+  `SCREEN_SHAPE_RECT` side padding to `14 dp` and gives each row label a `2 dp` end padding. Phone does not get
+  it: the status tile is Wear OS only. Row `PM-049` stays `not offered: os-only` / `offered`.
+- **DEVINF-0169** (watch System information section headers without mid-word breaks and clock clearance above the
+  title, 2026-12-23) - watch (`wear/`) only. The phone uses Android Views with `StandardToolbar` and the system
+  status bar, with no Wear `TimeText` or Compose section headers. Rows `PM-038` and `PM-046` are unchanged.
+- **DEVINF-0171** (phone System information report kept across recreation and a loading spinner on the first read,
+  2026-12-23) - phone (`phone/`) only. The watch already holds its report in a Compose `SystemInfoViewModel` and shows
+  a `CircularProgressIndicator` while gathering. No matrix row changes.
+- **DEVINF-0248** (phone Battery current, power, average current, and duration formatted with `Locale.US`,
+  2026-12-29) - phone (`phone/`) only. Watch does not carry Battery current, power, average current, or
+  charge/discharge duration (`PM-010` and `PM-011` are `not offered: subset`), and Watch telemetry in
+  `HealthInfoContributor`, `SensorsInfoContributor`, `StatusTileReadings`, and `ByteSizeFormat` already uses
+  `Locale.US`. No matrix row changes.
+- **DEVINF-0235** (phone filtered section copy clarity during active search, 2026-12-29) - phone (`phone/`) only.
+  When an active search narrows a section to a strict subset of rows, the section copy button tooltip and
+  accessibility label name the matching-row count, tapping it copies only those matching visible rows (keeping
+  redaction) and shows a `Snackbar` with the section name, `copied of total` counts and a `Copy all` action for
+  the full section (full-section copies during search also show a `Snackbar` on API 33+; legacy `Toast` is
+  suppressed when `Snackbar` is shown). Long-press section copy in `WatchReportsActivity` follows the same rule.
+  Wear OS has no search filter and no section-level copy (`PM-035` watch copies one row only; `PM-048` watch is
+  `not offered: subset`). No matrix row changes.
+- **DEVINF-0251** (watch About panel duplicate website URL and readable URL wrapping, 2026-12-29) - watch (`wear/`)
+  only. In `WearAboutEntry`, omits the duplicate parent phone companion website address when it equals the localized
+  product page URL (non-Google Play installs), keeping the distinct Google Play listing URL on Play installs, places
+  each About URL on its own line below its label, and inserts invisible break points (`\u200B` after `://`, `/`,
+  `_`, `=`, `&` and before `?`, with `\u2060` word joiners around letter/digit-bounded `.` and `-`) while keeping
+  clean ASCII URLs in TalkBack `contentDescription`. The phone About dialog (`AboutDialog.kt`) uses Android Views
+  and is tracked separately in `DEVINF-0241`. Row `PM-044` stays `offered`/`offered`.
+- **DEVINF-0246** (phone dialog OK/Cancel buttons follow per-app locale, 2026-12-30) - phone (`phone/`) only.
+  Replaces all five `android.R.string.ok`/`android.R.string.cancel` dialog buttons (`InterfaceScalePicker`,
+  `ColorThemePicker`, `AboutDialog`, `SnapshotsActivity`, `WatchReportsActivity`) with app-owned `R.string.ok` and
+  `R.string.cancel` across all 13 phone locales so Android 13+ per-app locales apply consistently. Wear OS (`wear/`)
+  uses Compose inline controls and panels with no Android `AlertDialog` and zero `android.R.string` references. Rows
+  `PM-042`, `PM-044`, `PM-045`, `PM-048`, and `PM-050` keep their existing cell statuses.
+- **DEVINF-0247** (phone RTL/BiDi alignment, colon placement, and About version isolation, 2026-12-30) - phone
+  (`phone/`) only. Wraps `BuildConfig.VERSION_NAME` and `dottedBuildNumber(BuildConfig.VERSION_CODE.toLong())`
+  in Unicode LTR isolates (`U+2066`..`U+2069`) via `ltrIsolate` in `AboutDialog`, separates Arabic `و` from
+  isolated `Wi-Fi` (`و \u2066Wi-Fi\u2069`) in `values-ar/strings_systeminfo.xml` `sysinfo_about_watch_app`, sets
+  `android:textAlignment="viewStart"` with `textDirection="locale"` on About prose/labels and `textDirection="ltr"`
+  on About URLs in `dialog_about.xml`, adds `android:textAlignment="viewStart"` on `csh_title` and
+  `viewStart` + `firstStrongLtr` on `csh_summary` in `view_collapsible_section_header.xml`, and adds
+  `viewStart` + `locale` on `tvFieldLabel` and `viewStart` + `firstStrongLtr` on `tvFieldValue` in both portrait
+  and landscape `item_system_info_field.xml`. Wear OS (`wear/`) is unchanged in this ticket: `WearInformationRow`
+  already aligns via Compose `TextAlign.End`/`TextAlign.Start` without label colons, the watch has no collapsed
+  subtitles, and Wear `WearAboutEntry` version BiDi isolation plus `wear/.../values-ar` `Wi-Fi` spacing are
+  tracked separately in `DEVINF-0274`. Rows `PM-038` and `PM-044` keep `offered`/`offered`.
+- **DEVINF-0250** (watch Touch test keeps inside-grid right drags from triggering swipe-to-dismiss, 2026-12-30) -
+  watch (`wear/`) only. `TouchCheck` in `WearDisplayCheckActivity` now consumes pointer events and disallows parent
+  swipe-to-dismiss interception for strokes starting outside the physical left-edge strip (`min(30 dp, 15% of viewport
+  width)` via `WearDisplayCheckLogic` / `WearTouchGestureState`, read from the Activity view's unscaled physical
+  density so `WearInterfaceScaleScope` 115-150% does not widen the exit zone) and for multi-touch gestures, while
+  single-finger left-edge swipes and the side button still leave via `BackHandler`. Phone (`phone/`) is unchanged:
+  `DisplayTouchCheckActivity.TouchGridView` uses Android Views, leaves by Back and has no Wear
+  `windowSwipeToDismiss`. Row `PM-051` stays `offered`/`offered`.
+- **DEVINF-0269** (watch clock and battery bar never drawn over the System information title, 2026-12-30) - watch (`wear/`) only. `rememberClockAtRest` now follows the title (item 0) instead of item 1, and `SystemInfoScreen` opens at the top instead of `WEAR_LIST_ANCHOR`; both are deliberate differences from upstream. The phone has no curved clock over its toolbar. Row `PM-046` keeps `not offered: form-factor` / `offered`.
+- **DEVINF-0252** (watch System information screen title fits longest word without mid-word breaks at 150% interface size and across all 13 UI locales, 2026-12-30) - watch (`wear/`) only. `ScreenTitle` in `SystemInfoScreen` measures the title's longest word via `longestWordWidth` inside `BoxWithConstraints` (keeping `TITLE_HORIZONTAL_INSET` and `wearClockClearance` intact) and scales `MaterialTheme.typography.title2` (`fontSize` and proportional `lineHeight`, dropping positive `letterSpacing`, with a one-step re-measure guard for font hinting) only when a word exceeds the available width. Phone (`phone/`) renders its localized title in Android Views `StandardToolbar` with `wrapTitle` and `keepLongestWordOnOneLine` (`DEVINF-0088`). Rows `PM-042` and `PM-046` keep their existing cell statuses.
+- **DEVINF-0257** (phone Save snapshot re-collects current report state before saving, 2026-12-30) - phone (`phone/`) only. `Tools - Save snapshot` now re-reads `SYSTEM_INFO_REFRESH_GROUPS` (all non-benchmark groups, including Network and Time) via `SystemInfoReportSession.refresh` at save confirmation time, updates the visible report when the Activity is active, and persists the fresh masked sections with the save-time timestamp in `SnapshotSaver`. Wear OS (`wear/`) does not offer local snapshots (`PM-050` is `not offered: form-factor`). Row `PM-050` stays `offered` / `not offered: form-factor`.
+- **DEVINF-0261** (phone TV focus rings on the Search bar and About Wear OS companion card, 2026-12-30) - phone (`phone/`) only. Adds `android:state_activated="true"` to `focus_button_background.xml` and mirrors `SearchView` descendant focus (`search_src_text`, `search_close_btn`, etc.) onto `systemInfoSearchView.isActivated` in `SystemInfoWindowManager` so the outer 2 dp focus ring renders under D-pad, `KEYCODE_SEARCH`, and `Ctrl+F` in both portrait and landscape; replaces the overwritten `android:foreground` on `cardAboutWatchApp` in `dialog_about.xml` with `MaterialCardView`'s native rounded `app:strokeWidth="2dp"` and stateful `app:strokeColor="@color/focus_card_stroke"` (`color/focus_card_stroke.xml`). Wear OS (`wear/`) is unchanged: it is a wrist-worn Compose app with no `SearchView`, no Android TV D-pad focus rings (`PM-047` `not offered: form-factor`), and no `MaterialCardView` About dialog (`WearAboutEntry` renders an inline Compose panel). Rows `PM-044` (`offered`/`offered`) and `PM-047` (`offered` / `not offered: form-factor`) keep their existing cell statuses.
+- **DEVINF-0262** (phone Android TV nested overflow submenu overscan clipping fix, 2026-12-30) - phone (`phone/`) only. Adds `TvOverflowSubmenuController` so Android TV opens nested `SystemInfoActivity` overflow submenus (`Copy & share`, `Tools`, `Appearance`) via a `GravityCompat.END` `PopupMenu` anchored to the toolbar overflow button with `actionOverflowMenuStyle`, working around AppCompat 1.7.1 `StandardMenuPopup.onSubMenuSelected` dropping `mDropDownGravity` and clipping past the 48 dp horizontal TV overscan safe margin. Underlying `SubMenu` items stay attached with hidden children to preserve parent `>` arrows, top-level menu order, and `Ctrl+S` shortcut lookup while suppressing AppCompat's duplicate clipped submenu. Wear OS (`wear/`) is unchanged: it is a wrist-worn Compose watch form factor that never runs on Android TV (`PM-047` `not offered: form-factor`) and has no top app bar overflow menus or submenus. Row `PM-047` keeps `offered` / `not offered: form-factor`.
+- **DEVINF-0274** (watch About version BiDi isolation and Arabic `Wi-Fi` spacing, 2026-12-30) - watch (`wear/`) only. Adds wear-local `BidiText.kt` (`ltrIsolate`), wraps `BuildConfig.VERSION_NAME` and `dottedBuildNumber(BuildConfig.VERSION_CODE.toLong())` in Unicode LTR isolates (`U+2066`..`U+2069`) inside `WearAboutEntry` while leaving raw clipboard and Data Layer values unisolated, and separates Arabic `و` from isolated `Wi-Fi` (`و \u2066Wi-Fi\u2069`) in `wear/src/main/res/values-ar/strings_systeminfo.xml` (`system_info_about_description`). Phone (`phone/`) already received the counterpart RTL/BiDi fix in `DEVINF-0247`. Row `PM-044` stays `offered`/`offered`.
+- **DEVINF-0206** (watch send outcome clipped on round bezel, 2026-12-30) - watch (`wear/`) only. Extracts the send outcome message from `ActionButtons` into its own `ScalingLazyColumn` item (`SendOutcomeNotice`, `SEND_OUTCOME_ITEM_INDEX = 2`) with `8.dp` extra horizontal inset and `LiveRegionMode.Polite`, adds monotonic `sendOutcomeSeq` in `SystemInfoUiState` (updated via `withSendOutcome` in `SystemInfoViewModel`) so each newly completed send (including repeats) auto-scrolls into view without re-scrolling on recomposition or recreation, and switches `SystemInfoScreen` index math from fixed `LEADING_ITEMS` to `leadingItemCount(hasSendOutcome)` (`2` or `3`). Phone (`phone/`) has no watch-to-phone send button or round curved bezel. Rows `PM-030` (`offered`/`offered`) and `PM-046` (`not offered: form-factor` / `offered`) keep their existing cell statuses.
+- **DEVINF-0213** (phone field rows stack vertically when narrow or high scale squeezes values, 2026-12-30) - phone (`phone/`) only. Adds `SystemInfoFieldLayout` and `AdaptiveFieldPairLayout` and wraps `tvFieldLabel` and `tvFieldValue` inside it in both portrait and landscape `item_system_info_field.xml`, keeping `ivFieldCopyHint` anchored on the trailing edge and preserving `DEVINF-0247` `viewStart`/`locale`/`firstStrongLtr` alignment. Short single-line values stay inline; values whose unbreakable run exceeds remaining width, labels filling the row, or multi-line values left with less than 40% of row width stack label above value at full width. Wear OS (`wear/`) already implements word-width auto-stacking in `WearInformationRow` (`DEVINF-0081`, carried from `FMS_A` S4738). Rows `PM-035` and `PM-042` keep `offered`/`offered`.
+- **DEVINF-0214** (phone TV remote Menu and Page/Channel scrolling in Snapshots, Snapshot Compare, and Watch Reports, 2026-12-30) - phone (`phone/`) only. Routes `RemoteAction.OPEN_MENU` (`KEYCODE_MENU`, initial press) to `TvDevice.showOverflowMenu` (guarded against an expanded toolbar action view) and `RemoteAction.PAGE_UP` / `RemoteAction.PAGE_DOWN` (`PAGE_UP`/`CHANNEL_UP`/`PAGE_DOWN`/`CHANNEL_DOWN`) to `TvDevice.scrollPage` (75% viewport height) in `SnapshotsActivity`, `WatchReportsActivity` (preserving `RemoteAction.FOCUS_SEARCH`), and `SnapshotCompareActivity`. Wear OS (`wear/`) is unchanged: it is a wrist-worn Compose form factor that never runs on Android TV (`PM-047` `not offered: form-factor`) and carries neither local snapshots (`PM-050` `not offered: form-factor`) nor the phone watch-reports viewer (`PM-048` `not offered: subset`). Rows `PM-047`, `PM-048`, and `PM-050` keep their existing cell statuses.
+- **DEVINF-0215** (phone TV page scrolling keeps focus on a visible report list item, 2026-12-30) - phone (`phone/`) only. Adds `SystemInfoPageScrollFocus` and wires `SystemInfoWindowManager.scrollPage` with pre-scroll anchoring, pre-detach rescue in `OnChildAttachStateChangeListener`, mid-scroll and settle checks in `OnScrollListener`, and scroll-boundary focus clamping while leaving touch, `SearchView`, and toolbar focus untouched and reusing `TvDevice.pageScrollStepPx`. Wear OS (`wear/`) is unchanged: it is a wrist-worn Compose form factor that never runs on Android TV (`PM-047` `not offered: form-factor`) and has no `RecyclerView` page-scroll handler. Row `PM-047` keeps `offered` / `not offered: form-factor`.
+- **DEVINF-0217** (phone Live updates includes the Time section, 2026-12-30) - phone (`phone/`) only. Promotes `LIVE_GROUPS` to `SYSTEM_INFO_LIVE_GROUPS` in `SystemInfoWindowManager` and adds `SystemInfoGroup.TIME` so `Current`, `Timezone`, `System uptime`, `Awake / Deep sleep`, and `Auto time / zone` refresh on every 2 s foreground live tick alongside Battery, Memory, Network, and Sensors while Benchmarks stay excluded. Wear OS (`wear/`) is unchanged: the watch has no Time section (`PM-027` `not offered: subset`), and its Uptime row (`PM-024`) lives in `HealthInfoContributor` (`WearSystemInfoOrder.HEALTH`), which is already in `SystemInfoViewModel.LIVE_ORDERS`. Rows `PM-024` and `PM-027` keep their existing cell statuses.
+- **DEVINF-0254** (phone Display & Touch check starter card polish, 2026-12-30) - phone (`phone/`) only. The starter card is now `view_display_check_card.xml`: the `StandardToolbar` top bar with Back that Help uses, themed Material buttons (the Touch test Exit button too) and a max-brightness checkbox at least 48 dp tall; the full-screen panels keep no top bar. Wear OS (`wear/`) is unchanged: `WearDisplayCheckActivity` is Compose with its own themed chips and leaves by swipe or the side button, with no top-bar pattern. Row `PM-051` keeps `offered`/`offered`.
+- **DEVINF-0255** (phone Touch test grid has no on-screen exit control, 2026-12-30) - phone (`phone/`) only. The Exit
+  button over the two bottom-center cells is removed; Back leaves at once, and a touch pass-through badge above the grid
+  holds the finger count and, while no finger is down, the Back hint. Wear OS (`wear/`) is unchanged:
+  `WearDisplayCheckActivity` has no on-screen exit control over its grid. Row `PM-051` keeps `offered`/`offered`.
+- **DEVINF-0219** (phone Display & Touch check screen-only starter intro copy when touch test is not offered, 2026-12-30) - phone (`phone/`) only. Adds `display_check_intro_screen_only` across all 13 phone locales and selects it via `DisplayCheckLogic.introTextRes` in `DisplayTouchCheckActivity.showCard` whenever `touchOffered()` is false (Android TV and non-touchscreen devices), omitting the touch-layer clause while keeping the full intro when touch test is offered. Wear OS (`wear/`) is unchanged: it is a wrist-worn touch form factor that never runs on Android TV (`PM-047` `not offered: form-factor`) and always offers its touch check in `WearDisplayCheckActivity`. Rows `PM-047` (`offered` / `not offered: form-factor`) and `PM-051` (`offered`/`offered`) keep their existing cell statuses.
+- **DEVINF-0223** (watch System information viewport memory covers leading and trailing rows, 2026-12-30) - watch (`wear/`) only. `SystemInfoScreen` now maps leading items (`ScreenTitle`, `ActionButtons`, `SendOutcomeNotice` with relaunch alias fallback to `ActionButtons`) and trailing utility entries (`InterfaceScaleEntry`, `ColorSchemeEntry`, `DisplayCheckEntry`, `WearHelpEntry`, `WearAboutEntry`) alongside report rows for `WearViewportStore`, gates saves on post-restore scroll changes so opening or restoring writes nothing, and flushes a changed position on pause so returning to the top and restarting restores the top position. Phone (`phone/`) is unchanged: `SystemInfoActivity` renders title and actions in a fixed toolbar outside its `RecyclerView`, and `SystemInfoWindowManager.saveViewport` already saves the first visible section header or field row including the top of the list. Rows `PM-038` (`offered`/`offered`) and `PM-046` (`not offered: form-factor` / `offered`) keep their existing cell statuses.
+- **DEVINF-0225** (watch whole words and non-breaking percent at max scale, 2026-12-30) - watch (`wear/`) only. Adds shared `WearTextFit` (`scaleStyleToFitWord`, `resolveLeadingTextFit`, `fitTextStyleToWidth`, `fitLeadingTextStyle`) and applies it in `WearActionButton` (stacking optional icons above the label before shrinking, with container width passed from `BoxWithConstraints` outside `FlowRow`), `SystemInfoScreen` (`ScreenTitle`, `headerFit` with proportional `lineHeight` and re-measure guard, `SendOutcomeNotice`, loading label), `WearDisplayCheckActivity` (`CheckCard` title and exit hint), and `WearInformationRow` (stacked `caption2` label only; values stay unshrunk). Binds `%1$d` and `%%` with `&#160;` in `system_info_interface_scale` across all 13 watch locales (`scripts/help/_capture.ps1` `textRefFormat` matches both ASCII space and NBSP), while `WearScreenScaffold`'s `rememberClockAtRest` (`DEVINF-0269`) hides the clock and battery bar before scrolled text enters the clock zone on both `SystemInfoScreen` and `WearDisplayCheckActivity`. Phone (`phone/`) uses Android Views (`StandardToolbar` `keepLongestWordOnOneLine`, `AdaptiveFieldPairLayout`, `AlertDialog`) and has no Wear `TimeText` or `WearActionButton`. Rows `PM-038`, `PM-042`, `PM-044`, `PM-046`, and `PM-051` keep their existing cell statuses.
+- **DEVINF-0238** (phone report value words in the app language, 2026-12-30) - phone (`phone/`) only. Value
+  words of the base report (yes/no, on/off, form factor, battery status/plug/health and the like) come from
+  `R.string.sysinfo_value_*` in all 13 locales, carried from the upstream resources. Watch is not changed: the
+  report was filed against the phone, and a search of `wear/src/main` for the same literal words found none
+  (its yes/no helper already takes resources). The Cameras section keeps raw technical values. No matrix row
+  changes.
+
+- **DEVINF-0237** (phone Cameras values, camera number row prefix, and non-mounted storage volume states localized across all 13 phone locales, 2026-12-30) - phone (`phone/`) only. Localizes `GatherCameraDiagnosticsUseCase` row prefixes (`Camera <id> - <field>`, `Number` on the ID row) and human-readable value words (`unknown`, `yes`/`no`, `none`, facing, hardware levels, `RAW`/`10-bit` flags, `fixed focus`) while keeping technical abbreviations/units intact, and maps all standard `Environment.MEDIA_*` storage volume states in `PlatformDetailsCollector.storageVolumeState` (reusing `DEVINF-0238` base-report value strings for Display, Storage, Device, OS, and System). Wear OS (`wear/`) has no Cameras section (`PM-020` `not offered: os-only`) and no Storage volumes section (`PM-014` watch shows app data/cache only). Rows `PM-014` and `PM-020` keep their existing cell statuses.
+- **DEVINF-0241** (phone About dialog scroll cues, boundary-wrapped untruncated URLs, and distinct Wear OS companion card wording, 2026-12-30) - phone (`phone/`) only. Adds persistent vertical scrollbar, fading edge, and top/bottom scroll indicators on `aboutScrollView` in `dialog_about.xml`; reuses `DEVINF-0251` URL boundary wrapping (`\u200B` and `\u2060`) in `AboutLinks.wrappableUrl` with clean ASCII TalkBack `contentDescription` and removes `maxLines="1"`/`ellipsize="end"` from About labels and URLs (adding `hyphenationFrequency="none"` on all 7 URL views); and adds `sysinfo_about_watch_app_open_page` / `sysinfo_about_watch_app_open_play` across all 13 phone locales so non-Play installs show a distinct product-page action and hide the duplicate website URL directly above Product page while Play installs show the Play Store prompt above the wrapped Play Store URL. Wear OS (`wear/`) already received duplicate-URL omission and readable URL wrapping in `DEVINF-0251` and renders inline inside Compose `ScalingLazyColumn` without an `AlertDialog` or `ScrollView`. Row `PM-044` stays `offered`/`offered`.
+- **DEVINF-0245** (phone novice-friendly Network link speeds, Wi-Fi band/signal cues, and plain-language internet access states, 2026-12-30) - phone (`phone/`) only. Adds `NetworkFormatters.kt` and wires `PlatformDetailsCollector` so link bandwidth formats values `>= 1000 kbps` in `Mbps` (trimming `.0`, `Locale.US` digits, non-breaking space `\u00A0` before unit) with a localized `(OS estimate)` suffix and `Link speed (down / up)` label, Wi-Fi link shows familiar band labels (`2.4`/`5`/`6`/`60 GHz` with MHz fallback) and plain RSSI signal-quality cues alongside exact `(<rssi> dBm)`, and the internet-check row replaces `Validated / Captive portal` and `sysinfo_value_validated_portal` with plain `Internet access` wording covering all four `(validated, captivePortal)` states across all 13 phone locales. Wear OS (`wear/`) is unchanged: all three rows belong to `PM-017` (`Wi-Fi connection details`, `not offered: subset` on Watch); Watch only exposes `PM-018` (`Wi-Fi capability`, supported bands and standards in `RadioCapabilityContributor`). Rows `PM-017` and `PM-018` keep their existing cell statuses.
+- **DEVINF-0259** (phone snapshot delete confirmation names target and labels button Delete, 2026-12-30) - phone (`phone/`) only. `SnapshotsActivity` now formats `R.string.snapshot_delete_confirm` with `SnapshotTexts.deleteConfirmMessage` (trimmed custom label or dated `snapshot_default_name`) across all 13 phone locales and labels the positive confirmation button with `R.string.snapshot_action_delete` instead of `R.string.ok`. Wear OS (`wear/`) does not offer local snapshots (`PM-050` is `not offered: form-factor`). Row `PM-050` keeps `offered` / `not offered: form-factor`.
+- **DEVINF-0267** (watch full-width dotted versions, equal-height paired cards, unknown-token filtering, degree symbol on battery temperature, and empty collapsed chip caption, 2026-12-30) - watch (`wear/`) only. Gives App Version, Build, and long whitespace-free dotted values full-width rows with single-line shrinking in `SystemInfoScreen` and `WearInformationRow` so strings do not break mid-segment; stretches bounded 2-column paired cards to equal height via `IntrinsicSize.Max` and `LocalWearCellWidthPx` in `WearSettingsRows` without nesting `BoxWithConstraints`; omits literal case-insensitive `"unknown"` tokens in `DeviceInfoContributor` Model and Chipset; formats battery temperature with `°C` in both `HealthInfoContributor` and `StatusTileReadings` (`DEVINF-0198`); and omits `(0)` on empty collapsed section chips (`collapsedSectionCount`). Phone (`phone/`) is unchanged: Phone uses full-width View rows (`AdaptiveFieldPairLayout`, `DEVINF-0213`), already formats battery temperature with `%.1f °C`, has no paired-phone chip (`PM-031` `not offered: subset`), and has no Wear OS Status tile (`PM-049` `not offered: os-only`). Rows `PM-001`, `PM-008`, `PM-009`, `PM-031`, `PM-038`, and `PM-049` keep their existing cell statuses.
+
+- **DEVINF-0271** (phone Copy full report confirmation names only the values the build collects, 2026-12-30) - phone
+  (`phone/`) only. The `store` message in `src/main` lists device and user names and local addresses in all 13
+  locales; `src/restricted` overrides it in all 13 locales with the message that also names signature hash and mount
+  paths. Wear OS (`wear/`) is unchanged: it has no Copy full report confirmation. No matrix row changes.
+- **DEVINF-0242** (phone Help overflow-menu screenshot pin placement, 2026-12-30) - phone (`scripts/help/` for
+  `system-info`) only. Adds per-shot `pinRightInset` and `pinBeforeOffset` support to the help capture tooling and
+  configures the `menu` shot so short rows sit in open right-side space (`pinRightInset: 8`) while wide labels such as
+  `Turn on notifications` stay clear to the left (`pinBeforeOffset: 8`) for the next release recapture. Wear OS
+  (`wear/`) does not get it: the watch has no overflow menu and no `menu` help shot. Row `PM-039` stays
+  `offered`/`offered`.
+
+- **DEVINF-0266** (watch copy confirmation, card-shaped press highlight and disclosure cue on list rows, 2026-12-30) -
+  watch (`wear/`) only. A tap or long press that copies a row shows the existing `system_info_copied` message as a
+  toast; `WearInformationRow` draws its own card so the press highlight follows the rounded corners; rows that open a
+  list carry the section headers' triangle marker. Phone (`phone/`) is unchanged: it already has a trailing copy cue
+  (`DEVINF-0159`), its own copy confirmation and chevrons on collapsible sections. Row `PM-035` stays
+  `offered`/`offered`.
 
 ## 4. The S0006 battery details, one by one
 
@@ -267,13 +460,13 @@ none of these was ever in it. The owner can order one, and the cells flip to `pl
 
 | S0010 item | Phone | Watch | Class | Why |
 | --- | --- | --- | --- | --- |
-| Sensors section (count, key sensors, light/pressure/magnetic snapshot) | offered | offered | - | The watch's Sensors section lists the sensors (PM-021); the live readings are the watch's Environment section (PM-022), which the phone deliberately has no counterpart for. |
+| Sensors section (count, key sensors, light/pressure/magnetic snapshot) | offered | offered | - | The watch's Sensors section lists the sensors (PM-021); the live readings are the watch's Environment section (PM-022), which the phone deliberately has no counterpart for. DEVINF-0243 (phone only): every sensor on its own line with a cleaned name, none cut off; the three environment sensors sampled together. The watch is unchanged: it has its own list layout (DEVINF-0265) and shows no environment values in this section. |
 | Media & Audio section (Widevine, codecs, audio outputs) | offered | not offered: subset | subset | The upstream watch sub-app has no such section (PM-023). |
 | Camera hardware inventory (8 fields) | offered | not offered: os-only | os-only | Watches carry no camera hardware (PM-020). |
 | Battery wear metrics (cycle count, charging mode, charge counter, average current) | offered | offered for the charge counter, not offered: subset for the rest | subset | The charge counter is PM-012 (also in the watch Health section, S0006); the other three follow the S4529 scope decision above (PM-011). |
 | CPU benchmark rows (single, multi thread) | offered | not offered: subset | subset | The Benchmarks section is a phone sub-app function (PM-028). |
 | Base-section expansions (the extra fields of the 12 base sections: Wi-Fi details and capabilities, BT/NFC, IPv6, bandwidth, DNS, display diagonal and refresh range, locales list, hour format, boot count, security patch, fingerprint, tags, build type, installer, install dates, device name, input method) | offered | offered for the categories the watch carries (PM-001 to PM-003, PM-008, PM-012, PM-018, PM-021, PM-024), not offered: subset for the rest | subset | The upstream watch sub-app carries its own field set per section. |
-| Manual refresh and Live updates (DEVINF-0108: Refresh action, pull-to-refresh and Ctrl+R/F5 on the phone; Live updates every 2 s while visible, benchmarks re-run only on request) | offered | offered: the Refresh button existed, Live updates toggle added for Health, Environment and Memory | both | Same function on both sides; the watch has no pull-to-refresh or benchmarks section. |
+| Manual refresh and Live updates (DEVINF-0108, DEVINF-0217: Refresh action, pull-to-refresh and Ctrl+R/F5 on the phone; Live updates every 2 s while visible for Battery, Memory, Network, Sensors and Time (the watch also pauses in ambient mode and with the screen off, DEVINF-0222), benchmarks re-run only on request) | offered | offered: the Refresh button existed, Live updates toggle added for Health, Environment and Memory | both | Same function on both sides; the watch has no pull-to-refresh, benchmarks or Time section (`PM-027`) and keeps uptime in Health (`PM-024`). |
 
 ## 6. First-pass result and maintenance
 

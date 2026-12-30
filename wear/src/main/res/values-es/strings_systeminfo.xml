@@ -89,7 +89,7 @@
     <string name="system_info_send_refused">El teléfono no pudo aceptar el informe. Actualiza la app en él</string>
     <string name="sysinfo_group_expanded">Expandido</string>
     <string name="sysinfo_group_collapsed">Contraído</string>
-    <string name="system_info_interface_scale">Tamaño de la interfaz: %1$d %%</string>
+    <string name="system_info_interface_scale">Tamaño de la interfaz: %1$d&#160;%%</string>
     <string name="system_info_color_theme">Tema de color: %1$s</string>
     <string name="system_info_color_theme_default">Predeterminado (Índigo)</string>
     <string name="system_info_color_theme_light">Claro</string>

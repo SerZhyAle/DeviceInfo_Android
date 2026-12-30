@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="system_info_reveal_confirm_message">इस प्रतिलिपि में संवेदनशील मान (डिवाइस और उपयोगकर्ता के नाम, स्थानीय पते, हस्ताक्षर हैश, माउंट पथ) शामिल होंगे। जारी रखें?</string>
+</resources>

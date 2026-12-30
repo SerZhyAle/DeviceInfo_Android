@@ -49,11 +49,14 @@ trap { Write-Host "check-matrix: $($_.Exception.Message)" -ForegroundColor Red; 
 if ([string]::IsNullOrWhiteSpace($RepoRoot)) {
     $RepoRoot = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 }
+if (-not (Get-Command Test-FileDoPath -ErrorAction SilentlyContinue)) {
+    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'filedo-cli.ps1')
+}
 $matrixPath = Join-Path $RepoRoot 'docs/PARITY_MATRIX.md'
 $catalogPath = Join-Path $RepoRoot 'PLAN/spec-catalog.jsonl'
 $archivePath = Join-Path $RepoRoot 'PLAN/spec-catalog-archive.jsonl'
-if (-not (Test-Path $matrixPath)) { throw 'Required file is missing: docs/PARITY_MATRIX.md' }
-if (-not (Test-Path $catalogPath)) { throw 'Required file is missing: PLAN/spec-catalog.jsonl' }
+if (-not (Test-FileDoPath $matrixPath)) { throw 'Required file is missing: docs/PARITY_MATRIX.md' }
+if (-not (Test-FileDoPath $catalogPath)) { throw 'Required file is missing: PLAN/spec-catalog.jsonl' }
 
 # ---------------------------------------------------------------- the ticket store: id -> status
 # A ticket the one prefix migration renamed (S0013 -> DEVINF-0013, TASK-FLOW 0.37) lists its old id in the
@@ -68,15 +71,15 @@ function Add-FormerIds($Row) {
         if (-not [string]::IsNullOrWhiteSpace([string]$old)) { $script:formerIds[[string]$old] = [string]$Row.id }
     }
 }
-foreach ($line in (Get-Content -Path $catalogPath)) {
+foreach ($line in (Read-FileDoLines -Path $catalogPath)) {
     if ([string]::IsNullOrWhiteSpace($line)) { continue }
     $row = $line | ConvertFrom-Json
     $tickets[$row.id] = [string]$row.status
     Add-FormerIds $row
 }
 $archived = @{}
-if (Test-Path $archivePath) {
-    foreach ($line in (Get-Content -Path $archivePath)) {
+if (Test-FileDoPath $archivePath) {
+    foreach ($line in (Read-FileDoLines -Path $archivePath)) {
         if ([string]::IsNullOrWhiteSpace($line)) { continue }
         $row = $line | ConvertFrom-Json
         $archived[$row.id] = $true
@@ -89,7 +92,7 @@ $closedStatuses = @('Implemented', 'Verified', 'BlockNeedUserTest', 'Archived')
 # The main table is the first table whose header row reads exactly the six register columns; the
 # one-by-one tables of the notes carry other headers and are not parsed.
 $expectedHeader = @('id', 'function', 'group', 'contract', 'phone', 'watch')
-$lines = @(Get-Content -Path $matrixPath)
+$lines = @(Read-FileDoLines -Path $matrixPath)
 function Get-Cells([string] $Line) {
     # Cells of one markdown row: no cell of this matrix carries a literal pipe.
     return @($Line.Trim().Trim('|').Split('|') | ForEach-Object { $_.Trim() })

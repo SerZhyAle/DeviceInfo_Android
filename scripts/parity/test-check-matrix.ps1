@@ -50,7 +50,7 @@ function Invoke-CheckJson([string] $TreeRoot) {
 function Write-Text([string] $Root, [string] $Relative, [string] $Text) {
     $path = Join-Path $Root $Relative
     New-FileDoDirectory -Path (Split-Path -Parent $path)
-    [System.IO.File]::WriteAllText($path, $Text)
+    Write-FileDoText -Path ($path) -Text ($Text)
 }
 $goodMatrix = @'
 # PARITY_MATRIX

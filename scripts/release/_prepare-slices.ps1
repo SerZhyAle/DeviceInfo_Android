@@ -25,6 +25,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
+. (Join-Path $PSScriptRoot '..\filedo-cli.ps1')
 . (Join-Path $Root 'scripts/store/_play-capture.ps1')
 
 $script:DraftReason = 'DRAFT - review: name why no changed input is visible in this slice, or recapture it'
@@ -91,7 +92,7 @@ foreach ($pageId in $pages.Keys) {
 $store = [ordered]@{ stale = [System.Collections.Generic.List[string]]::new(); drafts = [System.Collections.Generic.List[object]]::new() }
 $recipe = Read-PlayRecipe -Root $Root
 $manifestPath = Join-Path $Root 'scripts/store/captures/screenshots-manifest.json'
-$entries = if (Test-Path -LiteralPath $manifestPath) { @((Read-HelpJson $manifestPath).screenshots) } else { @() }
+$entries = if (Test-FileDoPath -Path $manifestPath) { @((Read-HelpJson $manifestPath).screenshots) } else { @() }
 $storeCarry = Read-CarryForward -Path (Join-Path $Root "scripts/store/captures/$($script:CarryForwardFileName)")
 foreach ($loc in @($recipe.locales)) {
     $slice = [string]$loc.listingLocale

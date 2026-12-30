@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.view.KeyEvent
+import android.widget.ScrollView
+import androidx.appcompat.widget.Toolbar
 
 /**
  * High-level remote control / hardware key actions shared across phone and Android TV screens (DEVINF-0097,
@@ -57,5 +59,40 @@ object TvDevice {
         KeyEvent.KEYCODE_CHANNEL_DOWN,
         -> RemoteAction.PAGE_DOWN
         else -> null
+    }
+
+    private const val PAGE_SCROLL_FRACTION = 0.75f
+
+    /**
+     * Opens [toolbar]'s overflow menu when no collapsible action view is currently hiding the menu bar
+     * (DEVINF-0214). Returns true when an overflow menu open was scheduled, false when there are no visible
+     * overflow items or an action view is expanded.
+     */
+    fun showOverflowMenu(toolbar: Toolbar): Boolean {
+        if (toolbar.hasExpandedActionView()) return false
+        return toolbar.showOverflowMenu()
+    }
+
+    /**
+     * Computes one page-scroll step in pixels (75% of [viewportHeightPx], at least 1 px) for TV remote
+     * Page/Channel Up/Down keys, or `0` when the viewport has not been measured.
+     */
+    fun pageScrollStepPx(viewportHeightPx: Int): Int {
+        if (viewportHeightPx <= 0) return 0
+        return (viewportHeightPx * PAGE_SCROLL_FRACTION).toInt().coerceAtLeast(1)
+    }
+
+    /**
+     * Scrolls [scrollView] vertically by one page (75% of viewport height) when it can still scroll in that
+     * direction. Returns true when a scroll was triggered, false at the scroll boundary or when unmeasured.
+     */
+    fun scrollPage(scrollView: ScrollView?, up: Boolean): Boolean {
+        if (scrollView == null) return false
+        val step = pageScrollStepPx(scrollView.height)
+        if (step <= 0) return false
+        val dy = if (up) -step else step
+        if (!scrollView.canScrollVertically(dy)) return false
+        scrollView.smoothScrollBy(0, dy)
+        return true
     }
 }

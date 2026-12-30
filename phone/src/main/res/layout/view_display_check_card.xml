@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The starter card of the Display & Touch check (DEVINF-0254). XML inflation, so Button and CheckBox become
+     their themed Material widgets. The full-screen panels are built in code and have no top bar. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.sza.deviceinfo.ui.common.widget.StandardToolbar
+        android:id="@+id/display_check_toolbar"
+        style="@style/Widget.DeviceInfo.Toolbar.Flat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:title="@string/display_check_title"
+        app:navigationIcon="@drawable/ic_arrow_back" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/display_check_intro_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingBottom="16dp" />
+
+            <Button
+                android:id="@+id/display_check_colors_button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/display_check_colors" />
+
+            <CheckBox
+                android:id="@+id/display_check_max_brightness_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:minHeight="48dp"
+                android:text="@string/display_check_max_brightness" />
+
+            <Button
+                android:id="@+id/display_check_touch_button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/display_check_touch" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="16dp"
+                android:text="@string/display_check_exit_hint" />
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

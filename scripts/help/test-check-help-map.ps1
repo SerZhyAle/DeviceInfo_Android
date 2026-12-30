@@ -23,7 +23,7 @@ trap { Write-Host "test-check-help-map: could not run: $($_.Exception.Message)" 
 
 $gate = Join-Path $PSScriptRoot 'check-help-map.ps1'
 $tree = Join-Path $Root 'temp/S0024/selftest'
-if (Test-Path -LiteralPath $tree) { Remove-FileDoItem -Path $tree -Permanent }
+if (Test-FileDoPath -Path $tree) { Remove-FileDoItem -Path $tree -Permanent }
 New-FileDoDirectory -Path $tree
 
 foreach ($relative in @('phone/src', 'wear/src', 'site/help', 'scripts/help', 'assets/identity/glyphs')) {
@@ -147,7 +147,7 @@ Add-Case 'an empty Help branch' $windowManager {
     param($t) $t.Replace('R.id.action_help -> HelpLauncher.open(activity, HelpSurfaces.SYSTEM_INFO)', 'R.id.action_help -> { /* later */ }')
 } 'an empty Help branch'
 Add-Case 'a swallowed F1' $activityFile {
-    param($t) $t.Replace('if (event?.repeatCount == 0) HelpLauncher.open(this, HelpSurfaces.SYSTEM_INFO, currentFocus)', '')
+    param($t) $t.Replace('if (repeatCount == 0) HelpLauncher.open(this, HelpSurfaces.SYSTEM_INFO, currentFocus)', '')
 } 'a swallowed F1'
 Add-Case 'a watch screen that does not show its help row' $screenFile {
     param($t) $t.Replace('                WearHelpEntry()', '                // WearHelpEntry()')
@@ -173,16 +173,16 @@ function Invoke-Defects {
     try {
         foreach ($case in $Cases) {
             $path = Join-Path $tree $case.File
-            if (-not $saved.ContainsKey($path)) { $saved[$path] = [System.IO.File]::ReadAllBytes($path) }
-            $text = $utf8.GetString([System.IO.File]::ReadAllBytes($path))
+            if (-not $saved.ContainsKey($path)) { $saved[$path] = ([byte[]](Read-FileDoBytes -Path ($path))) }
+            $text = $utf8.GetString(([byte[]](Read-FileDoBytes -Path ($path))))
             $changed = & $case.Mutate $text
             if ($null -eq $changed) { Remove-FileDoItem -Path $path -Permanent; continue }
             if ($changed -ceq $text) { throw "the mutation of '$($case.Name)' changed nothing in $($case.File)" }
-            [System.IO.File]::WriteAllBytes($path, $utf8.GetBytes($changed))
+            Write-FileDoBytes -Path ($path) -Bytes ($utf8.GetBytes($changed))
         }
         Invoke-Gate -WithRender:$WithRender
     } finally {
-        foreach ($path in $saved.Keys) { [System.IO.File]::WriteAllBytes($path, $saved[$path]) }
+        foreach ($path in $saved.Keys) { Write-FileDoBytes -Path ($path) -Bytes ($saved[$path]) }
     }
 }
 

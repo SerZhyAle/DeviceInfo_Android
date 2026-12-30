@@ -13,9 +13,19 @@ internal object SnapshotTexts {
     fun dateText(millis: Long): String =
         DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(millis))
 
+    /** Trimmed custom label when present, otherwise [defaultName]. */
+    internal fun resolveDisplayName(label: String, defaultName: () -> String): String =
+        label.trim().ifEmpty(defaultName)
+
     /** The label the user typed, else the proposed default name with the date. */
     fun name(context: Context, snapshot: ReportSnapshot): String =
-        snapshot.label.ifEmpty { context.getString(R.string.snapshot_default_name, dateText(snapshot.createdAtMillis)) }
+        resolveDisplayName(snapshot.label) {
+            context.getString(R.string.snapshot_default_name, dateText(snapshot.createdAtMillis))
+        }
+
+    /** Confirmation prompt naming the snapshot that would be deleted. */
+    fun deleteConfirmMessage(context: Context, snapshot: ReportSnapshot): String =
+        context.getString(R.string.snapshot_delete_confirm, name(context, snapshot))
 
     /** Date and Android version, the second line of a row. */
     fun details(snapshot: ReportSnapshot): String =

@@ -22,25 +22,31 @@ private val UNREAD_VALUES = setOf("unknown", "none", "offline", SYSTEM_INFO_UNAV
 
 /**
  * Replace the values of the fields labelled in [sensitiveLabels] with [REDACTED]. A placeholder such
- * as "unknown" stays readable, so the masked report never claims a value that was not read.
+ * as "unknown" (or its localized form passed via [extraUnreadValues]) stays readable, so the masked
+ * report never claims a value that was not read.
  */
-fun SystemInfoSection.redacted(sensitiveLabels: Collection<String>): SystemInfoSection = copy(
+fun SystemInfoSection.redacted(
+    sensitiveLabels: Collection<String>,
+    extraUnreadValues: Set<String> = emptySet(),
+): SystemInfoSection = copy(
     fields = fields.map { (label, value) ->
-        label to if (label in sensitiveLabels && value !in UNREAD_VALUES) REDACTED else value
+        val isUnread = value in UNREAD_VALUES || value in extraUnreadValues
+        label to if (label in sensitiveLabels && !isUnread) REDACTED else value
     },
 )
 
 /**
  * Render a list of [SystemInfoSection] into the grouped text format used by the
  * System info dialog: a title line, then `  label: value` per field, with a blank
- * line between sections. Empty sections (no fields) are skipped.
+ * line between sections. Empty sections (no fields) are skipped. The further lines of a multi-line
+ * value are indented under their field.
  */
 fun List<SystemInfoSection>.renderSystemInfo(): String =
     filter { it.fields.isNotEmpty() }.joinToString(separator = "\n\n") { section ->
         buildString {
             append(section.title)
             section.fields.forEach { (label, value) ->
-                append("\n  ").append(label).append(": ").append(value)
+                append("\n  ").append(label).append(": ").append(value.replace("\n", "\n    "))
             }
         }
     }

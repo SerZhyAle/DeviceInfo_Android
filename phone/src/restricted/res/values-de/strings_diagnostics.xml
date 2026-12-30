@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="system_info_reveal_confirm_message">Die Kopie enthält sensible Daten (Geräte- und Benutzernamen, lokale Adressen, Signatur-Hash, Mount-Pfade). Fortfahren?</string>
+</resources>

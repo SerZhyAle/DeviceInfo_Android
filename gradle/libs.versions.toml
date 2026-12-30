@@ -4,13 +4,20 @@
 [versions]
 agp = "9.2.1"
 kotlin = "2.2.10"
+# Shared build convention plugin, vendored under gradle/maven-repo and hash-pinned in gradle/android-conventions.sha256 (DEVINF-0229).
+sza-android-conventions = "26.1227.1924"
+# Shared Wear UI core AAR (ANDROID-WEAR-UI-KIT 0.1), vendored under gradle/maven-repo and hash-pinned in gradle/wear-kit-core.sha256 (DEVINF-0230).
+sza-wear-kit-core = "26.1229.0620"
 
 # Platform levels. compileSdk, targetSdk and the two minSdk values are the upstream values (FastMediaSorter
 # app_v2 and wear modules); targetSdk is re-checked at the release ticket (S0008).
 compile-sdk = "37"
 target-sdk = "36"
-min-sdk-phone = "26"
+min-sdk-phone = "24"
 min-sdk-wear = "28"
+# java.time desugaring on Android 7.0-7.1 (DEVINF-0148), matching Filler, FastMediaSorter and StreamsPlayer_mob.
+# Does not cover java.nio.file; SnapshotStore guards Files.move below API 26.
+desugar-jdk-libs = "2.1.5"
 
 androidx-appcompat = "1.7.1"
 androidx-swiperefreshlayout = "1.1.0"
@@ -64,9 +71,13 @@ robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "
 kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 androidx-compose-material-icons-core = { group = "androidx.compose.material", name = "material-icons-core" }
+desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugar-jdk-libs" }
+sza-android-conventions = { group = "com.sza.build", name = "android-conventions", version.ref = "sza-android-conventions" }
+sza-wear-kit-core = { group = "com.sza.ui", name = "wear-kit-core", version.ref = "sza-wear-kit-core" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+sza-android-conventions = { id = "com.sza.build.android-conventions", version.ref = "sza-android-conventions" }

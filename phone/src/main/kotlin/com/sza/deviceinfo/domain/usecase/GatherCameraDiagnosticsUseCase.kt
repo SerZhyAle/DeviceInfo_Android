@@ -19,25 +19,30 @@ import javax.inject.Inject
 /**
  * Renders the device's camera tree as one System info section.
  *
- * Field labels are localized; the values stay in raw technical form on purpose - the section exists
- * to be pasted back verbatim when a device does not offer the lenses it physically has, so a
- * translated "back" would only make two reports harder to compare.
+ * Difference from the FastMediaSorter original (DEVINF-0237): field row prefixes name the camera
+ * word and number (`Camera <id> - <field>`, with `Number` on the ID row) instead of a bare `[id]`
+ * prefix, and human-readable value words (facing, hardware level, flash, stabilization none,
+ * RAW/10-bit yes/no flags, fixed focus, unknown) are localized via `R.string.sysinfo_camera_*` and
+ * `R.string.sysinfo_value_*`. Technical codes and units (`RAW`, `OIS`, `EIS`, `mm`, `MP`, `fps`,
+ * `dpt`, `cm`, `f/x.xx`) remain unchanged.
  */
 class GatherCameraDiagnosticsUseCase @Inject constructor(
     @ApplicationContext private val context: Context,
     private val cameraHardware: CameraHardwareDataSource,
 ) {
 
-    operator fun invoke(): SystemInfoSection = SystemInfoSection(
+    operator fun invoke(): SystemInfoSection = buildSection(cameraHardware.read().entries)
+
+    internal fun buildSection(entries: List<CameraHardwareEntry>): SystemInfoSection = SystemInfoSection(
         title = context.getString(R.string.sysinfo_section_cameras),
-        fields = cameraHardware.read().entries.flatMap(::fieldsOf),
+        fields = entries.flatMap(::fieldsOf),
         group = SystemInfoGroup.CAMERAS,
     )
 
     private fun fieldsOf(entry: CameraHardwareEntry): List<Pair<String, String>> {
         val id = entry.logicalParentId?.let { "$it/${entry.cameraId}" } ?: entry.cameraId
         val fields = mutableListOf<Pair<String, String>>()
-        fields += label(id, R.string.sysinfo_field_camera_id) to entry.cameraId
+        fields += label(id, R.string.sysinfo_field_camera_number) to entry.cameraId
         fields += label(id, R.string.sysinfo_field_camera_facing) to facingText(entry.lensFacing)
         entry.logicalParentId?.let {
             fields += label(id, R.string.sysinfo_field_camera_physical_of) to it
@@ -68,7 +73,7 @@ class GatherCameraDiagnosticsUseCase @Inject constructor(
                 entry.apertures.joinToString(", ") { String.format(Locale.US, "f/%.2f", it) }
         }
         entry.flashAvailable?.let {
-            fields += label(id, R.string.sysinfo_field_camera_flash) to if (it) "yes" else "no"
+            fields += label(id, R.string.sysinfo_field_camera_flash) to yesNo(it)
         }
         if (entry.opticalStabilization != null || entry.videoStabilization != null) {
             fields += label(id, R.string.sysinfo_field_camera_stabilization) to
@@ -87,60 +92,68 @@ class GatherCameraDiagnosticsUseCase @Inject constructor(
     }
 
     private fun hardwareLevelText(level: Int): String = when (level) {
-        CameraMetadata.INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY -> "LEGACY"
-        CameraMetadata.INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED -> "LIMITED"
-        CameraMetadata.INFO_SUPPORTED_HARDWARE_LEVEL_FULL -> "FULL"
-        CameraMetadata.INFO_SUPPORTED_HARDWARE_LEVEL_3 -> "LEVEL_3"
-        CameraMetadata.INFO_SUPPORTED_HARDWARE_LEVEL_EXTERNAL -> "EXTERNAL"
-        else -> UNKNOWN
+        CameraMetadata.INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY -> context.getString(R.string.sysinfo_camera_hw_level_legacy)
+        CameraMetadata.INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED -> context.getString(R.string.sysinfo_camera_hw_level_limited)
+        CameraMetadata.INFO_SUPPORTED_HARDWARE_LEVEL_FULL -> context.getString(R.string.sysinfo_camera_hw_level_full)
+        CameraMetadata.INFO_SUPPORTED_HARDWARE_LEVEL_3 -> context.getString(R.string.sysinfo_camera_hw_level_3)
+        CameraMetadata.INFO_SUPPORTED_HARDWARE_LEVEL_EXTERNAL -> context.getString(R.string.sysinfo_camera_hw_level_external)
+        else -> unknown()
     }
 
     private fun stabilizationText(ois: Boolean, eis: Boolean): String = when {
         ois && eis -> "OIS + EIS"
         ois -> "OIS"
         eis -> "EIS"
-        else -> "none"
+        else -> context.getString(R.string.sysinfo_value_none)
     }
 
     private fun capabilitiesText(raw: Boolean, tenBit: Boolean): String =
-        "RAW: ${if (raw) "yes" else "no"}, 10-bit: ${if (tenBit) "yes" else "no"}"
+        context.getString(R.string.sysinfo_camera_capabilities_value, yesNo(raw), yesNo(tenBit))
 
-    private fun label(id: String, @StringRes res: Int): String = "[$id] ${context.getString(res)}"
+    private fun label(id: String, @StringRes res: Int): String = context.getString(
+        R.string.sysinfo_camera_row_label,
+        context.getString(R.string.sysinfo_field_camera_id),
+        id,
+        context.getString(res),
+    )
 
     private fun facingText(facing: Int?): String = when (facing) {
-        CameraMetadata.LENS_FACING_BACK -> "back"
-        CameraMetadata.LENS_FACING_FRONT -> "front"
-        CameraMetadata.LENS_FACING_EXTERNAL -> "external"
-        else -> UNKNOWN
+        CameraMetadata.LENS_FACING_BACK -> context.getString(R.string.sysinfo_camera_facing_back)
+        CameraMetadata.LENS_FACING_FRONT -> context.getString(R.string.sysinfo_camera_facing_front)
+        CameraMetadata.LENS_FACING_EXTERNAL -> context.getString(R.string.sysinfo_camera_facing_external)
+        else -> unknown()
     }
 
     private fun focalText(focalLengths: List<Float>): String =
         if (focalLengths.isEmpty()) {
-            UNKNOWN
+            unknown()
         } else {
             focalLengths.joinToString(", ") { String.format(Locale.US, "%.2f mm", it) }
         }
 
     private fun zoomText(range: Range<Float>?): String =
-        range?.let { String.format(Locale.US, "%.2f - %.2f", it.lower, it.upper) } ?: UNKNOWN
+        range?.let { String.format(Locale.US, "%.2f - %.2f", it.lower, it.upper) } ?: unknown()
 
     private fun focusText(diopters: Float?): String = when {
-        diopters == null -> UNKNOWN
-        diopters <= 0f -> "fixed focus"
+        diopters == null -> unknown()
+        diopters <= 0f -> context.getString(R.string.sysinfo_camera_fixed_focus)
         else -> String.format(Locale.US, "%.1f dpt (~%.0f cm)", diopters, CM_PER_METRE / diopters)
     }
 
     private fun sensorText(size: SizeF?): String = size?.let {
         String.format(Locale.US, "%.1fx%.1f mm", it.width, it.height)
-    } ?: UNKNOWN
+    } ?: unknown()
 
     private fun sizeText(size: Size?): String = size?.let {
         val megapixels = it.width.toLong() * it.height.toLong() / MEGAPIXEL
         String.format(Locale.US, "%dx%d (%.1f MP)", it.width, it.height, megapixels)
-    } ?: UNKNOWN
+    } ?: unknown()
+
+    private fun unknown(): String = context.getString(R.string.sysinfo_value_unknown)
+    private fun yesNo(value: Boolean): String =
+        context.getString(if (value) R.string.sysinfo_value_yes else R.string.sysinfo_value_no)
 
     private companion object {
-        const val UNKNOWN = "unknown"
         const val CM_PER_METRE = 100f
         const val MEGAPIXEL = 1_000_000f
     }

@@ -9,4 +9,5 @@
     <string name="sysinfo_section_mounts">Mounts &amp; Storage</string>
     <string name="sysinfo_section_network_diagnostics">Network Diagnostics</string>
     <string name="sysinfo_section_process">Process Resources</string>
+    <string name="system_info_reveal_confirm_message">The copy will include sensitive values (device and user names, local addresses, signature hash, mount paths). Continue?</string>
 </resources>

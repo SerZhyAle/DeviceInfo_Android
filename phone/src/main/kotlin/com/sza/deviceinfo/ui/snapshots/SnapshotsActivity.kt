@@ -3,8 +3,11 @@ package com.sza.deviceinfo.ui.snapshots
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.text.InputFilter
+import android.view.KeyEvent
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -17,6 +20,7 @@ import com.sza.deviceinfo.data.local.snapshots.SnapshotStore
 import com.sza.deviceinfo.databinding.ActivitySnapshotsBinding
 import com.sza.deviceinfo.ui.common.ColorThemePrefs
 import com.sza.deviceinfo.ui.common.InterfaceScale
+import com.sza.deviceinfo.ui.common.RemoteAction
 import com.sza.deviceinfo.ui.common.TvDevice
 import com.sza.deviceinfo.util.applySystemBarInsetPadding
 
@@ -62,6 +66,22 @@ class SnapshotsActivity : AppCompatActivity() {
         // The snapshot was deleted meanwhile: back to the list.
         if (id != null && snapshot == null) intent.removeExtra(EXTRA_ID)
         refresh()
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        when (TvDevice.resolveRemoteAction(keyCode, event?.repeatCount ?: 0)) {
+            RemoteAction.OPEN_MENU -> {
+                if (TvDevice.showOverflowMenu(binding.snapshotsToolbar)) return true
+            }
+            RemoteAction.PAGE_UP -> {
+                if (TvDevice.scrollPage(binding.snapshotsContent.parent as? ScrollView, up = true)) return true
+            }
+            RemoteAction.PAGE_DOWN -> {
+                if (TvDevice.scrollPage(binding.snapshotsContent.parent as? ScrollView, up = false)) return true
+            }
+            else -> Unit
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     private fun refresh() {
@@ -113,8 +133,8 @@ class SnapshotsActivity : AppCompatActivity() {
             R.id.action_snapshots_compare_other -> pickOther(shown)
             R.id.action_snapshots_rename -> rename(shown)
             R.id.action_snapshots_delete -> MaterialAlertDialogBuilder(this)
-                .setMessage(R.string.snapshot_delete_confirm)
-                .setPositiveButton(android.R.string.ok) { _, _ ->
+                .setMessage(SnapshotTexts.deleteConfirmMessage(this, shown))
+                .setPositiveButton(R.string.snapshot_action_delete) { _, _ ->
                     store.delete(shown.id)
                     finish()
                 }
@@ -147,6 +167,7 @@ class SnapshotsActivity : AppCompatActivity() {
         val input = EditText(this).apply {
             setText(shown.label)
             hint = getString(R.string.snapshot_label_hint)
+            filters = arrayOf(InputFilter.LengthFilter(SnapshotSaver.MAX_LABEL_LENGTH))
             isSingleLine = true
             val pad = (20 * resources.displayMetrics.density).toInt()
             setPadding(pad, pad / 2, pad, pad / 2)

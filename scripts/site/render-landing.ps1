@@ -49,9 +49,9 @@ $site = 'https://serzhyale.github.io/DeviceInfo_Android/'
 $playUrl = 'https://play.google.com/store/apps/details?id=com.sza.deviceinfo'
 $socialImage = $site + 'assets/social-card-1200x630.png'
 
-# SITE-FAMILY-MAP 1.26 section 2, in the order of the map (DeviceInfo itself is omitted).
+# SITE-FAMILY-MAP 2.1 section 2, in the order of the map (DeviceInfo itself is omitted).
 $family = @(
-    @{ Name = 'Fast Media Sorter & Organizer'; Url = 'https://serzhyale.github.io/FastMediaSorter_mob_v2/' },
+    @{ Name = 'Fast Media Sorter & Organizer'; Url = 'https://fastmediasorter.sza.od.ua/' },
     @{ Name = 'Fast Media Sorter & Sharing for Windows'; Url = 'https://serzhyale.github.io/FastMediaSorter_Lite/' },
     @{ Name = 'FastMediaSorter for Web'; Url = 'https://serzhyale.github.io/FastMediaSorter_WEB/' },
     @{ Name = 'CyrFlip'; Url = 'https://serzhyale.github.io/CyrFlip/' },
@@ -90,7 +90,7 @@ $locales = @(
 
 function Read-Dictionary([string]$code) {
     $path = Join-Path $dictDir "$code.json"
-    Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json
+    Read-FileDoText -Path $path | ConvertFrom-Json
 }
 
 function Fail([string]$message) {
@@ -126,7 +126,7 @@ foreach ($loc in $locales) {
 }
 
 # ---- Rendering ----
-$template = (Get-Content -LiteralPath (Join-Path $dictDir 'template.html') -Raw -Encoding UTF8) -replace "`r`n", "`n"
+$template = (Read-FileDoText -Path (Join-Path $dictDir 'template.html')) -replace "`r`n", "`n"
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $tokenPattern = '\{\{(?:(cards|li|pills|faq):)?(@?\w+)\}\}'
 
@@ -236,13 +236,13 @@ foreach ($loc in $locales) {
     $path = Join-Path $Root $loc.Out
     $bytes = $utf8.GetBytes($rendered[$loc.Code])
     if ($Check) {
-        if (-not (Test-Path -LiteralPath $path)) { $stale += "$($loc.Out) (missing)"; continue }
-        $current = [System.IO.File]::ReadAllBytes($path)
+        if (-not (Test-FileDoPath -Path $path)) { $stale += "$($loc.Out) (missing)"; continue }
+        $current = (Read-FileDoBytes -Path $path)
         if (-not [System.Linq.Enumerable]::SequenceEqual([byte[]]$current, [byte[]]$bytes)) { $stale += $loc.Out }
     }
     else {
         New-FileDoDirectory -Path (Split-Path $path)
-        [System.IO.File]::WriteAllBytes($path, $bytes)
+        Write-FileDoBytes -Path $path -Bytes $bytes
         Write-Host ("{0}: {1} bytes" -f $loc.Out.Replace('\', '/'), $bytes.Length)
     }
 }

@@ -89,7 +89,7 @@
     <string name="system_info_send_refused">手机无法接收报告。请在手机上更新应用</string>
     <string name="sysinfo_group_expanded">已展开</string>
     <string name="sysinfo_group_collapsed">已折叠</string>
-    <string name="system_info_interface_scale">界面大小：%1$d %%</string>
+    <string name="system_info_interface_scale">界面大小：%1$d&#160;%%</string>
     <string name="system_info_color_theme">颜色主题：%1$s</string>
     <string name="system_info_color_theme_default">默认（靛蓝）</string>
     <string name="system_info_color_theme_light">浅色</string>

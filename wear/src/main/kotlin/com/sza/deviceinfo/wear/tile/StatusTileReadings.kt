@@ -34,11 +34,11 @@ internal data class StatusTileReadings(
 /** Turns [StatusTileReadings] into the short strings the tile draws; pure, so the JVM suite can pin it. */
 internal object StatusTileText {
 
-    /** `87%, 31.2 C`; one half alone when the other is unavailable, a dash when both are. */
+    /** `87%, 31.2 °C`; one half alone when the other is unavailable, a dash when both are. */
     fun battery(readings: StatusTileReadings): String {
         val level = readings.batteryPercent?.takeIf { it in 0..100 }?.let { "$it%" }
         val temperature = readings.batteryTemperatureDeciCelsius
-            ?.let { deci -> String.format(Locale.US, "%.1f C", deci / DECI) }
+            ?.let { deci -> String.format(Locale.US, "%.1f \u00B0C", deci / DECI) }
         return listOfNotNull(level, temperature).joinToString(separator = ", ").ifEmpty { TILE_UNAVAILABLE }
     }
 

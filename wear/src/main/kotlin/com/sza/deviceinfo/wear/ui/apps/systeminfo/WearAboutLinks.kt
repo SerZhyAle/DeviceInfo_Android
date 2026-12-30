@@ -16,6 +16,9 @@ object WearAboutLinks {
     const val PLAY_STORE_URL: String = "https://play.google.com/store/apps/details?id=$APPLICATION_ID"
     const val SITE_ROOT_URL: String = "https://serzhyale.github.io/DeviceInfo_Android/"
 
+    private const val ZERO_WIDTH_SPACE: Char = '\u200B'
+    private const val WORD_JOINER: Char = '\u2060'
+
     fun normalizeLocale(language: String?): String = when (language?.lowercase(Locale.ROOT)) {
         "ru" -> "ru"
         "uk" -> "uk"
@@ -42,6 +45,59 @@ object WearAboutLinks {
      */
     fun companionUrl(isGooglePlayInstall: Boolean, language: String?): String =
         if (isGooglePlayInstall) PLAY_STORE_URL else productSiteUrl(language)
+
+    /**
+     * Returns the parent phone companion address only when it differs from [productSiteUrl] (Google Play installs),
+     * avoiding a duplicate product website address directly above the Product page row on the watch About panel
+     * (DEVINF-0251).
+     */
+    fun distinctCompanionUrl(isGooglePlayInstall: Boolean, language: String?): String? {
+        val companion = companionUrl(isGooglePlayInstall, language)
+        return companion.takeUnless { it == productSiteUrl(language) }
+    }
+
+    /**
+     * Inserts invisible break opportunities after readable URL boundaries (`://`, `/`, `_`, `=`, `&`, and before `?`)
+     * while joining `.` and `-` inside words/extensions with word joiners so narrow Wear OS round screens never split
+     * inside a word or detach a file extension such as `.html` (DEVINF-0251).
+     */
+    fun wrappableUrl(url: String): String {
+        if (url.isEmpty()) return url
+        val out = StringBuilder(url.length + 16)
+        val schemeEnd = url.indexOf("://")
+        val bodyStart = if (schemeEnd >= 0) {
+            out.append(url, 0, schemeEnd + 3)
+            if (schemeEnd + 3 < url.length) {
+                out.append(ZERO_WIDTH_SPACE)
+            }
+            schemeEnd + 3
+        } else {
+            0
+        }
+        for (i in bodyStart until url.length) {
+            val ch = url[i]
+            val hasNext = i < url.lastIndex
+            when (ch) {
+                '/', '_', '=', '&' -> {
+                    out.append(ch)
+                    if (hasNext) out.append(ZERO_WIDTH_SPACE)
+                }
+                '?' -> {
+                    if (out.isNotEmpty() && out.last() != ZERO_WIDTH_SPACE) {
+                        out.append(ZERO_WIDTH_SPACE)
+                    }
+                    out.append(ch)
+                }
+                '.', '-' -> {
+                    if (i > bodyStart && url[i - 1].isLetterOrDigit()) out.append(WORD_JOINER)
+                    out.append(ch)
+                    if (hasNext && url[i + 1].isLetterOrDigit()) out.append(WORD_JOINER)
+                }
+                else -> out.append(ch)
+            }
+        }
+        return out.toString()
+    }
 
     fun isGooglePlayInstall(installerPackageName: String?): Boolean =
         installerPackageName == GOOGLE_PLAY_INSTALLER

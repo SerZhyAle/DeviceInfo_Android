@@ -1,10 +1,18 @@
 package com.sza.deviceinfo.ui.systeminfo.helpers
 
 import android.content.Context
+import com.sza.deviceinfo.di.IoDispatcher
 import com.sza.deviceinfo.ui.systeminfo.model.SystemInfoListItem
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
+import javax.inject.Singleton
 
 /** Where the report was scrolled to: the stable id of the first visible item and its offset from the list's top. */
 data class SystemInfoViewportAnchor(val key: String, val offsetPx: Int)
@@ -35,18 +43,49 @@ fun List<SystemInfoListItem>.indexOfAnchor(anchorKey: String): Int {
 /**
  * Remembers the report's viewport as an anchor plus an offset across launches. Restoring it is not an edit and
  * writes nothing.
+ *
+ * DEVINF-0236 deliberate difference from upstream: scoped as [Singleton] so one IO scope and write order are shared
+ * across Activity recreations, keeps [latestAnchor] in memory for immediate recreations, and commits writes on
+ * [ioDispatcher] instead of deferring `apply()` via `QueuedWork` so a force-stop shortly after scrolling keeps the
+ * latest anchor on disk.
  */
-class SystemInfoViewportStore @Inject constructor(@ApplicationContext context: Context) {
+@Singleton
+class SystemInfoViewportStore @Inject constructor(
+    @ApplicationContext private val appContext: Context,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+) {
 
-    private val preferences = context.getSharedPreferences("system_info_viewport", Context.MODE_PRIVATE)
+    // Opened on first IO use, so construction on the main thread never touches disk.
+    private val preferences by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        appContext.getSharedPreferences("system_info_viewport", Context.MODE_PRIVATE)
+    }
+    private val ioScope = CoroutineScope(SupervisorJob() + ioDispatcher)
+    private val writeLock = Any()
+    private val latestSequence = AtomicLong(0L)
+    @Volatile private var latestAnchor: SystemInfoViewportAnchor? = null
 
-    fun load(): SystemInfoViewportAnchor? {
-        val key = preferences.getString(KEY_ANCHOR, null) ?: return null
-        return SystemInfoViewportAnchor(key, preferences.getInt(KEY_OFFSET, 0))
+    suspend fun load(): SystemInfoViewportAnchor? = withContext(ioDispatcher) {
+        latestAnchor?.let { return@withContext it }
+        val key = preferences.getString(KEY_ANCHOR, null) ?: return@withContext null
+        SystemInfoViewportAnchor(key, preferences.getInt(KEY_OFFSET, 0))
     }
 
     fun save(anchor: SystemInfoViewportAnchor) {
-        preferences.edit().putString(KEY_ANCHOR, anchor.key).putInt(KEY_OFFSET, anchor.offsetPx).apply()
+        latestAnchor = anchor
+        val sequence = latestSequence.incrementAndGet()
+        ioScope.launch {
+            synchronized(writeLock) {
+                if (sequence == latestSequence.get()) {
+                    val committed = preferences.edit()
+                        .putString(KEY_ANCHOR, anchor.key)
+                        .putInt(KEY_OFFSET, anchor.offsetPx)
+                        .commit()
+                    if (!committed) {
+                        Timber.w("SystemInfoViewportStore: failed to persist viewport anchor")
+                    }
+                }
+            }
+        }
     }
 
     private companion object {

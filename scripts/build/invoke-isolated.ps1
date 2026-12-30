@@ -60,8 +60,8 @@ $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
 $outPath = Join-Path $LogDirectory "run-$stamp.out.log"
 $errPath = Join-Path $LogDirectory "run-$stamp.err.log"
 # Created up front: the reader opens them on its first poll, which can come before the child writes a byte.
-New-Item -ItemType File -Path $outPath -Force | Out-Null
-New-Item -ItemType File -Path $errPath -Force | Out-Null
+Write-FileDoBytes -Path $outPath -Bytes ([byte[]]@())
+Write-FileDoBytes -Path $errPath -Bytes ([byte[]]@())
 
 # The running interpreter, not the name 'pwsh': a.ps1 may have been started by an absolute path or a shim.
 $pwshExe = Get-FileDoProcessPath -ProcessId $PID
@@ -117,27 +117,28 @@ catch {
 $offsets = @{ $outPath = 0L; $errPath = 0L }
 
 function Write-NewText {
-    param([string]$Path, [switch]$ToErrorStream)
-    if (-not (Test-Path -LiteralPath $Path)) { return }
-    # ReadWrite sharing: the child holds the same file open for writing for its whole life.
-    $stream = [System.IO.File]::Open($Path, 'Open', 'Read', 'ReadWrite')
-    try {
-        if ($stream.Length -le $offsets[$Path]) { return }
-        [void]$stream.Seek($offsets[$Path], 'Begin')
-        $reader = New-Object System.IO.StreamReader($stream)
-        $text = $reader.ReadToEnd()
-        $offsets[$Path] = $stream.Length
-        if ($text) {
-            if ($ToErrorStream) { [Console]::Error.Write($text) } else { [Console]::Out.Write($text) }
-        }
+    param([string]$Path, [switch]$ToErrorStream, [switch]$NoStat)
+    if (-not (Test-FileDoPath -Path $Path)) { return }
+    # The child holds the same file open for writing for its whole life; the helper reads shared.
+    $bytes = Read-FileDoBytes -Path $Path -Offset $offsets[$Path] -NoStat:$NoStat
+    if ($bytes.Length -eq 0) { return }
+    $offsets[$Path] += $bytes.Length
+    $reader = [System.IO.StreamReader]::new([System.IO.MemoryStream]::new($bytes))
+    $text = $reader.ReadToEnd()
+    if ($text) {
+        if ($ToErrorStream) { [Console]::Error.Write($text) } else { [Console]::Out.Write($text) }
     }
-    finally { $stream.Dispose() }
 }
 
+$ticks = 0
 while (-not $proc.HasExited) {
-    Write-NewText -Path $outPath
-    Write-NewText -Path $errPath -ToErrorStream
-    Start-Sleep -Milliseconds 200
+    Write-NewText -Path $outPath -NoStat:($ticks -gt 0)
+    Write-NewText -Path $errPath -ToErrorStream -NoStat:($ticks -gt 0)
+    # One statistics row per run, not one per tick.
+    $tick = [Diagnostics.Stopwatch]::StartNew()
+    [void](Wait-FileDoPid -ProcessId $proc.Id -Timeout '200ms' -NoStat:($ticks++ -gt 0))
+    # A refused or failed wait answers at once: keep the poll from spinning.
+    if (-not $proc.HasExited -and $tick.ElapsedMilliseconds -lt 100) { Wait-FileDoDuration '200ms' }
 }
 
 # The child can write between the last poll and its exit; flush once more after the wait.

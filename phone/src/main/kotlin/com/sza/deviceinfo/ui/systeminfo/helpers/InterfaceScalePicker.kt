@@ -29,7 +29,7 @@ object InterfaceScalePicker {
                     activity.recreate()
                 }
             }
-            .setNegativeButton(android.R.string.cancel, null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 }

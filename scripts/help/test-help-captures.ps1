@@ -29,7 +29,7 @@ $gate = Join-Path $PSScriptRoot 'check-help-captures.ps1'
 $render = Join-Path $PSScriptRoot 'render-help.ps1'
 $driver = Join-Path $PSScriptRoot 'capture-help.ps1'
 $tree = Join-Path $Root 'temp/S0032/selftest'
-if (Test-Path -LiteralPath $tree) { Remove-FileDoItem -Path $tree -Permanent }
+if (Test-FileDoPath -Path $tree) { Remove-FileDoItem -Path $tree -Permanent }
 New-FileDoDirectory -Path $tree
 
 $copies = @(
@@ -135,6 +135,11 @@ Assert-That 'a textRefAny locator matches whichever name the control carries' ((
 $beforePin = ConvertTo-PinPosition -Bounds @(560, 600, 800, 660) -ScreenWidth 1000 -ScreenHeight 2000 -Before
 Assert-That 'a pin placed before a title stands half a pin left of it' ($beforePin.x -eq 53.8 -and $beforePin.y -eq 31.5) "got $($beforePin.x),$($beforePin.y)"
 Assert-That 'a pin placed before a title at the edge stays inside the picture' ((ConvertTo-PinPosition -Bounds @(0, 600, 200, 660) -ScreenWidth 1000 -ScreenHeight 2000 -Before).x -eq 2.2)
+Assert-That 'a right-inset pin on a plain menu row sits clear of the label and edge' ((ConvertTo-PinPosition -Bounds @(583, 600, 1034, 660) -ScreenWidth 1080 -ScreenHeight 2424 -RightInsetPercent 8).x -eq 87.74)
+Assert-That 'a right-inset pin on a checkable or submenu row clears the trailing control' ((ConvertTo-PinPosition -Bounds @(583, 600, 929, 660) -ScreenWidth 1080 -ScreenHeight 2424 -RightInsetPercent 8).x -eq 78.02)
+Assert-That 'a right-inset pin takes precedence over -Before and -BeforeOffsetPercent' ((ConvertTo-PinPosition -Bounds @(583, 600, 1034, 660) -ScreenWidth 1080 -ScreenHeight 2424 -Before -BeforeOffsetPercent 8 -RightInsetPercent 8).x -eq 87.74)
+Assert-That 'a -Before pin with -BeforeOffsetPercent clears a wide menu label' ((ConvertTo-PinPosition -Bounds @(583, 600, 1034, 660) -ScreenWidth 1080 -ScreenHeight 2424 -Before -BeforeOffsetPercent 8).x -eq 45.98)
+Assert-That 'a -Before pin with -BeforeOffsetPercent clamps at the left edge' ((ConvertTo-PinPosition -Bounds @(40, 600, 200, 660) -ScreenWidth 1080 -ScreenHeight 2424 -Before -BeforeOffsetPercent 8).x -eq 2.2)
 
 Write-Host 'Input hash'
 $systemRecipe = $recipes.pages['system-info']
@@ -142,18 +147,18 @@ $h1 = (Get-CaptureInputHash -Root $tree -Recipe $systemRecipe -Locale en).Hash
 Assert-That 'the hash is the same twice' ($h1 -eq (Get-CaptureInputHash -Root $tree -Recipe $systemRecipe -Locale en).Hash)
 Assert-That 'the locales differ (each has its own strings)' ($h1 -ne (Get-CaptureInputHash -Root $tree -Recipe $systemRecipe -Locale ru).Hash)
 $layoutFile = Get-FileDoList -Path (Join-Path $tree 'phone/src/main/res/layout') -Depth 1 | Select-Object -First 1
-$layoutBytes = [System.IO.File]::ReadAllBytes($layoutFile.FullName)
-$crlf = $utf8.GetBytes(([System.IO.File]::ReadAllText($layoutFile.FullName) -replace "`r?`n", "`r`n"))
-[System.IO.File]::WriteAllBytes($layoutFile.FullName, $crlf)
+$layoutBytes = ([byte[]](Read-FileDoBytes -Path ($layoutFile.FullName)))
+$crlf = $utf8.GetBytes(((Read-FileDoText -Path ($layoutFile.FullName)) -replace "`r?`n", "`r`n"))
+Write-FileDoBytes -Path ($layoutFile.FullName) -Bytes ($crlf)
 Assert-That 'line endings do not change the hash' ($h1 -eq (Get-CaptureInputHash -Root $tree -Recipe $systemRecipe -Locale en).Hash)
-[System.IO.File]::WriteAllBytes($layoutFile.FullName, $layoutBytes + $utf8.GetBytes('<!-- changed -->'))
+Write-FileDoBytes -Path ($layoutFile.FullName) -Bytes ($layoutBytes + $utf8.GetBytes('<!-- changed -->'))
 Assert-That 'a change to a layout changes the hash' ($h1 -ne (Get-CaptureInputHash -Root $tree -Recipe $systemRecipe -Locale en).Hash)
-[System.IO.File]::WriteAllBytes($layoutFile.FullName, $layoutBytes)
+Write-FileDoBytes -Path ($layoutFile.FullName) -Bytes ($layoutBytes)
 $ruStrings = Get-FileDoList -Path (Join-Path $tree 'phone/src/main/res/values-ru') -Name 'strings*.xml' -Depth 1 | Select-Object -First 1
-$ruBytes = [System.IO.File]::ReadAllBytes($ruStrings.FullName)
-[System.IO.File]::WriteAllBytes($ruStrings.FullName, $ruBytes + $utf8.GetBytes('<!-- changed -->'))
+$ruBytes = ([byte[]](Read-FileDoBytes -Path ($ruStrings.FullName)))
+Write-FileDoBytes -Path ($ruStrings.FullName) -Bytes ($ruBytes + $utf8.GetBytes('<!-- changed -->'))
 Assert-That 'a Russian string does not stale the English capture' ($h1 -eq (Get-CaptureInputHash -Root $tree -Recipe $systemRecipe -Locale en).Hash)
-[System.IO.File]::WriteAllBytes($ruStrings.FullName, $ruBytes)
+Write-FileDoBytes -Path ($ruStrings.FullName) -Bytes ($ruBytes)
 $emptyRecipe = @{ inputs = @{ roots = @('phone/src/main/res'); include = @('^nothing-matches$') } }
 Assert-That 'a recipe whose inputs match no file is refused' ($(try { [void](Get-CaptureInputHash -Root $tree -Recipe $emptyRecipe -Locale en); $false } catch { $true }))
 
@@ -206,9 +211,9 @@ Assert-That 'the records file holds 3 locales for each of the 2 pages' (@($recor
 
 $run = Invoke-Tool $render @{ Root = $tree }
 Assert-That 'render writes the pages with the figure' ($run.Code -eq 0) $run.Output
-$phoneEn = [System.IO.File]::ReadAllText((Join-Path $tree 'phone/src/main/assets/help/en/system-info.html'))
-$phoneRu = [System.IO.File]::ReadAllText((Join-Path $tree 'phone/src/main/assets/help/ru/system-info.html'))
-$watchEn = [System.IO.File]::ReadAllText((Join-Path $tree 'phone/src/main/assets/help/en/watch-system-info.html'))
+$phoneEn = (Read-FileDoText -Path ((Join-Path $tree 'phone/src/main/assets/help/en/system-info.html')))
+$phoneRu = (Read-FileDoText -Path ((Join-Path $tree 'phone/src/main/assets/help/ru/system-info.html')))
+$watchEn = (Read-FileDoText -Path ((Join-Path $tree 'phone/src/main/assets/help/en/watch-system-info.html')))
 Assert-That 'the figure comes before the order list and carries both theme images and the frame width' ($phoneEn.IndexOf('<figure class="shot">') -gt 0 -and $phoneEn.IndexOf('<figure') -lt $phoneEn.IndexOf('class="order"') -and $phoneEn.Contains('class="on-dark" src="system-info-dark.png" width="54" height="120"') -and $phoneEn.Contains('class="on-light" src="system-info-light.png"') -and $phoneEn.Contains('max-width:54px'))
 Assert-That 'every shown part has a pin linked to its entry, in marker order, and the absent ones have none' (([regex]::Matches($phoneEn, 'class="pin"')).Count -eq 9 -and $phoneEn.Contains('href="#copy" aria-label="1, ') -and $phoneEn.Contains('class="pin" style="--x:') -and -not ($phoneEn -match 'class="pin"[^>]*href="#(share|notifications)"') -and $phoneEn.Contains('id="notifications"'))
 $figures = @([regex]::Matches($phoneEn, '(?s)<figure class="shot".*?</figure>') | ForEach-Object { $_.Value })
@@ -217,17 +222,17 @@ Assert-That 'each pin stands on the picture that shows its part' ($figures[0].Co
 Assert-That 'each alt text names the surface and the parts pinned on that picture; the second theme image has an empty alt' ($figures[0] -match 'alt="The [^"]+ window with its parts numbered: 5 ' -and $figures[1] -match 'alt="The [^"]+ window with its overflow menu open and its entries numbered: 1 ' -and $phoneEn.Contains('class="on-light" src="system-info-light.png" width="54" height="120" alt=""'))
 Assert-That 'the Russian page carries the Russian words and the same pins' ($phoneRu.Contains('Окно «') -and $phoneRu.Contains('Демонстрационные данные') -and $phoneRu.Contains('уведомления выключены') -and ([regex]::Matches($phoneRu, 'class="pin"')).Count -eq 9)
 Assert-That 'the watch page has one plain image (the watch has one theme) and the screen caption' ($watchEn.Contains('<img src="watch-system-info-dark.png" width="45" height="45"') -and -not $watchEn.Contains('on-light') -and $watchEn.Contains('part of the screen') -and ([regex]::Matches($watchEn, 'class="pin"')).Count -eq 5)
-Assert-That 'the footer carries the version and the capture date' ($phoneEn.Contains('Captured against DeviceInfo 9.9.9, 2026-11-14.') -and [System.IO.File]::ReadAllText((Join-Path $tree 'site/help/uk/system-info.html')).Contains('Знімок екрана зроблено в DeviceInfo 9.9.9, 2026-11-14.'))
+Assert-That 'the footer carries the version and the capture date' ($phoneEn.Contains('Captured against DeviceInfo 9.9.9, 2026-11-14.') -and (Read-FileDoText -Path ((Join-Path $tree 'site/help/uk/system-info.html'))).Contains('Знімок екрана зроблено в DeviceInfo 9.9.9, 2026-11-14.'))
 $sameBytes = $true
 foreach ($name in 'system-info-dark', 'system-info-light', 'system-info-menu-dark', 'system-info-menu-light') {
-    $inApp = [System.IO.File]::ReadAllBytes((Join-Path $tree "phone/src/main/assets/help/ru/$name.png"))
-    $onSite = [System.IO.File]::ReadAllBytes((Join-Path $tree "site/help/ru/$name.png"))
-    if (-not [System.Linq.Enumerable]::SequenceEqual([byte[]]$inApp, [byte[]]$onSite)) { $sameBytes = $false }
+    $inApp = Get-FileDoSha256 -Path (Join-Path $tree "phone/src/main/assets/help/ru/$name.png")
+    $onSite = Get-FileDoSha256 -Path (Join-Path $tree "site/help/ru/$name.png")
+    if ($inApp -cne $onSite) { $sameBytes = $false }
 }
 Assert-That 'the images are render targets: the same bytes in the app and on the site' $sameBytes
-Assert-That 'the index page does not carry a capture' (-not [System.IO.File]::ReadAllText((Join-Path $tree 'phone/src/main/assets/help/en/index.html')).Contains('Captured against'))
+Assert-That 'the index page does not carry a capture' (-not (Read-FileDoText -Path ((Join-Path $tree 'phone/src/main/assets/help/en/index.html'))).Contains('Captured against'))
 Assert-That 'render -Check passes on what render wrote' ((Invoke-Tool $render @{ Root = $tree; Check = $true }).Code -eq 0)
-[System.IO.File]::WriteAllBytes((Join-Path $tree 'site/help/en/stray.png'), @(1, 2, 3))
+Write-FileDoBytes -Path ((Join-Path $tree 'site/help/en/stray.png')) -Bytes (@(1, 2, 3))
 $stray = Invoke-Tool $render @{ Root = $tree; Check = $true }
 Assert-That 'render -Check refuses a picture the generator does not own' ($stray.Code -eq 1 -and $stray.Output -match 'not owned by the generator: site/help/en/stray\.png')
 Remove-FileDoItem -Path (Join-Path $tree 'site/help/en/stray.png') -Permanent
@@ -255,12 +260,12 @@ Write-Host 'Freshness gate'
 $first = Invoke-Tool $gate @{ Root = $tree }
 Assert-That 'absent parts that the baseline does not accept fail the gate' ($first.Code -eq 1 -and $first.Output -match "absent: system-info/en does not show element 'share'" -and $first.Output -match "absent: watch-system-info/uk does not show element 'help-row'")
 $written = Invoke-Tool $gate @{ Root = $tree; WriteBaseline = $true }
-Assert-That 'the first adoption writes the baseline' ($written.Code -eq 0 -and (Test-Path -LiteralPath (Join-Path $tree 'scripts/help/captures/absent-baseline.json')))
+Assert-That 'the first adoption writes the baseline' ($written.Code -eq 0 -and (Test-FileDoPath -Path (Join-Path $tree 'scripts/help/captures/absent-baseline.json')))
 $clean = Invoke-Tool $gate @{ Root = $tree; ExpectVersion = '9.9.9' }
 Assert-That 'with the baseline the gate passes and says rung 2 is held' ($clean.Code -eq 0 -and $clean.Output -match 'help-captures: PASS \(6 record\(s\) current, rung 2 held in the static form\)') $clean.Output
 Assert-That 'another expected version fails' ((Invoke-Tool $gate @{ Root = $tree; ExpectVersion = '1.0.0' }).Output -match 'was captured against 9\.9\.9, expected 1\.0\.0')
 
-[System.IO.File]::WriteAllBytes($layoutFile.FullName, $layoutBytes + $utf8.GetBytes('<!-- changed -->'))
+Write-FileDoBytes -Path ($layoutFile.FullName) -Bytes ($layoutBytes + $utf8.GetBytes('<!-- changed -->'))
 $stale = Invoke-Tool $gate @{ Root = $tree }
 Assert-That 'a layout changed after the capture makes the phone records stale and not the watch''s' ($stale.Code -eq 1 -and $stale.Output -match 'stale: system-info/en' -and $stale.Output -match 'stale: system-info/uk' -and $stale.Output -notmatch 'stale: watch-system-info')
 $carryPath = Join-Path $tree 'scripts/help/captures/carry-forward.json'
@@ -272,63 +277,63 @@ $attest = foreach ($pageId in $pages.Keys) {
             changedInputs = @($layoutFile.Name); reason = 'fixture: a comment no screen shows'; date = '2026-12-17' }
     }
 }
-[System.IO.File]::WriteAllText($carryPath, ([ordered]@{ schemaVersion = 1; attestations = @($attest) } | ConvertTo-Json -Depth 6), $utf8)
+Write-FileDoText -Path ($carryPath) -Text (([ordered]@{ schemaVersion = 1; attestations = @($attest) } | ConvertTo-Json -Depth 6))
 $carried = Invoke-Tool $gate @{ Root = $tree; ExpectVersion = '9.9.10' }
 Assert-That 'a carry-forward bound to the current input hash clears the stale records and covers its target version (DEVINF-0123)' ($carried.Code -eq 0 -and $carried.Output -match 'help-captures: PASS \(6 record\(s\) current, 6 by carry-forward attestation') $carried.Output
 Assert-That 'a carry-forward does not cover another target version' ((Invoke-Tool $gate @{ Root = $tree; ExpectVersion = '9.9.11' }).Output -match 'was captured against 9\.9\.9, expected 9\.9\.11')
-[System.IO.File]::WriteAllBytes($layoutFile.FullName, $layoutBytes + $utf8.GetBytes('<!-- changed again -->'))
+Write-FileDoBytes -Path ($layoutFile.FullName) -Bytes ($layoutBytes + $utf8.GetBytes('<!-- changed again -->'))
 $lapsed = Invoke-Tool $gate @{ Root = $tree; ExpectVersion = '9.9.10' }
 Assert-That 'a further change to a hashed input lapses the carry-forward of the phone records only' ($lapsed.Code -eq 1 -and $lapsed.Output -match 'stale: system-info/en .*no longer holds' -and $lapsed.Output -notmatch 'watch-system-info/en') $lapsed.Output
 $broken = @($attest); $broken[0]['reason'] = ''
-[System.IO.File]::WriteAllText($carryPath, ([ordered]@{ schemaVersion = 1; attestations = $broken } | ConvertTo-Json -Depth 6), $utf8)
+Write-FileDoText -Path ($carryPath) -Text (([ordered]@{ schemaVersion = 1; attestations = $broken } | ConvertTo-Json -Depth 6))
 Assert-That 'a carry-forward without its reason fails the gate' ((Invoke-Tool $gate @{ Root = $tree }).Output -match "carry-forward #1 \(.*\): missing 'reason'")
 Remove-FileDoItem -Path $carryPath -Permanent
-[System.IO.File]::WriteAllBytes($layoutFile.FullName, $layoutBytes)
-[System.IO.File]::WriteAllBytes($ruStrings.FullName, $ruBytes + $utf8.GetBytes('<!-- changed -->'))
+Write-FileDoBytes -Path ($layoutFile.FullName) -Bytes ($layoutBytes)
+Write-FileDoBytes -Path ($ruStrings.FullName) -Bytes ($ruBytes + $utf8.GetBytes('<!-- changed -->'))
 $staleRu = Invoke-Tool $gate @{ Root = $tree }
 Assert-That 'a Russian string stales only the Russian records' ($staleRu.Code -eq 1 -and $staleRu.Output -match 'stale: system-info/ru' -and $staleRu.Output -notmatch 'stale: system-info/en' -and $staleRu.Output -notmatch 'stale: system-info/uk')
-[System.IO.File]::WriteAllBytes($ruStrings.FullName, $ruBytes)
+Write-FileDoBytes -Path ($ruStrings.FullName) -Bytes ($ruBytes)
 
 $imagePath = Join-Path $tree 'scripts/help/captures/system-info/uk-light.png'
-$imageBytes = [System.IO.File]::ReadAllBytes($imagePath)
+$imageBytes = ([byte[]](Read-FileDoBytes -Path ($imagePath)))
 New-TestPng $imagePath 54 120 ([System.Drawing.Color]::Red)
 Assert-That 'an image changed after the capture fails the gate' ((Invoke-Tool $gate @{ Root = $tree }).Output -match 'system-info/uk-light\.png differs from the hash of the record')
-[System.IO.File]::WriteAllBytes($imagePath, $imageBytes)
+Write-FileDoBytes -Path ($imagePath) -Bytes ($imageBytes)
 $menuImagePath = Join-Path $tree 'scripts/help/captures/system-info/uk-light-menu.png'
-$menuImageBytes = [System.IO.File]::ReadAllBytes($menuImagePath)
+$menuImageBytes = ([byte[]](Read-FileDoBytes -Path ($menuImagePath)))
 New-TestPng $menuImagePath 54 120 ([System.Drawing.Color]::Red)
 Assert-That 'a menu picture changed after the capture fails the gate' ((Invoke-Tool $gate @{ Root = $tree }).Output -match 'system-info/uk-light-menu\.png differs from the hash of the record')
-[System.IO.File]::WriteAllBytes($menuImagePath, $menuImageBytes)
+Write-FileDoBytes -Path ($menuImagePath) -Bytes ($menuImageBytes)
 Remove-FileDoItem -Path (Join-Path $tree 'scripts/help/captures/watch-system-info/en-dark.png') -Permanent
 Assert-That 'a missing image fails the gate' ((Invoke-Tool $gate @{ Root = $tree }).Output -match 'has no image scripts/help/captures/watch-system-info/en-dark\.png')
-[System.IO.File]::WriteAllBytes((Join-Path $tree 'scripts/help/captures/watch-system-info/en-dark.png'), [System.IO.File]::ReadAllBytes($watchPng))
+Write-FileDoBytes -Path ((Join-Path $tree 'scripts/help/captures/watch-system-info/en-dark.png')) -Bytes (([byte[]](Read-FileDoBytes -Path ($watchPng))))
 
 $recordsPath = Join-Path $tree 'scripts/help/captures/captures.json'
-$recordsText = [System.IO.File]::ReadAllText($recordsPath)
-$sentinel = ((Get-Content -LiteralPath (Join-Path $tree 'gradle.properties') | Where-Object { $_ -match '^\s*deviceinfo\.sentinel\.versionName' }) -split '=', 2)[1].Trim()
-[System.IO.File]::WriteAllText($recordsPath, $recordsText.Replace('"version": "9.9.9"', "`"version`": `"$sentinel`""), $utf8)
+$recordsText = (Read-FileDoText -Path ($recordsPath))
+$sentinel = ((Read-FileDoLines -Path (Join-Path $tree 'gradle.properties') | Where-Object { $_ -match '^\s*deviceinfo\.sentinel\.versionName' }) -split '=', 2)[1].Trim()
+Write-FileDoText -Path ($recordsPath) -Text ($recordsText.Replace('"version": "9.9.9"', "`"version`": `"$sentinel`""))
 Assert-That 'a record carrying the build sentinel as its version fails the gate' ((Invoke-Tool $gate @{ Root = $tree }).Output -match 'carries the build sentinel')
-[System.IO.File]::WriteAllText($recordsPath, $recordsText, $utf8)
+Write-FileDoText -Path ($recordsPath) -Text ($recordsText)
 
 $baselinePath = Join-Path $tree 'scripts/help/captures/absent-baseline.json'
-$baselineText = [System.IO.File]::ReadAllText($baselinePath)
-[System.IO.File]::WriteAllText($baselinePath, ($baselineText -replace '"notifications",\s*"share"', '"notifications", "share", "copy"'), $utf8)
+$baselineText = (Read-FileDoText -Path ($baselinePath))
+Write-FileDoText -Path ($baselinePath) -Text (($baselineText -replace '"notifications",\s*"share"', '"notifications", "share", "copy"'))
 Assert-That 'a baseline entry that is shown now fails the gate' ((Invoke-Tool $gate @{ Root = $tree }).Output -match "baseline: system-info/en lists 'copy' as absent")
-[System.IO.File]::WriteAllText($baselinePath, ($baselineText -replace '"notifications",\s*"share"', '"notifications"'), $utf8)
+Write-FileDoText -Path ($baselinePath) -Text (($baselineText -replace '"notifications",\s*"share"', '"notifications"'))
 Assert-That 'a part absent but missing from the baseline fails the gate' ((Invoke-Tool $gate @{ Root = $tree }).Output -match "does not show element 'share' and the baseline does not accept it")
 $grow = Invoke-Tool $gate @{ Root = $tree; WriteBaseline = $true }
 Assert-That 'the baseline may only fall: a regeneration that would grow it is refused' ($grow.Code -eq 1 -and $grow.Output -match 'the baseline may only fall')
-[System.IO.File]::WriteAllText($baselinePath, $baselineText, $utf8)
+Write-FileDoText -Path ($baselinePath) -Text ($baselineText)
 
 $parsed = $recordsText | ConvertFrom-Json -AsHashtable
 $parsed.records['system-info'].Remove('ru')
-[System.IO.File]::WriteAllText($recordsPath, ($parsed | ConvertTo-Json -Depth 10), $utf8)
+Write-FileDoText -Path ($recordsPath) -Text (($parsed | ConvertTo-Json -Depth 10))
 Assert-That 'a page with no record in one locale fails the gate' ((Invoke-Tool $gate @{ Root = $tree }).Output -match 'missing: no capture record for system-info/ru')
 $parsed = $recordsText | ConvertFrom-Json -AsHashtable
 $parsed.records['system-info']['en'].Remove('shots')
-[System.IO.File]::WriteAllText($recordsPath, ($parsed | ConvertTo-Json -Depth 10), $utf8)
+Write-FileDoText -Path ($recordsPath) -Text (($parsed | ConvertTo-Json -Depth 10))
 Assert-That 'a record without a picture the recipe asks for fails the gate' ((Invoke-Tool $gate @{ Root = $tree }).Output -match "system-info/en has no picture of the shot 'menu'")
-[System.IO.File]::WriteAllText($recordsPath, $recordsText, $utf8)
+Write-FileDoText -Path ($recordsPath) -Text ($recordsText)
 Assert-That 'the clean tree passes again after every repair' ((Invoke-Tool $gate @{ Root = $tree }).Code -eq 0)
 
 Remove-FileDoItem -Path $recordsPath -Permanent
@@ -343,16 +348,28 @@ $dry = Invoke-Tool $driver @{ Root = $tree; DryRun = $true }
 Assert-That 'the dry run plans both pages and touches no device' ($dry.Code -eq 0 -and $dry.Output -match 'capture-help: DRY RUN ok \(2 page' -and $dry.Output -match 'element help: id action_help')
 Assert-That 'the dry run plans the menu picture with its locators' ($dry.Output -match 'shot menu: 3 step\(s\), proof sysinfo_action_interface_size, revoked android\.permission\.POST_NOTIFICATIONS' -and $dry.Output -match 'element expand-collapse: textRefAny sysinfo_action_expand_all\+sysinfo_action_collapse_all')
 $recipePath = Join-Path $tree 'scripts/help/capture-recipes.json'
-$recipeText = [System.IO.File]::ReadAllText($recipePath)
-[System.IO.File]::WriteAllText($recipePath, $recipeText.Replace('"copy": { "by": "textRef", "value": "copy" },', '"ghost": { "by": "textRef", "value": "copy" },'), $utf8)
+$recipeText = (Read-FileDoText -Path ($recipePath))
+Write-FileDoText -Path ($recipePath) -Text ($recipeText.Replace('"copy": { "by": "textRef", "value": "copy" },', '"ghost": { "by": "textRef", "value": "copy" },'))
 $ghost = Invoke-Tool $driver @{ Root = $tree; DryRun = $true }
 Assert-That 'a further picture that locates a part the page lacks is refused' ($ghost.Code -eq 1 -and $ghost.Output -match "shot 'menu' of page 'system-info' locates 'ghost', which is not an element of the page")
-[System.IO.File]::WriteAllText($recipePath, $recipeText, $utf8)
-[System.IO.File]::WriteAllText($recipePath, $recipeText.Replace('"help": { "by": "id", "value": "action_help" }', '"ignored": { "by": "id", "value": "action_help" }'), $utf8)
+Write-FileDoText -Path ($recipePath) -Text ($recipeText)
+Write-FileDoText -Path ($recipePath) -Text ($recipeText.Replace('"help": { "by": "id", "value": "action_help" }', '"ignored": { "by": "id", "value": "action_help" }'))
 $broken = Invoke-Tool $driver @{ Root = $tree; DryRun = $true }
 Assert-That 'a recipe that leaves an element without a locator is refused' ($broken.Code -eq 1 -and $broken.Output -match "element 'help' has no locator")
-[System.IO.File]::WriteAllText($recipePath, $recipeText, $utf8)
-[System.IO.File]::WriteAllBytes((Join-Path $tree 'adb.exe'), @(0))
+Write-FileDoText -Path ($recipePath) -Text ($recipeText)
+Write-FileDoText -Path ($recipePath) -Text ($recipeText.Replace('"copy": 8,', '"help": 8,'))
+$badShotInsetTarget = Invoke-Tool $driver @{ Root = $tree; DryRun = $true }
+Assert-That 'a shot pinRightInset naming an element the shot does not locate is refused' ($badShotInsetTarget.Code -eq 1 -and $badShotInsetTarget.Output -match "shot 'menu' of page 'system-info' pinRightInset names 'help', which the shot does not locate")
+Write-FileDoText -Path ($recipePath) -Text ($recipeText)
+Write-FileDoText -Path ($recipePath) -Text ($recipeText.Replace('"copy": 8,', '"copy": 120,'))
+$badShotInsetRange = Invoke-Tool $driver @{ Root = $tree; DryRun = $true }
+Assert-That 'a shot pinRightInset outside 0..100 is refused' ($badShotInsetRange.Code -eq 1 -and $badShotInsetRange.Output -match "shot 'menu' of page 'system-info' pinRightInset for 'copy' must be a number in 0..100")
+Write-FileDoText -Path ($recipePath) -Text ($recipeText)
+Write-FileDoText -Path ($recipePath) -Text ($recipeText.Replace('"pin": "before",', ''))
+$badShotBeforeOffset = Invoke-Tool $driver @{ Root = $tree; DryRun = $true }
+Assert-That 'a shot pinBeforeOffset without pin before is refused' ($badShotBeforeOffset.Code -eq 1 -and $badShotBeforeOffset.Output -match "shot 'menu' of page 'system-info' pinBeforeOffset requires pin 'before'")
+Write-FileDoText -Path ($recipePath) -Text ($recipeText)
+Write-FileDoBytes -Path ((Join-Path $tree 'adb.exe')) -Bytes (@(0))
 $noSerial = Invoke-Tool $driver @{ Root = $tree; Adb = (Join-Path $tree 'adb.exe') }
 Assert-That 'a real run without a device serial is refused before any device is touched' ($noSerial.Code -eq 1 -and $noSerial.Output -match 'pass -PhoneSerial' -and $noSerial.Output -match 'nothing was written')
 
@@ -360,7 +377,7 @@ $fakeAdb = Join-Path $tree 'fake-adb.ps1'
 $fakeLog = Join-Path $tree 'fake-adb.log'
 $fakeXml = Join-Path $tree 'fake-start.xml'
 $startXml = "<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation=`"0`"><node index=`"0`" text=`"$titleEn`" resource-id=`"com.sza.deviceinfo.debug:id/toolbar_title`" content-desc=`"`" clickable=`"false`" bounds=`"[0,0][1080,200]`" /></hierarchy>"
-[System.IO.File]::WriteAllText($fakeXml, $startXml, $utf8)
+Write-FileDoText -Path ($fakeXml) -Text ($startXml)
 $fakeAdbCode = @'
 param([Parameter(ValueFromRemainingArguments = $true)][string[]] $Rest)
 $cmd = ($Rest -join ' ')
@@ -393,16 +410,16 @@ if ($cmd -match 'pull /sdcard/deviceinfo-help-dump\.xml (.+)$') {
 }
 exit 0
 '@
-[System.IO.File]::WriteAllText($fakeAdb, $fakeAdbCode.Replace("`r`n", "`n") + "`n", $utf8)
-function Start-Sleep { param([int] $Seconds, [int] $Milliseconds) }
+Write-FileDoText -Path ($fakeAdb) -Text ($fakeAdbCode.Replace("`r`n", "`n") + "`n")
+function Wait-WalkPause { }
 try {
     $env:DEVINF_FAKE_LOG = $fakeLog
     $env:DEVINF_FAKE_XML = $fakeXml
     $env:DEVINF_FAKE_DUMP_ERR = 'ERROR: null root node returned by UiTestAutomationBridge.'
-    if (Test-Path -LiteralPath $fakeLog) { Remove-FileDoItem -Path $fakeLog -Permanent }
-    if (Test-Path -LiteralPath "$fakeLog.dumps") { Remove-FileDoItem -Path "$fakeLog.dumps" -Permanent }
+    if (Test-FileDoPath -Path $fakeLog) { Remove-FileDoItem -Path $fakeLog -Permanent }
+    if (Test-FileDoPath -Path "$fakeLog.dumps") { Remove-FileDoItem -Path "$fakeLog.dumps" -Permanent }
     $dumpErr = Invoke-Tool $driver @{ Root = $tree; Adb = $fakeAdb; PhoneSerial = 'fake'; ProductVersion = '9.9.9'; Page = @('system-info'); Locale = @('en'); NoInstall = $true }
-    $logText = [System.IO.File]::ReadAllText($fakeLog)
+    $logText = (Read-FileDoText -Path ($fakeLog))
     Assert-That 'a uiautomator ERROR with exit 0 is carried into the failure and names the step' ($dumpErr.Code -eq 1 -and $dumpErr.Output -match 'step 1 \(tap id csh_toggleRow\)' -and $dumpErr.Output -match 'ERROR: null root node returned by UiTestAutomationBridge\.' -and $dumpErr.Output -match 'nothing was written') $dumpErr.Output
     Assert-That 'the driver disables global animations and restores each saved scale in finally' ($logText -match 'settings put global window_animation_scale 0' -and $logText -match 'settings put global window_animation_scale 1\.0' -and $logText -match 'settings delete global transition_animation_scale' -and $logText -match 'settings put global animator_duration_scale 1\.5') $logText
 
@@ -412,7 +429,7 @@ try {
     $pullErr = Invoke-Tool $driver @{ Root = $tree; Adb = $fakeAdb; PhoneSerial = 'fake'; ProductVersion = '9.9.9'; Page = @('system-info'); Locale = @('en'); NoInstall = $true }
     Assert-That 'a pull failure with no ERROR token still carries what uiautomator dump printed' ($pullErr.Code -eq 1 -and $pullErr.Output -match 'uiautomator dump exit 0: unexpected uiautomator message') $pullErr.Output
 } finally {
-    Remove-Item function:Start-Sleep -ErrorAction SilentlyContinue
+    Remove-Item function:Wait-WalkPause -ErrorAction SilentlyContinue
     Remove-Item Env:DEVINF_FAKE_LOG, Env:DEVINF_FAKE_XML, Env:DEVINF_FAKE_DUMP_ERR -ErrorAction SilentlyContinue
 }
 

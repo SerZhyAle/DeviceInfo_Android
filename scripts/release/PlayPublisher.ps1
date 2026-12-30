@@ -47,8 +47,8 @@ function Get-PlayProp($Object, [string] $Name) {
 }
 
 function Read-PlayJsonFile([string] $Path, [string] $What) {
-    if (-not $Path -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) { Stop-Play 'input-missing' "$What is missing ($Path)" }
-    try { return (Get-Content -LiteralPath $Path -Raw -Encoding utf8 | ConvertFrom-Json) }
+    if (-not $Path -or -not (Test-FileDoPath -Path $Path -PathType Leaf)) { Stop-Play 'input-missing' "$What is missing ($Path)" }
+    try { return (Read-FileDoText -Path $Path | ConvertFrom-Json) }
     catch { Stop-Play 'input-invalid' "$What is not valid JSON ($Path)" }
 }
 
@@ -76,7 +76,7 @@ function Test-PlayInsideRepository([string] $Path) {
     if ($Path.StartsWith($repo, [StringComparison]::OrdinalIgnoreCase)) { return $true }
     $dir = Split-Path -Parent $Path
     while ($dir) {
-        if (Test-Path -LiteralPath (Join-Path $dir '.git')) { return $true }
+        if (Test-FileDoPath -Path (Join-Path $dir '.git')) { return $true }
         $parent = Split-Path -Parent $dir
         if ($parent -eq $dir) { break }
         $dir = $parent
@@ -88,10 +88,10 @@ function Test-PlayInsideRepository([string] $Path) {
 
 # Every bundle row of section 5 whose track cell names a track: the evidence of an accepted prior artifact (8C).
 function Read-PlayPriorArtifacts([string] $RecordPath) {
-    if (-not (Test-Path -LiteralPath $RecordPath -PathType Leaf)) { Stop-Play 'input-missing' "the release record is missing ($RecordPath)" }
+    if (-not (Test-FileDoPath -Path $RecordPath -PathType Leaf)) { Stop-Play 'input-missing' "the release record is missing ($RecordPath)" }
     $inSection = $false
     $rows = [System.Collections.Generic.List[object]]::new()
-    foreach ($line in Get-Content -LiteralPath $RecordPath -Encoding utf8) {
+    foreach ($line in Read-FileDoLines -Path $RecordPath) {
         if ($line -match '^##\s+(\d+)\.') { $inSection = ($Matches[1] -eq '5'); continue }
         if (-not $inSection -or $line -notmatch '^\s*\|') { continue }
         $cells = @($line.Trim().Trim('|') -split '\|' | ForEach-Object { $_.Trim() -replace '`', '' })
@@ -120,7 +120,7 @@ function Test-PlayVersionCode([string] $VersionName, [string] $Family, [long] $C
 # The release folder holds: play-authorization.json (the owner's order), preflight.json (the written pre-flight PASS),
 # play-upload-<family>.json (check-play-upload.ps1 -VerdictOut), the release notes and the AABs it names.
 function Resolve-PlayRelease([string] $ReleaseDir) {
-    if (-not $ReleaseDir -or -not (Test-Path -LiteralPath $ReleaseDir -PathType Container)) { Stop-Play 'input-missing' "the release folder is missing ($ReleaseDir)" }
+    if (-not $ReleaseDir -or -not (Test-FileDoPath -Path $ReleaseDir -PathType Container)) { Stop-Play 'input-missing' "the release folder is missing ($ReleaseDir)" }
     $ReleaseDir = [IO.Path]::GetFullPath($ReleaseDir)
     $releaseHashes = Get-FileDoDirSha256Map -Path $ReleaseDir
     $authPath = Join-Path $ReleaseDir 'play-authorization.json'
@@ -148,7 +148,7 @@ function Resolve-PlayRelease([string] $ReleaseDir) {
     }
 
     $notesPath = Resolve-PlayReleaseFile $ReleaseDir ([string](Get-PlayProp $auth 'notes')) 'notes'
-    if (-not (Test-Path -LiteralPath $notesPath -PathType Leaf) -or (Get-PlayFileSha256 $notesPath $releaseHashes) -ne ([string](Get-PlayProp $auth 'notesSha256')).ToLowerInvariant()) {
+    if (-not (Test-FileDoPath -Path $notesPath -PathType Leaf) -or (Get-PlayFileSha256 $notesPath $releaseHashes) -ne ([string](Get-PlayProp $auth 'notesSha256')).ToLowerInvariant()) {
         Stop-Play 'notes' 'the release notes are missing or differ from the authorized hash (notesSha256)'
     }
     $notesDoc = Read-PlayJsonFile $notesPath 'the release notes'
@@ -170,7 +170,7 @@ function Resolve-PlayRelease([string] $ReleaseDir) {
             $family = [string](Get-PlayProp $a 'family')
             if (-not $script:PlayFamilyTracks.Contains($family)) { Stop-Play 'authorization-invalid' "unknown family '$family' (phone or wear)" }
             $file = Resolve-PlayReleaseFile $ReleaseDir ([string](Get-PlayProp $a 'file')) "the $family bundle"
-            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { Stop-Play 'artifact-missing' "the $family bundle is not in the release folder ($(Get-PlayProp $a 'file'))" }
+            if (-not (Test-FileDoPath -Path $file -PathType Leaf)) { Stop-Play 'artifact-missing' "the $family bundle is not in the release folder ($(Get-PlayProp $a 'file'))" }
             $sha = Get-PlayFileSha256 $file $releaseHashes
             if ($sha -ne ([string](Get-PlayProp $a 'sha256')).ToLowerInvariant()) { Stop-Play 'artifact-mismatch' "the $family bundle bytes differ from the authorized SHA-256" }
             $code = [long](Get-PlayProp $a 'versionCode')
@@ -212,7 +212,7 @@ function Resolve-PlayRelease([string] $ReleaseDir) {
 function Get-PlayKeyPath {
     $path = $env:SZA_PLAY_SERVICE_ACCOUNT_JSON
     if ([string]::IsNullOrWhiteSpace($path)) { Stop-Play 'key-missing' 'SZA_PLAY_SERVICE_ACCOUNT_JSON is not set' }
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { Stop-Play 'key-missing' 'SZA_PLAY_SERVICE_ACCOUNT_JSON names no file' }
+    if (-not (Test-FileDoPath -Path $path -PathType Leaf)) { Stop-Play 'key-missing' 'SZA_PLAY_SERVICE_ACCOUNT_JSON names no file' }
     $full = [IO.Path]::GetFullPath($path)
     if (Test-PlayInsideRepository $full) { Stop-Play 'key-location' 'the service account key sits inside a repository; move it outside every repository' }
     return $full
@@ -331,7 +331,7 @@ function ConvertTo-PlayBase64Url([byte[]] $Bytes) {
 
 # The service-account JWT bearer grant. The key content stays in this function: never printed, never written.
 function Get-PlayAccessToken([string] $KeyPath) {
-    try { $key = Get-Content -LiteralPath $KeyPath -Raw -Encoding utf8 | ConvertFrom-Json }
+    try { $key = Read-FileDoText -Path $KeyPath | ConvertFrom-Json }
     catch { Stop-Play 'key-invalid' 'the service account key file is not JSON' }
     $email = [string](Get-PlayProp $key 'client_email')
     $pem = [string](Get-PlayProp $key 'private_key')
@@ -462,7 +462,7 @@ function Invoke-PlayCommit([string] $EditId, [string] $Token) {
 
 function Write-PlayRecordFile([string] $ReleaseDir, [string] $Name, $Record) {
     $path = Join-Path $ReleaseDir $Name
-    $Record | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $path -Encoding utf8NoBOM
+    Write-FileDoText -Path $path -Text (($Record | ConvertTo-Json -Depth 10) + [Environment]::NewLine)
     return $path
 }
 
@@ -584,7 +584,7 @@ function Invoke-PlayPublisherMode {
         }
         if ($Mode -eq 'Publish') {
             $prior = Join-Path $plan.releaseDir 'play-publish.json'
-            if (Test-Path -LiteralPath $prior) {
+            if (Test-FileDoPath -Path $prior) {
                 $was = [string](Get-PlayProp (Read-PlayJsonFile $prior 'the earlier publish record') 'outcome')
                 if ($was -like 'committed-*' -or $was -eq 'indeterminate') { Stop-Play 'already-run' "this release already ran Publish with outcome '$was': a commit is never repeated; run ReadBack" }
             }

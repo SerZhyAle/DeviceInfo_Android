@@ -14,7 +14,8 @@
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $work = Join-Path ([IO.Path]::GetTempPath()) ('deviceinfo-ship-test-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
-$null = New-Item -ItemType Directory -Path $work
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'filedo-cli.ps1')
+New-FileDoDirectory -Path $work
 
 $savedEnv = @{ key = $env:SZA_PLAY_SERVICE_ACCOUNT_JSON; tier = $env:DEVICEINFO_TIER; claude = $env:CLAUDECODE }
 $script:PlayRepoRoot = $repoRoot
@@ -26,18 +27,6 @@ $baseNow = [datetimeoffset]::new(2026, 12, 1, 10, 0, 0, [TimeSpan]::FromHours(2)
 $script:PlayNow = $baseNow
 . (Join-Path $PSScriptRoot 'ShipRelease.ps1')
 . (Join-Path $PSScriptRoot 'VersionStamp.ps1')
-# Hashing and folders in process: a filedo process or a cmdlet pipeline per file takes this test over the fast tier.
-function Get-FileDoSha256([string] $Path, [switch] $Upper) {
-    $hex = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData([IO.File]::ReadAllBytes($Path)))
-    if ($Upper) { return $hex }
-    return $hex.ToLowerInvariant()
-}
-function Get-FileDoDirSha256Map([string] $Path) {
-    $map = @{}
-    foreach ($file in [IO.Directory]::GetFiles($Path)) { $map[$file] = Get-FileDoSha256 $file }
-    return $map
-}
-function New-FileDoDirectory([string] $Path) { $null = [IO.Directory]::CreateDirectory($Path) }
 . (Join-Path $PSScriptRoot '_play-sim.ps1')
 $script:ShipKeyPath = $keyFile
 $version = '2.61.1201.120'
@@ -59,7 +48,7 @@ $script:ShipGh = {
     }
     if ($script:GhCreateCode) { return [pscustomobject]@{ Code = $script:GhCreateCode; Output = 'tag v.. does not exist' } }
     $script:GhRelease = @{ isDraft = $false; url = 'https://github.test/release'; assets = @($GhArgs | Where-Object { $_ -match '\.apk(\.sha256)?$' } |
-                ForEach-Object { @{ name = (Split-Path -Leaf $_); digest = "sha256:$((Get-FileHash -LiteralPath $_).Hash.ToLowerInvariant())" } }) }
+                ForEach-Object { @{ name = (Split-Path -Leaf $_); digest = "sha256:$(Get-FileDoSha256 -Path $_)" } }) }
     return [pscustomobject]@{ Code = 0; Output = 'created' }
 }
 $script:ShipPlay = {
@@ -77,8 +66,8 @@ function Reset-Ship {
     $script:PlayRuns = [System.Collections.Generic.List[object]]::new()
     $script:Ledger = [System.Collections.Generic.List[string]]::new()
     Write-Record
-    Add-Content -LiteralPath $script:PlayRecordPath -Value @('', '### 8.2 Per-release record', '', '| Release | Order |', '| --- | --- |', '| - | - |')
-    [IO.File]::WriteAllText($script:ShipChangelogPath, "# Changelog`r`n`r`n## [Unreleased]`r`n`r`n### Added`r`n- A thing.`r`n`r`n## [2.61.1151.340] - 2026-11-15`r`n- First.`r`n")
+    Write-FileDoText -Path $script:PlayRecordPath -Text ((Read-FileDoText -Path $script:PlayRecordPath) + (@('', '### 8.2 Per-release record', '', '| Release | Order |', '| --- | --- |', '| - | - |') -join [Environment]::NewLine) + [Environment]::NewLine)
+    Write-FileDoText -Path ($script:ShipChangelogPath) -Text ("# Changelog`r`n`r`n## [Unreleased]`r`n`r`n### Added`r`n- A thing.`r`n`r`n## [2.61.1151.340] - 2026-11-15`r`n- First.`r`n")
 }
 
 # A publisher release folder plus the APKs, their sums, the GitHub notes and the "ship" object of the order.
@@ -86,14 +75,14 @@ function New-ShipRelease([string] $Name, [scriptblock] $Edit, [string[]] $Skip =
     $dir = New-Release $Name -Edit $PlayEdit
     $apks = @(foreach ($family in 'phone', 'wear') {
             $file = Join-Path $dir "DeviceInfo_${family}_$version.apk"
-            [IO.File]::WriteAllText($file, "$family apk $Name")
-            $sha = (Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant()
-            [IO.File]::WriteAllText("$file.sha256", "$sha  $(Split-Path -Leaf $file)")
+            Write-FileDoText -Path ($file) -Text ("$family apk $Name")
+            $sha = Get-FileDoSha256 -Path $file
+            Write-FileDoText -Path ("$file.sha256") -Text ("$sha  $(Split-Path -Leaf $file)")
             [ordered]@{ family = $family; file = (Split-Path -Leaf $file); sha256 = $sha }
         })
-    [IO.File]::WriteAllText((Join-Path $dir 'github-notes.md'), "Changes.`n")
+    Write-FileDoText -Path ((Join-Path $dir 'github-notes.md')) -Text ("Changes.`n")
     $authPath = Join-Path $dir 'play-authorization.json'
-    $auth = Get-Content -LiteralPath $authPath -Raw | ConvertFrom-Json -AsHashtable
+    $auth = Read-FileDoText -Path $authPath | ConvertFrom-Json -AsHashtable
     $auth.ship = [ordered]@{ apks = $apks; skip = $Skip }
     if ($Edit) { & $Edit $auth $dir }
     Write-Json $authPath $auth
@@ -102,7 +91,7 @@ function New-ShipRelease([string] $Name, [scriptblock] $Edit, [string[]] $Skip =
 
 function Invoke-Ship([string] $Dir, [string] $Mode = 'Ship', [switch] $NoExecute, [string] $Sha, [switch] $SourceForge, [string] $Ver = $version) {
     $script:Gh.Clear(); $script:PlayRuns.Clear(); $script:Ledger.Clear(); $script:Calls.Clear()
-    if (-not $Sha) { $Sha = (Get-FileHash -LiteralPath (Join-Path $Dir 'play-authorization.json')).Hash }
+    if (-not $Sha) { $Sha = Get-FileDoSha256 -Path (Join-Path $Dir 'play-authorization.json') -Upper }
     $all = @(Invoke-ShipMode -Mode $Mode -Version $Ver -ReleaseDir $Dir -AuthorizationSha256 $Sha -SourceForgeConfirmed:$SourceForge -Execute:(-not $NoExecute) 6>&1)
     return [pscustomobject]@{
         Code = @($all | Where-Object { $_ -is [int] })[-1]
@@ -111,8 +100,8 @@ function Invoke-Ship([string] $Dir, [string] $Mode = 'Ship', [switch] $NoExecute
     }
 }
 function Get-Writes { return $script:Gh.Count + $script:Calls.Count + $script:Ledger.Count }
-function Get-Changelog { return [IO.File]::ReadAllText($script:ShipChangelogPath) }
-function Get-Record($Dir) { return Get-Content -LiteralPath (Join-Path $Dir 'ship.json') -Raw | ConvertFrom-Json }
+function Get-Changelog { return (Read-FileDoText -Path ($script:ShipChangelogPath)) }
+function Get-Record($Dir) { return Read-FileDoText -Path (Join-Path $Dir 'ship.json') | ConvertFrom-Json }
 
 try {
     $env:CLAUDECODE = '1'
@@ -123,7 +112,7 @@ try {
     $d = New-ShipRelease 'plan'
     $before = Get-Changelog
     $r = Invoke-Ship $d Plan
-    Assert-Case 'plan passes and sends nothing' ($r.Code -eq 0 -and $r.Out -match 'SHIP PLAN: PASS' -and (Get-Writes) -eq 0 -and (Get-Changelog) -ceq $before -and -not (Test-Path (Join-Path $d 'ship.json')))
+    Assert-Case 'plan passes and sends nothing' ($r.Code -eq 0 -and $r.Out -match 'SHIP PLAN: PASS' -and (Get-Writes) -eq 0 -and (Get-Changelog) -ceq $before -and -not (Test-FileDoPath -Path (Join-Path $d 'ship.json')))
     Assert-Case 'plan lists every step with its one-way marker' ($r.Out -match 'changelog\s+\[local edit\]' -and $r.Out -match 'github\s+\[ONE-WAY\]' -and $r.Out -match 'play\s+\[ONE-WAY\]' -and $r.Out -match 'ledger\s+\[append-only\]' -and $r.Out -match 'sourceforge\s+\[OWNER STEP\]')
     $r = Invoke-Ship $d Plan -Ver ''
     Assert-Case 'not started without -Version' ($r.Code -eq 2)
@@ -136,8 +125,8 @@ try {
         @{ n = 'stop: unknown skip name'; c = 'ship-order'; e = { param($a) $a.ship.skip = @('youtube') } }
         @{ n = 'stop: APK not listed'; c = 'ship-order'; e = { param($a) $a.ship.apks = @($a.ship.apks[0]) } }
         @{ n = 'stop: APK bytes differ from the order'; c = 'artifact-mismatch'; e = { param($a) $a.ship.apks[0].sha256 = 'a' * 64 } }
-        @{ n = 'stop: .sha256 holds another hash'; c = 'artifact-mismatch'; e = { param($a, $dir) Set-Content (Join-Path $dir "DeviceInfo_wear_$version.apk.sha256") ('b' * 64) } }
-        @{ n = 'stop: no GitHub notes'; c = 'input-missing'; e = { param($a, $dir) Set-Content (Join-Path $dir 'github-notes.md') '' } }
+        @{ n = 'stop: .sha256 holds another hash'; c = 'artifact-mismatch'; e = { param($a, $dir) Write-FileDoText -Path (Join-Path $dir "DeviceInfo_wear_$version.apk.sha256") -Text (('b' * 64) + [Environment]::NewLine) } }
+        @{ n = 'stop: no GitHub notes'; c = 'input-missing'; e = { param($a, $dir) Write-FileDoText -Path (Join-Path $dir 'github-notes.md') -Text ([Environment]::NewLine) } }
         @{ n = 'stop: pre-flight FAIL'; c = 'no-preflight-pass'; p = { param($f) $f.preflight.verdict = 'FAIL' } }
         @{ n = 'stop: bundle verdict of other bytes'; c = 'upload-check'; p = { param($f) $f.verdict.phone = @{ sha256 = ('0' * 64) } } }
     )
@@ -151,7 +140,7 @@ try {
     }
     Reset-Ship
     $d = New-ShipRelease 'stop-log'
-    [IO.File]::WriteAllText($script:ShipChangelogPath, "## [Unreleased]`n`n## [1] - x`n- old`n")
+    Write-FileDoText -Path ($script:ShipChangelogPath) -Text ("## [Unreleased]`n`n## [1] - x`n- old`n")
     $r = Invoke-Ship $d Plan
     Assert-Case 'stop: nothing under [Unreleased]' ($r.Code -eq 1 -and $r.Out -match 'STOP changelog:')
     $script:ShipKeyPath = Join-Path $work 'no-key.json'
@@ -177,28 +166,47 @@ try {
 
     # --- a whole release, then re-runs --------------------------------------------------------------------------------
     Reset-Ship
-    $d = New-ShipRelease 'ok'
+    $d = New-ShipRelease 'ok' -PlayEdit { param($f) $f.verdict.wear = @{ requiredFeatures = @('android.hardware.type.watch', 'android.hardware.wifi'); abis = @('arm64-v8a', 'x86_64') } }
     $r = Invoke-Ship $d
     $create = @($script:Gh | Where-Object { $_[1] -eq 'create' })
     Assert-Case 'ship succeeds with one Play commit' ($r.Code -eq 0 -and $r.Commits -eq 1 -and $r.Out -match 'SHIP Ship: DONE')
     Assert-Case 'one release of the existing tag with four files' ($create.Count -eq 1 -and $create[0][2] -eq "v$version" -and $create[0] -contains '--verify-tag' -and @($create[0] | Where-Object { $_ -match '\.apk(\.sha256)?$' }).Count -eq 4)
-    Assert-Case 'the notes say the APKs are not signature-compatible' ([IO.File]::ReadAllText((Join-Path $d 'github-release-body.md')) -match 'not signature-compatible with the Google Play install')
+    Assert-Case 'the notes say the APKs are not signature-compatible' ((Read-FileDoText -Path ((Join-Path $d 'github-release-body.md'))) -match 'not signature-compatible with the Google Play install')
     Assert-Case 'GitHub before Play; Publish then ReadBack' (($script:PlayRuns.Mode -join ',') -eq 'Publish,ReadBack' -and $script:PlayRuns[0].GhCalls -eq 2)
     Assert-Case 'the publisher key is set for the Play run only' ($script:PlayRuns[0].Key -eq $keyFile -and $env:SZA_PLAY_SERVICE_ACCOUNT_JSON -eq 'untouched')
     Assert-Case 'the changelog heading moved, line endings kept' ((Get-Changelog).Contains("## [Unreleased]`r`n`r`n## [$version] - 2026-12-01`r`n`r`n### Added") -and (Get-Changelog) -notmatch "(?<!`r)`n")
     Assert-Case 'four ledger rows' (($script:Ledger -join ';') -eq 'publish github-phone live;publish github-wear live;publish play-phone-production submitted;publish play-wear-production submitted')
-    $rec = [IO.File]::ReadAllText($script:PlayRecordPath)
+    $rec = (Read-FileDoText -Path ($script:PlayRecordPath))
     Assert-Case 'the section 8.2 row replaces the empty one' ($rec -match "\| ``$version`` \| 2026-12-01 \|.*committed-automatic.*match" -and $rec -notmatch '(?m)^\| - \| - \|')
+    $codes = Get-Codes $version
+    $sha = Get-FileDoSha256 -Path (Join-Path $d 'wear-release.aab') -Upper
+    $wearRow = "| ``$version`` | wear | ``$($codes.wear)`` | ``wear:production`` | ``$($sha.Substring(0, 8))..$($sha.Substring(59))`` | 26 | 36 | ``android.hardware.type.watch``, ``android.hardware.wifi`` | ``arm64-v8a``, ``x86_64`` | (none) |"
+    Assert-Case 'section 5 gets one row per bundle with the gate facts' ($rec.Contains($wearRow) -and $rec -match "\| ``$version`` \| phone \| ``$($codes.phone)`` \| ``production`` \|.*\| 26 \| 36 \| \(none\) \| \(none\) \| \(none\) \|")
+    Assert-Case 'the new rows are the next release baseline, inside section 5' (@(Read-PlayPriorArtifacts $script:PlayRecordPath | Where-Object { $_.versionName -eq $version }).Count -eq 2)
     $s = Get-Record $d
-    Assert-Case 'ship.json holds every result' ($s.channels.github.state -eq 'created' -and $s.channels.play.state -eq 'done' -and $s.channels.changelog.state -eq 'moved' -and $s.channels.record.state -eq 'done')
+    Assert-Case 'ship.json holds every result' ($s.channels.github.state -eq 'created' -and $s.channels.play.state -eq 'done' -and $s.channels.changelog.state -eq 'moved' -and $s.channels.record.state -eq 'done' -and $s.channels.bundles.state -eq 'done')
     Assert-Case 'SourceForge is left to the owner' ($r.Out -match 'OWNER STEP sourceforge')
 
     $r = Invoke-Ship $d
     Assert-Case 'a re-run repeats nothing' ($r.Code -eq 0 -and (Get-Writes) -eq 0 -and $script:PlayRuns.Count -eq 0)
-    $codes = Get-Codes $version
-    (Get-Content -LiteralPath $script:PlayRecordPath) -replace '261115134', "$($codes.phone)" | Set-Content -LiteralPath $script:PlayRecordPath
     $r = Invoke-Ship $d -SourceForge
     Assert-Case 'the SourceForge confirmation records two rows after the codes entered the record' ($r.Code -eq 0 -and $script:PlayRuns.Count -eq 0 -and $script:Gh.Count -eq 0 -and ($script:Ledger -join ';') -eq 'confirm sourceforge-phone live;confirm sourceforge-wear live')
+
+    Reset-Ship
+    $d = New-ShipRelease 'no-verdict'
+    $real = $script:ShipPlay
+    $script:ShipPlay = {
+        param([string] $Mode, [string] $Dir, [string] $Sha, [string] $Observation)
+        $code = & $real $Mode $Dir $Sha $Observation
+        if ($Mode -eq 'ReadBack') { Move-FileDoItem -Source (Join-Path $Dir 'play-upload-wear.json') -Destination (Join-Path $Dir 'kept.json') -Permanent }
+        return $code
+    }
+    $r = Invoke-Ship $d
+    Assert-Case 'a bundle row without its verdict fails the run and names the gap' ($r.Code -eq 1 -and $r.Out -match 'no section 5 row for the wear bundle' -and @(Read-PlayPriorArtifacts $script:PlayRecordPath | Where-Object { $_.versionName -eq $version }).family -join ',' -eq 'phone')
+    $script:ShipPlay = $real
+    Move-FileDoItem -Source (Join-Path $d 'kept.json') -Destination (Join-Path $d 'play-upload-wear.json') -Permanent
+    $r = Invoke-Ship $d
+    Assert-Case 'the re-run adds only the owed row' ($r.Code -eq 0 -and $r.Commits -eq 0 -and (@(Read-PlayPriorArtifacts $script:PlayRecordPath | Where-Object { $_.versionName -eq $version }).family -join ',') -eq 'phone,wear')
 
     # --- a lost or interrupted commit is never repeated -----------------------------------------------------------------
     Reset-Ship
@@ -260,7 +268,7 @@ finally {
     $env:SZA_PLAY_SERVICE_ACCOUNT_JSON = $savedEnv.key
     $env:DEVICEINFO_TIER = $savedEnv.tier
     $env:CLAUDECODE = $savedEnv.claude
-    Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-FileDoItem -Path $work -Permanent -IgnoreErrors
 }
 
 if ($failed -gt 0) {

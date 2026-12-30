@@ -60,7 +60,7 @@ function Write-MinimalResXml {
         [void]$sb.AppendLine("    <string name=`"$k`">$($Strings[$k])</string>")
     }
     [void]$sb.AppendLine('</resources>')
-    [System.IO.File]::WriteAllText($Path, $sb.ToString(), [System.Text.UTF8Encoding]::new($false))
+    Write-FileDoText -Path ($Path) -Text ($sb.ToString())
 }
 
 function Assert-True {
@@ -78,7 +78,7 @@ function Invoke-CliBatch {
 }
 
 try {
-    if (Test-Path -LiteralPath $tmpRoot) {
+    if (Test-FileDoPath -Path $tmpRoot) {
         Remove-FileDoItem -Path $tmpRoot -Permanent
     }
     New-FileDoDirectory -Path $tmpRoot
@@ -97,12 +97,12 @@ try {
     )) {
         $d = Join-Path $tmpRoot $dummyDir
         New-FileDoDirectory -Path $d
-        [System.IO.File]::WriteAllText((Join-Path $d 'Marker.txt'), "fixture-$dummyDir")
+        Write-FileDoText -Path ((Join-Path $d 'Marker.txt')) -Text ("fixture-$dummyDir")
     }
     $menuPath = Join-Path $tmpRoot 'phone\src\main\res\menu\menu_system_info.xml'
     New-FileDoDirectory -Path (Split-Path -Parent $menuPath)
-    [System.IO.File]::WriteAllText($menuPath, '<menu/>')
-    [System.IO.File]::WriteAllText((Join-Path $tmpRoot 'gradle.properties'), "deviceinfo.sentinel.versionName=2.61.1100.000`ndeviceinfo.sentinel.versionCode.phone=261110000`n")
+    Write-FileDoText -Path ($menuPath) -Text ('<menu/>')
+    Write-FileDoText -Path ((Join-Path $tmpRoot 'gradle.properties')) -Text ("deviceinfo.sentinel.versionName=2.61.1100.000`ndeviceinfo.sentinel.versionCode.phone=261110000`n")
 
     $phoneStrings = @{
         en = @{ sysinfo_section_battery = 'Battery'; sysinfo_section_display = 'Display'; sysinfo_section_memory = 'Memory'; sysinfo_section_hardware = 'Hardware'; sysinfo_section_sensors = 'Sensors'; sysinfo_field_battery_level = 'Level' }
@@ -165,7 +165,7 @@ if (`$LASTEXITCODE -ne 1) { throw 'Expected sentinel DryRun fail' }
                 $rel = "scripts/store/captures/$surfaceName/$listingLoc/$($s.fileName)"
                 $full = Join-Path $tmpRoot ($rel -replace '/', '\')
                 New-FileDoDirectory -Path (Split-Path -Parent $full)
-                [System.IO.File]::WriteAllBytes($full, $bytes)
+                Write-FileDoBytes -Path ($full) -Bytes ($bytes)
                 $rows.Add([ordered]@{
                     surface       = $surfaceName
                     listingLocale = $listingLoc
@@ -198,7 +198,7 @@ if (`$LASTEXITCODE -ne 1) { throw 'Expected sentinel DryRun fail' }
     $writeManifest = {
         param([object[]] $ManifestRows)
         $doc = [ordered]@{ schemaVersion = 1; packageId = 'com.sza.deviceinfo'; generatedOn = '2026-11-24T19:00:00Z'; screenshots = $ManifestRows }
-        [System.IO.File]::WriteAllText($manifestPath, ($doc | ConvertTo-Json -Depth 8), [System.Text.UTF8Encoding]::new($false))
+        Write-FileDoText -Path ($manifestPath) -Text (($doc | ConvertTo-Json -Depth 8))
     }
 
     & $writeManifest $rows.ToArray()
@@ -223,11 +223,11 @@ if (`$LASTEXITCODE -ne 1) { throw 'Expected sentinel DryRun fail' }
     # 7. Negative: bad Play phone aspect (270x606 = 2.244 ratio) + Wear non-square (540x960) + RGBA alpha PNG
     $badGeomRows = @($rows | ForEach-Object { $c = [ordered]@{}; foreach ($k in $_.Keys) { $c[$k] = $_[$k] }; $c })
     $uncroppedPhone = ConvertTo-Rgb24PngBytes -PngBytes (New-SyntheticPngBytes -Width 270 -Height 606 -Format ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb))
-    [System.IO.File]::WriteAllBytes((Join-Path $tmpRoot ($badGeomRows[0]['file'] -replace '/', '\')), $uncroppedPhone)
+    Write-FileDoBytes -Path ((Join-Path $tmpRoot ($badGeomRows[0]['file'] -replace '/', '\'))) -Bytes ($uncroppedPhone)
     $badGeomRows[0]['width'] = 270; $badGeomRows[0]['height'] = 606; $badGeomRows[0]['bytes'] = $uncroppedPhone.Length; $badGeomRows[0]['sha256'] = (Get-BytesSha256 -Bytes $uncroppedPhone)
 
     $wearRowIdx = [int]($badGeomRows | ForEach-Object -Begin { $i = 0 } -Process { if ($_.surface -eq 'wear') { $i }; $i++ } | Select-Object -First 1)
-    [System.IO.File]::WriteAllBytes((Join-Path $tmpRoot ($badGeomRows[$wearRowIdx]['file'] -replace '/', '\')), $rgbaRaw)
+    Write-FileDoBytes -Path ((Join-Path $tmpRoot ($badGeomRows[$wearRowIdx]['file'] -replace '/', '\'))) -Bytes ($rgbaRaw)
     $badGeomRows[$wearRowIdx]['width'] = 540; $badGeomRows[$wearRowIdx]['height'] = 960; $badGeomRows[$wearRowIdx]['pixelFormat'] = '32bppArgb'; $badGeomRows[$wearRowIdx]['bytes'] = $rgbaRaw.Length; $badGeomRows[$wearRowIdx]['sha256'] = (Get-BytesSha256 -Bytes $rgbaRaw)
     & $writeManifest $badGeomRows
     $rBadGeom = Invoke-PlayValidation -Root $tmpRoot
@@ -243,7 +243,7 @@ if (`$LASTEXITCODE -ne 1) { throw 'Expected sentinel DryRun fail' }
 
     foreach ($row in $rows) {
         $b = if ($row.surface -eq 'phone') { $rgb24PhoneBytes } else { $rgb24WearBytes }
-        [System.IO.File]::WriteAllBytes((Join-Path $tmpRoot ($row.file -replace '/', '\')), $b)
+        Write-FileDoBytes -Path ((Join-Path $tmpRoot ($row.file -replace '/', '\'))) -Bytes ($b)
     }
     $tampered = @($rows | ForEach-Object { $c = [ordered]@{}; foreach ($k in $_.Keys) { $c[$k] = $_[$k] }; $c })
     $tampered[0]['sha256'] = '0' * 64
@@ -263,7 +263,7 @@ if (`$LASTEXITCODE -ne 1) { throw 'Expected sentinel DryRun fail' }
     $writeCarry = {
         param([object[]] $Attestations)
         $doc = [ordered]@{ schemaVersion = 1; attestations = $Attestations }
-        [System.IO.File]::WriteAllText($carryPath, ($doc | ConvertTo-Json -Depth 6), [System.Text.UTF8Encoding]::new($false))
+        Write-FileDoText -Path ($carryPath) -Text (($doc | ConvertTo-Json -Depth 6))
     }
     $carryRows = foreach ($loc in @($recipe.locales)) {
         $prior = [string](@($rows | Where-Object { $_.listingLocale -eq [string]$loc.listingLocale })[0].inputsHash)
@@ -333,7 +333,7 @@ catch {
     exit 1
 }
 finally {
-    if (Test-Path -LiteralPath $tmpRoot) {
+    if (Test-FileDoPath -Path $tmpRoot) {
         Remove-FileDoItem -Path $tmpRoot -Permanent -IgnoreErrors
     }
 }

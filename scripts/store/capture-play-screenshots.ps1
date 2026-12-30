@@ -226,7 +226,7 @@ function Invoke-ShotStep {
                 $sy1 = [int]($Height * 0.72)
                 $sy2 = [int]($Height * 0.28)
                 $null = Invoke-Adb -Serial $Serial -AdbArgs @('shell', 'input', 'swipe', "$sx", "$sy1", "$sx", "$sy2", '320')
-                Start-Sleep -Milliseconds 350
+                Wait-FileDoDuration -Duration '350ms'
             }
         }
         'tapTextRef' {
@@ -238,7 +238,7 @@ function Invoke-ShotStep {
             $pt = Get-NodeBoundsCenter -Bounds ([int[]]$hit.Bounds)
             $null = Invoke-Adb -Serial $Serial -AdbArgs @('shell', 'input', 'tap', "$($pt.CenterX)", "$($pt.CenterY)")
             $waitMs = Get-MapValue $Step 'waitMs' $null
-            if ($waitMs) { Start-Sleep -Milliseconds ([int]$waitMs) }
+            if ($waitMs) { Wait-FileDoDuration -Duration "$([int]$waitMs)ms" }
         }
         'scrollHeaderUp' {
             $dump = Get-DeviceUiDump -Serial $Serial
@@ -255,7 +255,7 @@ function Invoke-ShotStep {
                 if ($fromY -gt ($toY + 40)) {
                     $null = Invoke-Adb -Serial $Serial -AdbArgs @('shell', 'input', 'swipe', "$sx", "$fromY", "$sx", "$toY", '1500')
                     $waitMs = Get-MapValue $Step 'waitMs' $null
-                    if ($waitMs) { Start-Sleep -Milliseconds ([int]$waitMs) }
+                    if ($waitMs) { Wait-FileDoDuration -Duration "$([int]$waitMs)ms" }
                 }
             }
         }
@@ -334,7 +334,7 @@ try {
     $manifestPath = Join-Path $Root ($recipe.output.manifestRelative -replace '/', [System.IO.Path]::DirectorySeparatorChar)
 
     $existingByKey = @{}
-    if (Test-Path -LiteralPath $manifestPath -PathType Leaf) {
+    if (Test-FileDoPath -Path $manifestPath -PathType Leaf) {
         $prev = Read-HelpJson $manifestPath
         foreach ($row in @($prev.screenshots)) {
             $existingByKey["$($row.surface)|$($row.listingLocale)|$($row.id)"] = $row
@@ -354,7 +354,7 @@ try {
 
         Assert-PlayNonRestrictedFlavor -SurfaceName $surfaceName -Surface $surf -Flavor ([string]$surf.flavor) -ApkPath $apkRel
         if (-not $NoInstall) {
-            if (-not (Test-Path -LiteralPath $apkFull -PathType Leaf)) {
+            if (-not (Test-FileDoPath -Path $apkFull -PathType Leaf)) {
                 throw "APK not found at $apkRel. Build the $surfaceName '$($surf.flavor)' $variant APK before running capture."
             }
             Write-Host "Installing $apkRel onto $serial..."
@@ -377,7 +377,7 @@ try {
         try {
             if ($displaySizeCfg -and ($origDisplay.Override -ne [string]$displaySizeCfg)) {
                 $null = Invoke-Adb -Serial $serial -AdbArgs @('shell', 'wm', 'size', ([string]$displaySizeCfg))
-                Start-Sleep -Milliseconds 400
+                Wait-FileDoDuration -Duration '400ms'
             }
             $activeDisplay = Get-DeviceScreenDimensions -Serial $serial
 
@@ -410,7 +410,7 @@ try {
                         & adb -s $serial shell pm grant $installPackageId android.permission.POST_NOTIFICATIONS *> $null
                         $null = Invoke-Adb -Serial $serial -AdbArgs @('shell', 'cmd', 'locale', 'set-app-locales', $installPackageId, '--locales', $appLoc)
                         $null = Invoke-Adb -Serial $serial -AdbArgs @('shell', 'am', 'start', '-W', '-n', $launchComponent)
-                        Start-Sleep -Milliseconds ([int](Get-MapValue $shotSpec 'settleMs' 900))
+                        Wait-FileDoDuration -Duration "$([int](Get-MapValue $shotSpec 'settleMs' 900))ms"
                     }
 
                     foreach ($step in @(Get-MapValue $shotSpec 'steps' @())) {
@@ -451,7 +451,7 @@ try {
 
                     $relOut = "$($recipe.output.capturesRootRelative)/$surfaceName/$listingLoc/$($shotSpec.fileName)".Replace('\', '/')
                     $absOut = Join-Path $outDir ([string]$shotSpec.fileName)
-                    [System.IO.File]::WriteAllBytes($absOut, $rgb24Png)
+                    Write-FileDoBytes -Path $absOut -Bytes $rgb24Png
                     $sha = Get-BytesSha256 -Bytes $rgb24Png
 
                     $entryKey = "$surfaceName|$listingLoc|$($shotSpec.id)"
@@ -513,7 +513,7 @@ try {
     $manifestDir = Split-Path -Parent $manifestPath
     New-FileDoDirectory -Path $manifestDir
     $json = $manifestObj | ConvertTo-Json -Depth 8
-    [System.IO.File]::WriteAllText($manifestPath, ($json -replace "`r`n", "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
+    Write-FileDoText -Path $manifestPath -Text (($json -replace "`r`n", "`n") + "`n")
     Write-Host "Wrote $($sortedEntries.Count) screenshot record(s) to $($recipe.output.manifestRelative)."
     exit 0
 }

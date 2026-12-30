@@ -1,6 +1,7 @@
 package com.sza.deviceinfo.ui.help
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -126,5 +127,74 @@ class HelpResolverTest {
         assertTrue(HelpPages.isInternal("file:///android_asset/help/en/index.html"))
         assertTrue(!HelpPages.isInternal("https://serzhyale.github.io/DeviceInfo_Android/"))
         assertTrue(!HelpPages.isInternal("file:///sdcard/other.html"))
+    }
+
+    @Test
+    fun `TV shot height cap follows viewport height with a readable floor`() {
+        assertEquals(329, HelpActivity.tvMaxShotHeightDp(422))
+        assertEquals(750, HelpActivity.tvMaxShotHeightDp(962))
+        assertEquals(160, HelpActivity.tvMaxShotHeightDp(100))
+    }
+
+    @Test
+    fun `help id validation accepts page ids and rejects empty or traversal strings`() {
+        assertTrue(HelpActivity.isValidHelpId("system-info"))
+        assertTrue(HelpActivity.isValidHelpId("watch-system-info"))
+        assertTrue(HelpActivity.isValidHelpId("index"))
+        assertFalse(HelpActivity.isValidHelpId(null))
+        assertFalse(HelpActivity.isValidHelpId(""))
+        assertFalse(HelpActivity.isValidHelpId("../system-info"))
+        assertFalse(HelpActivity.isValidHelpId("en/system-info"))
+        assertFalse(HelpActivity.isValidHelpId("en\\system-info"))
+        assertFalse(HelpActivity.isValidHelpId("%2e%2e/system-info"))
+        assertFalse(HelpActivity.isValidHelpId("system..info"))
+    }
+
+    @Test
+    fun `help activity locale resolution falls back to English for unknown or missing locales`() {
+        val shippedLocales = HelpMap.parse(shipped).locales
+        assertEquals("en", HelpActivity.resolveHelpLocale("en", shippedLocales))
+        assertEquals("ru", HelpActivity.resolveHelpLocale("ru", shippedLocales))
+        assertEquals("uk", HelpActivity.resolveHelpLocale("uk", shippedLocales))
+        assertEquals("en", HelpActivity.resolveHelpLocale("xx", shippedLocales))
+        assertEquals("en", HelpActivity.resolveHelpLocale("", shippedLocales))
+        assertEquals("en", HelpActivity.resolveHelpLocale(null, shippedLocales))
+        assertEquals("en", HelpActivity.resolveHelpLocale("ru", emptyList()))
+    }
+
+    @Test
+    fun `TV asset path extraction accepts shipped html and rejects unsafe urls`() {
+        assertEquals(
+            "help/en/system-info.html",
+            HelpActivity.assetPathFromInternalUrl("file:///android_asset/help/en/system-info.html#search"),
+        )
+        assertNull(HelpActivity.assetPathFromInternalUrl("file:///android_asset/help/en/../system-info.html"))
+        assertNull(HelpActivity.assetPathFromInternalUrl("file:///android_asset/help/en/system-info-dark.png"))
+        assertNull(HelpActivity.assetPathFromInternalUrl("file:///android_asset/help/en/%2e%2e/system-info.html"))
+        assertNull(HelpActivity.assetPathFromInternalUrl("https://serzhyale.github.io/DeviceInfo_Android/help/en/index.html"))
+    }
+
+    @Test
+    fun `TV picture sizing caps shipped help frames and keeps pins aligned`() {
+        val locales = HelpMap.parse(shipped).locales
+        val maxHeightDp = HelpActivity.tvMaxShotHeightDp(422)
+        for (locale in locales) {
+            val phoneHtml = File("src/main/assets/help/$locale/system-info.html").readText()
+            val sizedPhone = HelpActivity.applyTvPictureSizing(phoneHtml, maxHeightDp)
+            assertEquals(2, Regex("""max-width:147px;margin-inline:auto""").findAll(sizedPhone).count())
+            assertTrue(!sizedPhone.contains("max-width:540px;margin-inline:auto"))
+            assertTrue(sizedPhone.contains(".shot .pin{width:16px;height:16px;font-size:9px;border-width:1px;}"))
+            assertTrue(sizedPhone.contains("@media (pointer:coarse){.shot .pin{width:16px;height:16px;font-size:9px;border-width:1px;}}"))
+            assertTrue(sizedPhone.contains("""--x:80.72%;--y:9.28%"""))
+
+            val watchHtml = File("src/main/assets/help/$locale/watch-system-info.html").readText()
+            val sizedWatch = HelpActivity.applyTvPictureSizing(watchHtml, maxHeightDp)
+            assertTrue(sizedWatch.contains("max-width:329px;margin-inline:auto"))
+            assertTrue(!sizedWatch.contains("max-width:454px;margin-inline:auto"))
+            assertEquals(watchHtml, HelpActivity.applyTvPictureSizing(watchHtml, 750))
+
+            val indexHtml = File("src/main/assets/help/$locale/index.html").readText()
+            assertEquals(indexHtml, HelpActivity.applyTvPictureSizing(indexHtml, maxHeightDp))
+        }
     }
 }

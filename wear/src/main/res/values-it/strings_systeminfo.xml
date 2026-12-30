@@ -89,7 +89,7 @@
     <string name="system_info_send_refused">Il telefono non ha potuto accettare il rapporto. Aggiorna l\'app sul telefono</string>
     <string name="sysinfo_group_expanded">Espanso</string>
     <string name="sysinfo_group_collapsed">Compresso</string>
-    <string name="system_info_interface_scale">Dimensione interfaccia: %1$d %%</string>
+    <string name="system_info_interface_scale">Dimensione interfaccia: %1$d&#160;%%</string>
     <string name="system_info_color_theme">Tema colori: %1$s</string>
     <string name="system_info_color_theme_default">Predefinito (Indaco)</string>
     <string name="system_info_color_theme_light">Chiaro</string>

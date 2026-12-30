@@ -190,7 +190,7 @@ $playStatus = [ordered]@{
     locales = [ordered]@{}
 }
 $playScript = Join-Path $Root 'scripts\release\read-play-public.ps1'
-if (Test-Path $playScript) {
+if (Test-FileDoPath -Path $playScript) {
     $prev = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     try {
@@ -252,7 +252,7 @@ try {
         New-FileDoDirectory -Path $parent
     }
     $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
-    [System.IO.File]::WriteAllText($OutFile, $json + "`n", $utf8NoBom)
+    Write-FileDoText -Path $OutFile -Text ($json + "`n")
     Write-Output "promotion-metrics: PASS ($OutFile)"
     exit 0
 } catch {

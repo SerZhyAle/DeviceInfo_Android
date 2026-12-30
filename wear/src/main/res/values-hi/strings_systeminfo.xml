@@ -89,7 +89,7 @@
     <string name="system_info_send_refused">फ़ोन रिपोर्ट स्वीकार नहीं कर सका। उस पर ऐप अपडेट करें</string>
     <string name="sysinfo_group_expanded">विस्तारित</string>
     <string name="sysinfo_group_collapsed">संकुचित</string>
-    <string name="system_info_interface_scale">इंटरफ़ेस का आकार: %1$d %%</string>
+    <string name="system_info_interface_scale">इंटरफ़ेस का आकार: %1$d&#160;%%</string>
     <string name="system_info_color_theme">रंग थीम: %1$s</string>
     <string name="system_info_color_theme_default">डिफ़ॉल्ट (इंडिगो)</string>
     <string name="system_info_color_theme_light">हल्का</string>

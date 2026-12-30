@@ -8,6 +8,30 @@ semantic version.
 
 ## [Unreleased]
 
+### Added
+- The phone app runs on Android 7.0 and later; the Wear OS watch app stays on Android 9 and later.
+- The phone report shows the chip name, its IP addresses, every sensor, and the video and audio formats it can decode.
+- A copy mark on every report row, and one tap to copy a whole section after copying the rows a search shows.
+
+### Changed
+- Report values such as yes, no, on, off and battery status appear in the app language.
+- Network speeds are shown in Mbps as the system's estimate, with the Wi-Fi band and a signal strength cue.
+- Plainer words for hardware rows and for the reason the app last closed; a hidden value says that it is hidden and where to get it.
+- A shorter overflow menu; long rows and large sizes stack the value under its label instead of breaking words.
+- The watch says "Copied" after copying and marks the rows that open a list.
+
+### Fixed
+- A saved snapshot holds the values of the moment it is saved, and a comparison no longer reports values that change by themselves.
+- Saving a report works on Android 7 to 9.
+- Tapping the app icon again returns to the open screen instead of adding another copy of it.
+- The report keeps its place after a rotation and after the app is closed, and opens without the keyboard over it.
+- A send declined by the phone because its notifications are off no longer leaves a copy of the report there.
+- Watch: Live updates rest while the screen is off, the clock no longer covers the title, words stay whole at large sizes, and the status tile follows the color theme.
+- Screen and touch check: the whole screen can be tested, and on the watch a drag to the right no longer closes the test.
+- Android TV: the Menu and Page keys work on every list, focus stays visible, and menus and help pictures fit the screen.
+- Arabic and Urdu keep version numbers, technical values and colons in order.
+- Dialog buttons follow the app's language, and copying no longer shows a second message on Android 13 and later.
+
 ## [2.61.2171.858] - 2026-12-17
 
 ### Added

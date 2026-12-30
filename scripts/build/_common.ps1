@@ -16,7 +16,7 @@ function Get-HarnessRoot {
     $userHome = if ($env:USERPROFILE) { $env:USERPROFILE } elseif ($env:HOME) { $env:HOME } else { $null }
     if ($userHome) {
         $cache = Join-Path $userHome '.claude/plugins/cache/sza-unified-rules/sza'
-        if (Test-Path -LiteralPath $cache) {
+        if (Test-FileDoPath -Path $cache) {
             $candidates += @(Get-FileDoList -Path $cache -Directories -Depth 1 |
                 ForEach-Object {
                     $parsed = $null
@@ -27,7 +27,7 @@ function Get-HarnessRoot {
                 ForEach-Object { Join-Path $_.Path 'tools/harness' })
         }
     }
-    return ($candidates | Where-Object { Test-Path -LiteralPath $_ -PathType Container } | Select-Object -First 1)
+    return ($candidates | Where-Object { Test-FileDoPath -Path $_ -PathType Container } | Select-Object -First 1)
 }
 
 function Get-LockLibraryPath {
@@ -40,7 +40,7 @@ function Get-LockLibraryPath {
     $harness = Get-HarnessRoot
     if (-not $harness) { return $null }
     $library = Join-Path $harness 'locks/agent-lock.ps1'
-    if (Test-Path -LiteralPath $library -PathType Leaf) { return $library }
+    if (Test-FileDoPath -Path $library -PathType Leaf) { return $library }
     return $null
 }
 
@@ -51,8 +51,8 @@ function Get-DeviceInfoSentinelVersion {
     #>
     param([Parameter(Mandatory)][string]$RepoRoot)
     $propsPath = Join-Path $RepoRoot 'gradle.properties'
-    if (-not (Test-Path -LiteralPath $propsPath -PathType Leaf)) { return $null }
-    foreach ($line in (Get-Content -LiteralPath $propsPath -Encoding utf8)) {
+    if (-not (Test-FileDoPath -Path $propsPath -PathType Leaf)) { return $null }
+    foreach ($line in (Read-FileDoLines -Path $propsPath)) {
         if ($line -match '^\s*deviceinfo\.sentinel\.versionName\s*=\s*(\S+)') {
             return $Matches[1].Trim()
         }
@@ -97,7 +97,7 @@ function Invoke-ReleaseLedgerBuild {
         return
     }
 
-    if (-not (Test-Path -LiteralPath $HarnessScript -PathType Leaf)) {
+    if (-not (Test-FileDoPath -Path $HarnessScript -PathType Leaf)) {
         Write-Host "release-ledger: warning - harness forwarder not found at '$HarnessScript'; build record skipped." -ForegroundColor Yellow
         $global:LASTEXITCODE = 0
         return

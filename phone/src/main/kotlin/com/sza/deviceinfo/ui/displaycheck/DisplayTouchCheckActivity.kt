@@ -6,17 +6,14 @@ import android.content.pm.PackageManager
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
-import android.widget.CheckBox
 import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -24,18 +21,22 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.isVisible
 import com.sza.deviceinfo.R
+import com.sza.deviceinfo.databinding.ViewDisplayCheckCardBinding
 import com.sza.deviceinfo.ui.common.ColorThemePrefs
 import com.sza.deviceinfo.ui.common.InterfaceScale
 import com.sza.deviceinfo.ui.common.TvDevice
 import com.sza.deviceinfo.util.applySystemBarInsetPadding
-import timber.log.Timber
 
 /**
  * Display & Touch check (DEVINF-0112): an offline, zero-permission screen test. A starter card offers two checks:
  * Screen colors (full-screen solid panels for dead pixels, burn-in and uniformity) and Touch test (a multi-touch grid
  * for dead zones). Nothing is saved and nothing leaves the device. Back always leaves a running check at once; on
  * Android TV the Touch test is not offered and the remote's Select, D-pad and Next keys change the color.
+ *
+ * The Touch test has no on-screen exit control, so every grid cell stays testable: Back leaves it, and the badge says
+ * so while no finger is down.
  *
  * Deliberate difference from upstream: upstream FastMediaSorter has no such tool; it is a DeviceInfo addition
  * (PARITY_MATRIX).
@@ -64,7 +65,6 @@ class DisplayTouchCheckActivity : AppCompatActivity() {
         setContentView(root)
         onBackPressedDispatcher.addCallback(this, backCallback)
         maxBrightness = savedInstanceState?.getBoolean(STATE_MAX_BRIGHTNESS) ?: false
-        Timber.d("DEVINF-0112: phone display check opened")
         showCard()
     }
 
@@ -114,51 +114,30 @@ class DisplayTouchCheckActivity : AppCompatActivity() {
     }
 
     private fun showCard() {
-        val column = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(16), dp(16), dp(16))
-        }
-        column.addView(TextView(this).apply {
-            setText(R.string.display_check_title)
-            textSize = 22f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-        })
-        column.addView(TextView(this).apply {
-            setText(R.string.display_check_intro)
-            setPadding(0, dp(8), 0, dp(16))
-        })
-        val colors = Button(this).apply {
-            setText(R.string.display_check_colors)
-            setOnClickListener { showColors() }
-        }
-        column.addView(colors, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-        column.addView(CheckBox(this).apply {
-            setText(R.string.display_check_max_brightness)
-            isChecked = maxBrightness
-            setOnCheckedChangeListener { _, checked -> maxBrightness = checked }
-        })
-        if (touchOffered()) {
-            column.addView(Button(this).apply {
-                setText(R.string.display_check_touch)
-                setOnClickListener { showTouch() }
-            }, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-        }
-        column.addView(TextView(this).apply {
-            setText(R.string.display_check_exit_hint)
-            setPadding(0, dp(16), 0, 0)
-        })
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            addView(column)
-            applySystemBarInsetPadding()
-        }
+        val offersTouch = touchOffered()
+        val card = ViewDisplayCheckCardBinding.inflate(layoutInflater, root, false)
         if (isTv()) {
             val h = resources.getDimensionPixelSize(R.dimen.tv_overscan_horizontal)
             val v = resources.getDimensionPixelSize(R.dimen.tv_overscan_vertical)
-            column.setPadding(h, v, h, v)
+            card.root.setPadding(h, v, h, v)
         }
-        setMode(Mode.CARD, scroll)
-        colors.requestFocus()
+        card.root.applySystemBarInsetPadding()
+        card.displayCheckToolbar.setUpNavigation(this)
+        card.displayCheckToolbar.applyFocusHighlights()
+        card.displayCheckIntroText.setText(
+            DisplayCheckLogic.introTextRes(
+                touchOffered = offersTouch,
+                withTouchResId = R.string.display_check_intro,
+                screenOnlyResId = R.string.display_check_intro_screen_only,
+            ),
+        )
+        card.displayCheckColorsButton.setOnClickListener { showColors() }
+        card.displayCheckMaxBrightnessBox.isChecked = maxBrightness
+        card.displayCheckMaxBrightnessBox.setOnCheckedChangeListener { _, checked -> maxBrightness = checked }
+        card.displayCheckTouchButton.isVisible = offersTouch
+        card.displayCheckTouchButton.setOnClickListener { showTouch() }
+        setMode(Mode.CARD, card.root)
+        card.displayCheckColorsButton.requestFocus()
     }
 
     private fun showColors() {
@@ -169,7 +148,7 @@ class DisplayTouchCheckActivity : AppCompatActivity() {
             setOnClickListener { nextPanel() }
         }
         val hint = TextView(this).apply {
-            setText(R.string.display_check_colors_hint)
+            setText(if (isTv()) R.string.display_check_colors_hint_tv else R.string.display_check_colors_hint)
             setTextColor(Color.WHITE)
             setBackgroundColor(0xAA000000.toInt())
             setPadding(dp(16), dp(10), dp(16), dp(10))
@@ -195,37 +174,44 @@ class DisplayTouchCheckActivity : AppCompatActivity() {
 
     private fun showTouch() {
         val frame = FrameLayout(this)
-        frame.addView(TouchGridView(this))
+        // Not clickable: touches fall through to the grid, so the cells under the badge still light up.
+        val badge = TextView(this).apply {
+            setTextColor(Color.WHITE)
+            textSize = BADGE_TEXT_SP
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            background = GradientDrawable().apply {
+                setColor(BADGE_BACKDROP)
+                cornerRadius = dp(16).toFloat()
+            }
+        }
+        val showCount = { count: Int ->
+            val countText = getString(R.string.display_check_touch_count, count)
+            badge.text = if (count == 0) "$countText\n${getString(R.string.display_check_exit_hint)}" else countText
+        }
+        showCount(0)
+        frame.addView(TouchGridView(this, showCount))
         frame.addView(
-            Button(this).apply {
-                setText(R.string.display_check_exit)
-                setOnClickListener { showCard() }
-            },
+            badge,
             FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM,
-            ).apply { bottomMargin = dp(24) },
+                Gravity.CENTER_HORIZONTAL or Gravity.TOP,
+            ).apply { setMargins(dp(16), dp(48), dp(16), 0) },
         )
         setMode(Mode.TOUCH, frame)
     }
 
-    /** The touch canvas: grid cells light up under every finger, crosshairs follow the fingers, the count shows. */
-    private class TouchGridView(context: Context) : View(context) {
+    /** The touch canvas: grid cells light up under every finger and crosshairs follow the fingers. */
+    private class TouchGridView(context: Context, private val onFingerCount: (Int) -> Unit) : View(context) {
         private val touched = BooleanArray(DisplayCheckLogic.GRID_COLUMNS * DisplayCheckLogic.GRID_ROWS)
         private val fingers = HashMap<Int, Pair<Float, Float>>()
         private val fill = Paint().apply { color = 0xFF2E7D32.toInt() }
         private val line = Paint().apply { color = 0xFF888888.toInt(); strokeWidth = 2f }
         private val cross = Paint().apply { color = 0xFFFF9800.toInt(); strokeWidth = 4f }
-        private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            textSize = android.util.TypedValue.applyDimension(
-                android.util.TypedValue.COMPLEX_UNIT_SP,
-                20f,
-                resources.displayMetrics,
-            )
-            textAlign = Paint.Align.CENTER
-        }
+
+        // The badge is relaid out on each new text, so it hears only about a changed count, not about every move.
+        private var reportedFingers = 0
 
         init {
             setBackgroundColor(Color.BLACK)
@@ -247,6 +233,10 @@ class DisplayTouchCheckActivity : AppCompatActivity() {
                     }
                 }
             }
+            if (fingers.size != reportedFingers) {
+                reportedFingers = fingers.size
+                onFingerCount(reportedFingers)
+            }
             invalidate()
             return true
         }
@@ -267,12 +257,6 @@ class DisplayTouchCheckActivity : AppCompatActivity() {
                 canvas.drawLine(x, 0f, x, height.toFloat(), cross)
                 canvas.drawLine(0f, y, width.toFloat(), y, cross)
             }
-            canvas.drawText(
-                context.getString(R.string.display_check_touch_count, fingers.size),
-                width / 2f,
-                text.textSize * 2f,
-                text,
-            )
         }
     }
 
@@ -280,6 +264,8 @@ class DisplayTouchCheckActivity : AppCompatActivity() {
         private const val STATE_MAX_BRIGHTNESS = "max_brightness"
         private const val HINT_VISIBLE_MS = 2000L
         private const val HINT_FADE_MS = 400L
+        private const val BADGE_TEXT_SP = 18f
+        private val BADGE_BACKDROP = 0x99000000.toInt()
         private val NEXT_KEYS = setOf(
             KeyEvent.KEYCODE_DPAD_CENTER,
             KeyEvent.KEYCODE_ENTER,

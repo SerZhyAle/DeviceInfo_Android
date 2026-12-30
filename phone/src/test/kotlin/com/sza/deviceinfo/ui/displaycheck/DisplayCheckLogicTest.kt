@@ -38,4 +38,16 @@ class DisplayCheckLogicTest {
         assertFalse(DisplayCheckLogic.touchTestOffered(hasTouchscreen = false, isTelevision = false))
         assertFalse(DisplayCheckLogic.touchTestOffered(hasTouchscreen = true, isTelevision = true))
     }
+
+    @Test
+    fun introTextResMatchesTouchAvailability() {
+        assertEquals(
+            101,
+            DisplayCheckLogic.introTextRes(touchOffered = true, withTouchResId = 101, screenOnlyResId = 202),
+        )
+        assertEquals(
+            202,
+            DisplayCheckLogic.introTextRes(touchOffered = false, withTouchResId = 101, screenOnlyResId = 202),
+        )
+    }
 }

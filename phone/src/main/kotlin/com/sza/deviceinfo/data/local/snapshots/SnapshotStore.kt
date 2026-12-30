@@ -1,9 +1,11 @@
 package com.sza.deviceinfo.data.local.snapshots
 
 import android.content.Context
+import android.os.Build
 import com.sza.deviceinfo.core.snapshot.ReportSnapshot
 import com.sza.deviceinfo.core.snapshot.SnapshotCodec
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
@@ -46,12 +48,41 @@ class SnapshotStore(private val directory: File) {
 
     private fun write(snapshot: ReportSnapshot): Boolean {
         val target = fileFor(snapshot.id) ?: return false
+        val temp = File(directory, "${snapshot.id}.tmp")
         return runCatching {
             directory.mkdirs()
-            val temp = File(directory, "${snapshot.id}.tmp")
             temp.writeText(SnapshotCodec.encode(snapshot))
-            Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
-        }.isSuccess
+            moveReplacing(temp, target)
+        }.onFailure { temp.delete() }.isSuccess
+    }
+
+    private fun moveReplacing(source: File, target: File) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Files.move(source.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        } else {
+            replaceFile(source, target)
+        }
+    }
+
+    private fun replaceFile(source: File, target: File) {
+        if (source.renameTo(target)) return
+        // Non-POSIX filesystems (including Windows JVM tests) refuse renameTo onto an existing file.
+        val backup = if (target.exists()) {
+            File(target.parentFile, "${target.name}.bak").also { bak ->
+                if (bak.exists()) bak.delete()
+                if (!target.renameTo(bak)) {
+                    throw IOException("Could not move existing ${target.name} aside")
+                }
+            }
+        } else {
+            null
+        }
+        if (source.renameTo(target)) {
+            backup?.delete()
+            return
+        }
+        backup?.renameTo(target)
+        throw IOException("Could not move ${source.name} to ${target.name}")
     }
 
     private fun files(): List<File> =

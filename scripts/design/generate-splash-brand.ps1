@@ -4,23 +4,32 @@
     Generates the phone splash brand drawable (ic_splash_app_brand.xml) for every locale declaring splash_slogan.
 
 .DESCRIPTION
-    DEVINF-0061 / DEVINF-0089: phone-only (Wear OS uses the platform launcher splash per Play requirement WO-V15).
-    Uses fontTools in Python with georgiai.ttf for Latin/Cyrillic slogans and Windows WPF DirectWrite shaping
-    (Segoe UI, Microsoft YaHei, Nirmala UI) for Arabic, Simplified Chinese, Bengali, Hindi, and Urdu to bake the
-    wordmark ("DeviceInfo") and localized `splash_slogan` into vector paths that fit inside the Android 12+
-    192dp splash mask circle.
+    DEVINF-0061 / DEVINF-0089 / DEVINF-0184: phone-only (Wear OS uses the platform launcher splash per Play
+    requirement WO-V15). Uses fontTools in Python with vendored SIL OFL 1.1 fonts (Manrope-ExtraBold.ttf for the
+    "DeviceInfo" wordmark and NotoSerif-Italic.ttf for Latin/Cyrillic slogans) and WPF DirectWrite shaping with
+    vendored SIL OFL 1.1 Noto fonts (NotoNaskhArabic-Regular.ttf, NotoSansSC-Regular.otf,
+    NotoSansBengali-Regular.ttf, NotoSansDevanagari-Regular.ttf) for Arabic, Simplified Chinese, Bengali, Hindi,
+    and Urdu to bake vector paths that fit inside the Android 12+ 192dp splash mask circle.
 
 .PARAMETER Check
     Compare only; exit 1 if any drawable is missing or out of sync.
 
+.PARAMETER FontPath
+    Optional path to the wordmark font file. Defaults to assets/identity/font/Manrope-ExtraBold.ttf.
+
+.PARAMETER SloganFontPath
+    Optional path to the Latin/Cyrillic slogan font file. Defaults to assets/identity/font/NotoSerif-Italic.ttf.
+
 .OUTPUTS
     Exit 0 - drawables generated or already in sync.
     Exit 1 - missing glyph, slogan does not fit, or -Check found a divergence.
-    Exit 2 - python with fontTools, wordmark font, or WPF shaping font not found.
+    Exit 2 - python with fontTools, wordmark/slogan font, or vendored shaping font not found/mismatched.
 #>
 [CmdletBinding()]
 param(
-    [switch]$Check
+    [switch]$Check,
+    [string]$FontPath,
+    [string]$SloganFontPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,20 +41,28 @@ if (-not (Get-Command Get-FileDoList -ErrorAction SilentlyContinue)) {
 $resRoot = Join-Path $repoRoot 'phone/src/main/res'
 $generator = Join-Path $PSScriptRoot 'splash_brand_gen.py'
 
-$fontCandidates = @(
-    'P:/ANDROID/FastMediaSorter_mob_v2/assets/identity/font/Manrope-ExtraBold.ttf',
-    (Join-Path $env:WINDIR 'Fonts/segoeuib.ttf')
-)
-$font = $fontCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-if (-not $font) {
-    Write-Error 'generate-splash-brand: wordmark font not found' -ErrorAction Continue
+if (-not $FontPath) {
+    $FontPath = Join-Path $repoRoot 'assets/identity/font/Manrope-ExtraBold.ttf'
+}
+if (-not (Test-FileDoPath -Path $FontPath -PathType Leaf)) {
+    Write-Error "generate-splash-brand: wordmark font not found: $FontPath" -ErrorAction Continue
     exit 2
 }
+$font = [IO.Path]::GetFullPath($FontPath)
+
+if (-not $SloganFontPath) {
+    $SloganFontPath = Join-Path $repoRoot 'assets/identity/font/NotoSerif-Italic.ttf'
+}
+if (-not (Test-FileDoPath -Path $SloganFontPath -PathType Leaf)) {
+    Write-Error "generate-splash-brand: slogan font not found: $SloganFontPath" -ErrorAction Continue
+    exit 2
+}
+$sloganFont = [IO.Path]::GetFullPath($SloganFontPath)
 
 $pyCandidates = @(
     Get-Command py, python -CommandType Application -All -ErrorAction SilentlyContinue |
         ForEach-Object { $_.Source }
-) | Where-Object { $_ -and (Test-Path $_) -and ($_ -notmatch '\\WindowsApps\\') } | Select-Object -Unique
+) | Where-Object { $_ -and (Test-FileDoPath $_) -and ($_ -notmatch '\\WindowsApps\\') } | Select-Object -Unique
 
 $pythonExe = $null
 foreach ($candidate in $pyCandidates) {
@@ -58,11 +75,11 @@ if (-not $pythonExe) {
 }
 
 $shapedLocales = [ordered]@{
-    'ar'        = @{ Family = 'Segoe UI';        Flow = 'RightToLeft'; Culture = 'ar' }
-    'b+zh+Hans' = @{ Family = 'Microsoft YaHei'; Flow = 'LeftToRight'; Culture = 'zh-Hans' }
-    'bn'        = @{ Family = 'Nirmala UI';      Flow = 'LeftToRight'; Culture = 'bn' }
-    'hi'        = @{ Family = 'Nirmala UI';      Flow = 'LeftToRight'; Culture = 'hi' }
-    'ur'        = @{ Family = 'Segoe UI';        Flow = 'RightToLeft'; Culture = 'ur' }
+    'ar'        = @{ FontFile = 'assets/identity/font/NotoNaskhArabic-Regular.ttf';     Family = 'Noto Naskh Arabic';     Flow = 'RightToLeft'; Culture = 'ar' }
+    'b+zh+Hans' = @{ FontFile = 'assets/identity/font/NotoSansSC-Regular.otf';          Family = 'Noto Sans CJK SC';      Flow = 'LeftToRight'; Culture = 'zh-Hans' }
+    'bn'        = @{ FontFile = 'assets/identity/font/NotoSansBengali-Regular.ttf';     Family = 'Noto Sans Bengali';     Flow = 'LeftToRight'; Culture = 'bn' }
+    'hi'        = @{ FontFile = 'assets/identity/font/NotoSansDevanagari-Regular.ttf';  Family = 'Noto Sans Devanagari';  Flow = 'LeftToRight'; Culture = 'hi' }
+    'ur'        = @{ FontFile = 'assets/identity/font/NotoNaskhArabic-Regular.ttf';     Family = 'Noto Naskh Arabic';     Flow = 'RightToLeft'; Culture = 'ur' }
 }
 
 function Read-SloganText {
@@ -70,7 +87,7 @@ function Read-SloganText {
     $files = @(Get-FileDoList -Path $ValuesDir -Name 'strings*.xml' -Depth 1 | Sort-Object Name)
     foreach ($file in $files) {
         try {
-            [xml]$doc = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
+            [xml]$doc = Read-FileDoText -Path $file.FullName
         } catch {
             continue
         }
@@ -155,7 +172,7 @@ function Test-InsideSplashCircle {
 $shapedMap = [ordered]@{}
 $neededShaped = @($shapedLocales.Keys | Where-Object {
     $dir = Join-Path $resRoot "values-$_"
-    (Test-Path -LiteralPath $dir -PathType Container) -and ($null -ne (Read-SloganText $dir))
+    (Test-FileDoPath -Path $dir -PathType Container) -and ($null -ne (Read-SloganText $dir))
 })
 
 if ($neededShaped.Count -gt 0) {
@@ -171,16 +188,39 @@ if ($neededShaped.Count -gt 0) {
     foreach ($loc in $neededShaped) {
         $slogan = Read-SloganText (Join-Path $resRoot "values-$loc")
         $cfg = $shapedLocales[$loc]
+        $fullFontPath = [IO.Path]::GetFullPath((Join-Path $repoRoot $cfg.FontFile))
+        if (-not (Test-FileDoPath -Path $fullFontPath -PathType Leaf)) {
+            Write-Error "generate-splash-brand: vendored shaping font not found for locale '$loc': $fullFontPath" -ErrorAction Continue
+            exit 2
+        }
         $flow = if ($cfg.Flow -eq 'RightToLeft') { [System.Windows.FlowDirection]::RightToLeft } else { [System.Windows.FlowDirection]::LeftToRight }
+        $fontFamilies = @([System.Windows.Media.Fonts]::GetFontFamilies([Uri]::new($fullFontPath)))
+        $fontFamily = $fontFamilies | Where-Object {
+            $_.FamilyNames.Values -contains $cfg.Family -or $_.Source -like "*$($cfg.Family)*"
+        } | Select-Object -First 1
+        if (-not $fontFamily) {
+            $fontDir = [IO.Path]::GetDirectoryName($fullFontPath).TrimEnd('\') + '\'
+            $fontFamily = [System.Windows.Media.FontFamily]::new([Uri]::new($fontDir), "./#$($cfg.Family)")
+        }
         $tf = [System.Windows.Media.Typeface]::new(
-            [System.Windows.Media.FontFamily]::new($cfg.Family),
+            $fontFamily,
             [System.Windows.FontStyles]::Normal,
             [System.Windows.FontWeights]::Normal,
             [System.Windows.FontStretches]::Normal
         )
         $gtf = $null
         if (-not $tf.TryGetGlyphTypeface([ref]$gtf)) {
-            Write-Error "generate-splash-brand: shaping font '$($cfg.Family)' not found for locale '$loc'" -ErrorAction Continue
+            Write-Error "generate-splash-brand: shaping font '$($cfg.Family)' ($fullFontPath) failed to load for locale '$loc'" -ErrorAction Continue
+            exit 2
+        }
+        $loadedPath = $null
+        try {
+            $loadedPath = [IO.Path]::GetFullPath($gtf.FontUri.LocalPath)
+        } catch {
+            $loadedPath = $null
+        }
+        if (-not $loadedPath -or -not $loadedPath.Equals($fullFontPath, [StringComparison]::OrdinalIgnoreCase)) {
+            Write-Error "generate-splash-brand: WPF resolved '$($cfg.Family)' for locale '$loc' to '$loadedPath' instead of vendored '$fullFontPath'" -ErrorAction Continue
             exit 2
         }
         $missing = @($slogan.ToCharArray() | Where-Object { -not $gtf.CharacterToGlyphMap.ContainsKey([int]$_) } | Select-Object -Unique)
@@ -234,11 +274,11 @@ if ($neededShaped.Count -gt 0) {
 $mark = Join-Path $repoRoot 'assets/identity/master/mark.svg'
 $tmpShaped = $null
 try {
-    $genArgs = @($generator, '--res-root', $resRoot, '--font', $font, '--mark-svg', $mark)
+    $genArgs = @($generator, '--res-root', $resRoot, '--font', $font, '--slogan-font', $sloganFont, '--mark-svg', $mark)
     if ($shapedMap.Count -gt 0) {
         $tmpShaped = [IO.Path]::Combine([IO.Path]::GetTempPath(), "deviceinfo-splash-shaped-$([guid]::NewGuid().ToString('N')).json")
         $utf8NoBom = [Text.UTF8Encoding]::new($false)
-        [IO.File]::WriteAllText($tmpShaped, ($shapedMap | ConvertTo-Json -Depth 5), $utf8NoBom)
+        Write-FileDoText -Path $tmpShaped -Text ($shapedMap | ConvertTo-Json -Depth 5)
         $genArgs += @('--shaped-slogans', $tmpShaped)
     }
     if ($Check) { $genArgs += '--check' }
@@ -248,7 +288,7 @@ try {
         exit 1
     }
 } finally {
-    if ($tmpShaped -and (Test-Path -LiteralPath $tmpShaped)) {
+    if ($tmpShaped -and (Test-FileDoPath -Path $tmpShaped)) {
         Remove-FileDoItem -Path $tmpShaped -Permanent -IgnoreErrors
     }
 }

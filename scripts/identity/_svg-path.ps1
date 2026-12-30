@@ -1,7 +1,7 @@
 function Read-IdentityMark {
     param([string]$Path)
 
-    [xml]$svg = [IO.File]::ReadAllText($Path)
+    [xml]$svg = (Read-FileDoText -Path $Path)
     $paths = $svg.SelectNodes("/*[local-name()='svg']/*[local-name()='path']")
     if ($svg.DocumentElement.GetAttribute('viewBox') -cne '0 0 24 24' -or $paths.Count -ne 1 -or
         -not $paths[0].GetAttribute('d') -or $svg.SelectSingleNode('//*[@transform]')) {
@@ -14,7 +14,7 @@ function Read-IdentityMaster {
     param([string]$Path)
 
     $inv = [Globalization.CultureInfo]::InvariantCulture
-    [xml]$svg = [IO.File]::ReadAllText($Path)
+    [xml]$svg = (Read-FileDoText -Path $Path)
     $vb = $svg.DocumentElement.GetAttribute('viewBox')
     if ($vb -cnotmatch '^0 0 (\d+(?:\.\d+)?) \1$' -or $svg.SelectSingleNode('//*[@transform]')) {
         throw "Expected an untransformed square viewBox in $Path (got '$vb')"

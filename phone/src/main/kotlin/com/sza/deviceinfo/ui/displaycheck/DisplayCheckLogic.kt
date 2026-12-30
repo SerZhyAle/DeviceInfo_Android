@@ -38,4 +38,11 @@ object DisplayCheckLogic {
 
     /** True when the touch test is offered: the device reports a touchscreen and is not a television. */
     fun touchTestOffered(hasTouchscreen: Boolean, isTelevision: Boolean): Boolean = hasTouchscreen && !isTelevision
+
+    /**
+     * Picks the starter-card intro string resource id: [withTouchResId] when the touch test is offered,
+     * [screenOnlyResId] otherwise (for example on Android TV or devices without a touchscreen).
+     */
+    fun introTextRes(touchOffered: Boolean, withTouchResId: Int, screenOnlyResId: Int): Int =
+        if (touchOffered) withTouchResId else screenOnlyResId
 }

@@ -1,10 +1,12 @@
 package com.sza.deviceinfo.ui.systeminfo.adapter
 
+import android.content.Context
 import android.graphics.Typeface
 import android.text.Layout
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextPaint
+import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
 import android.text.style.MetricAffectingSpan
 import android.text.style.RelativeSizeSpan
@@ -14,12 +16,15 @@ import android.view.ViewGroup
 import android.widget.ImageButton
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.TooltipCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.color.MaterialColors
 import com.sza.deviceinfo.R
+import com.sza.deviceinfo.core.systeminfo.REDACTED
 import com.sza.deviceinfo.databinding.ItemSystemInfoEmptyBinding
 import com.sza.deviceinfo.databinding.ItemSystemInfoFieldBinding
 import com.sza.deviceinfo.ui.common.widget.CollapsibleSectionHeader
@@ -32,7 +37,8 @@ import com.google.android.material.R as MaterialR
  * DEVINF-0069 / CANONR-0181: aligns with the equal-width collapsed grid without caching packed header widths, while
  * preserving the full 48 dp copy target (`system_info_group_copy_button_width`), tooltip, focus ring, and unbounded
  * wrapped captions. DEVINF-0096 deliberate difference from upstream: a caption word that does not fit its tile is
- * hyphenated.
+ * hyphenated. DEVINF-0235 deliberate difference from upstream: when a section header is filtered by an active search,
+ * its copy button tooltip and accessibility label name the matching-row count (`sysinfo_action_copy_matching_rows`).
  */
 class SystemInfoAdapter(
     private val onToggleSection: (String) -> Unit,
@@ -102,6 +108,16 @@ class SystemInfoAdapter(
             nextFocusLeftId = R.id.csh_toggleRow
         }
 
+        private val countColor: Int =
+            MaterialColors.getColor(header, MaterialR.attr.colorOnSurfaceVariant)
+        private val countSizeSpan = RelativeSizeSpan(COUNT_RELATIVE_SIZE)
+        private val countColorSpan = ForegroundColorSpan(countColor)
+        private val bodyWeightSpan = BodyWeightSpan()
+        private var boundStateKey: String? = null
+        private var lastTitle: String? = null
+        private var lastCount: Int = -1
+        private var lastFormattedTitle: CharSequence? = null
+
         init {
             header.setTrailingControl(copyButton)
             header.setHeaderNextFocusRightId(copyButton.id)
@@ -114,40 +130,65 @@ class SystemInfoAdapter(
             header.setTitleBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
             header.setTitleHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_FULL)
             header.setTitleUnbounded()
+            header.setOnExpandedChangeListener {
+                boundStateKey?.let(onToggleSection)
+            }
+            copyButton.setOnClickListener {
+                boundStateKey?.let(onCopySection)
+            }
         }
 
         fun bind(item: SystemInfoListItem.SectionHeader) {
+            boundStateKey = item.stateKey
             header.setTitle(titleWithCount(item))
-            header.setSummary(null)
+            header.setSummary(if (item.isExpanded) null else item.summaryRes?.let(header.context::getString))
             val iconRes = item.iconRes
             if (iconRes != null) header.setIcon(iconRes) else header.setIcon(null)
             header.setExpanded(item.isExpanded, notify = false)
-            header.setOnExpandedChangeListener {
-                onToggleSection(item.stateKey)
-            }
-            copyButton.setOnClickListener {
-                onCopySection(item.stateKey)
+            val copyLabel = copySectionDescription(header.context, item)
+            if (!TextUtils.equals(copyButton.contentDescription, copyLabel)) {
+                copyButton.contentDescription = copyLabel
+                TooltipCompat.setTooltipText(copyButton, copyLabel)
             }
         }
 
         private fun titleWithCount(item: SystemInfoListItem.SectionHeader): CharSequence {
-            val countColor = MaterialColors.getColor(header, MaterialR.attr.colorOnSurfaceVariant)
+            val cached = lastFormattedTitle
+            if (cached != null && lastTitle == item.title && lastCount == item.count) {
+                return cached
+            }
             return SpannableStringBuilder(item.title).apply {
                 append(' ')
                 val countStart = length
                 append("(${item.count})")
-                setSpan(RelativeSizeSpan(COUNT_RELATIVE_SIZE), countStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                setSpan(ForegroundColorSpan(countColor), countStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                setSpan(BodyWeightSpan(), countStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(countSizeSpan, countStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(countColorSpan, countStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(bodyWeightSpan, countStart, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }.also {
+                lastTitle = item.title
+                lastCount = item.count
+                lastFormattedTitle = it
             }
         }
 
         /** Takes the count out of the caption's bold (COLLAPSIBLE-GROUP section 10 item J). */
         private class BodyWeightSpan : MetricAffectingSpan() {
+            private var cachedSource: Typeface? = null
+            private var cachedNormal: Typeface? = null
+
             override fun updateDrawState(paint: TextPaint) = updateMeasureState(paint)
 
             override fun updateMeasureState(paint: TextPaint) {
-                paint.typeface = Typeface.create(paint.typeface, Typeface.NORMAL)
+                val source = paint.typeface
+                val normal = if (source === cachedSource && cachedNormal != null) {
+                    cachedNormal
+                } else {
+                    Typeface.create(source, Typeface.NORMAL).also {
+                        cachedSource = source
+                        cachedNormal = it
+                    }
+                }
+                paint.typeface = normal
                 paint.isFakeBoldText = false
             }
         }
@@ -162,15 +203,42 @@ class SystemInfoAdapter(
         private val onCopyField: (String, String) -> Unit,
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(item: SystemInfoListItem.Field) {
-            val labelText = if (item.label.endsWith(":")) item.label else "${item.label}:"
-            binding.tvFieldLabel.text = labelText
-            binding.tvFieldValue.text = item.value
-            binding.viewRowShade.isVisible = item.isShaded
+        private var boundLabel: String? = null
+        private var boundValue: String? = null
 
+        init {
+            // Tell TalkBack users that activating a field row copies its value (DEVINF-0159).
+            ViewCompat.replaceAccessibilityAction(
+                binding.root,
+                AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                binding.root.context.getString(R.string.copy),
+                null,
+            )
             binding.root.setOnClickListener {
-                onCopyField(item.label, item.value)
+                val label = boundLabel ?: return@setOnClickListener
+                val value = boundValue ?: return@setOnClickListener
+                onCopyField(label, value)
             }
+        }
+
+        fun bind(item: SystemInfoListItem.Field) {
+            boundLabel = item.label
+            boundValue = item.value
+            val labelText = if (item.label.endsWith(":")) item.label else "${item.label}:"
+            if (!TextUtils.equals(binding.tvFieldLabel.text, labelText)) {
+                binding.tvFieldLabel.text = labelText
+            }
+            // A masked value shows a localized hint instead of the technical token; the bound value
+            // (copy, search) keeps the token, so exported text is unchanged (SYSTEM-INFO-REPORT rule 2).
+            val shownValue = if (item.value == REDACTED) {
+                binding.root.context.getString(R.string.system_info_value_hidden)
+            } else {
+                item.value
+            }
+            if (!TextUtils.equals(binding.tvFieldValue.text, shownValue)) {
+                binding.tvFieldValue.text = shownValue
+            }
+            binding.viewRowShade.isVisible = item.isShaded
         }
     }
 
@@ -209,3 +277,10 @@ class SystemInfoAdapter(
         }
     }
 }
+
+internal fun copySectionDescription(context: Context, item: SystemInfoListItem.SectionHeader): String =
+    if (item.isFiltered) {
+        context.getString(R.string.sysinfo_action_copy_matching_rows, item.title, item.count)
+    } else {
+        context.getString(R.string.sysinfo_action_copy_section)
+    }

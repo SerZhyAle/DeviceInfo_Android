@@ -6,12 +6,17 @@ import com.sza.deviceinfo.wear.domain.repository.WearHardwareDataSource
 import com.sza.deviceinfo.wear.domain.repository.WearSystemInfoDataSource
 import javax.inject.Inject
 
+private const val UNKNOWN_PLACEHOLDER = "unknown"
+
 /**
  * What this watch is: the name it answers to, the system it runs, and the silicon underneath.
  *
  * Model, OS version and API level were here before and are the part a settings screen also shows; the
  * chipset, instruction sets, core count and low-memory flag are not shown anywhere on the watch and
  * qualify the three above rather than deserving a section of their own (S2165 §6 item 1).
+ *
+ * DEVINF-0267 deliberate difference from upstream: omits literal case-insensitive "unknown"
+ * manufacturer, model, and SoC tokens so Model and Chipset never print "unknown <value>".
  */
 class DeviceInfoContributor @Inject constructor(
     private val dataSource: WearSystemInfoDataSource,
@@ -42,8 +47,8 @@ class DeviceInfoContributor @Inject constructor(
         ?.let { label(R.string.system_info_low_ram, R.string.system_info_yes) }
 
     private fun chipset(): String? {
-        val vendor = hardware.socManufacturer?.trim().orEmpty()
-        val part = hardware.socModel?.trim().orEmpty()
+        val vendor = hardware.socManufacturer.cleanKnown()
+        val part = hardware.socModel.cleanKnown()
         // Same rule the model line uses: a vendor already spelled inside the part number is not
         // printed twice.
         val partCarriesVendor = vendor.isNotEmpty() && part.startsWith(vendor, ignoreCase = true)
@@ -56,8 +61,8 @@ class DeviceInfoContributor @Inject constructor(
     }
 
     private fun deviceName(): String? {
-        val manufacturer = dataSource.manufacturer?.trim().orEmpty()
-        val model = dataSource.model?.trim().orEmpty()
+        val manufacturer = dataSource.manufacturer.cleanKnown()
+        val model = dataSource.model.cleanKnown()
         // Several vendors already repeat their own name inside the model string, and printing it twice
         // reads as a defect rather than as detail.
         val modelCarriesVendor = manufacturer.isNotEmpty() && model.startsWith(manufacturer, ignoreCase = true)
@@ -68,4 +73,7 @@ class DeviceInfoContributor @Inject constructor(
         }
         return name.ifEmpty { null }
     }
+
+    private fun String?.cleanKnown(): String =
+        this?.trim()?.takeUnless { it.equals(UNKNOWN_PLACEHOLDER, ignoreCase = true) }.orEmpty()
 }

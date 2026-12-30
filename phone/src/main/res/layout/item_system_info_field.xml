@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rowSystemInfoField"
     android:layout_width="match_parent"
@@ -26,24 +27,45 @@
         android:paddingHorizontal="@dimen/margin_normal"
         android:paddingVertical="@dimen/margin_tiny">
 
-        <TextView
-            android:id="@+id/tvFieldLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.DeviceInfo.Item.Subtitle"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textStyle="bold"
-            tools:text="Manufacturer:" />
-
-        <TextView
-            android:id="@+id/tvFieldValue"
+        <!-- DEVINF-0213: stack label and value vertically when narrow or high scale squeezes the value. -->
+        <com.sza.deviceinfo.ui.common.widget.AdaptiveFieldPairLayout
+            android:id="@+id/fieldPairContainer"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/margin_small"
-            android:layout_weight="1"
-            android:textAppearance="@style/TextAppearance.DeviceInfo.Item.Title"
-            android:textColor="?attr/colorOnSurface"
-            tools:text="Google" />
+            android:layout_weight="1">
+
+            <TextView
+                android:id="@+id/tvFieldLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.DeviceInfo.Item.Subtitle"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textDirection="locale"
+                android:textStyle="bold"
+                tools:text="Manufacturer:" />
+
+            <TextView
+                android:id="@+id/tvFieldValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.DeviceInfo.Item.Title"
+                android:textColor="?attr/colorOnSurface"
+                android:textDirection="firstStrongLtr"
+                tools:text="Google" />
+
+        </com.sza.deviceinfo.ui.common.widget.AdaptiveFieldPairLayout>
+
+        <ImageView
+            android:id="@+id/ivFieldCopyHint"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginStart="@dimen/margin_normal"
+            android:alpha="0.4"
+            android:importantForAccessibility="no"
+            app:srcCompat="@drawable/ic_copy"
+            app:tint="?attr/colorOnSurfaceVariant" />
 
     </LinearLayout>
 

@@ -3,11 +3,19 @@
   S0289: Focus-state selector for control-bar buttons.
   Default state is transparent so the host button's own background / ripple keeps rendering;
   only the 2dp stroke is added when the button is keyboard-focused (and on hover for mouse parity).
+  DEVINF-0261: state_activated lets container controls (such as SearchView) mirror descendant focus onto the outer focus ring.
   Pattern matches @drawable/item_focus_selector but for buttons rather than list items.
 -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <stroke android:width="2dp" android:color="@color/focus_button_stroke" />
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+
+    <item android:state_activated="true">
         <shape android:shape="rectangle">
             <stroke android:width="2dp" android:color="@color/focus_button_stroke" />
             <solid android:color="@android:color/transparent" />

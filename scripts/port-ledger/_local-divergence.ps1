@@ -6,9 +6,9 @@ $script:ReverseNoticesFile = Join-Path $script:RepoRoot 'docs\reverse-port-notic
 function Read-LocalJsonLines {
     param([Parameter(Mandatory)][string] $Path)
     $records = [System.Collections.Generic.List[hashtable]]::new()
-    if (-not (Test-Path -LiteralPath $Path)) { return , $records }
+    if (-not (Test-FileDoPath -Path $Path)) { return , $records }
     $lineNumber = 0
-    foreach ($line in [System.IO.File]::ReadAllLines($Path)) {
+    foreach ($line in (Read-FileDoLines -Path $Path)) {
         $lineNumber++
         if ([string]::IsNullOrWhiteSpace($line)) { continue }
         try { $record = $line | ConvertFrom-Json -AsHashtable -ErrorAction Stop }
@@ -69,7 +69,7 @@ function Read-LocalDecisions {
 
 function Test-LocalEvidence {
     param([string] $File, [string] $EvidenceText)
-    $content = [System.IO.File]::ReadAllText($File)
+    $content = (Read-FileDoText -Path $File)
     $pattern = if ($File -match '\.kt$') { '(?s)/\*\*.*?\*/' }
                elseif ($File -match '\.xml$') { '(?s)<!--.*?-->' }
                else { return $false }
@@ -91,7 +91,7 @@ function Get-LocalStates {
         $reason = $null
         $hash = $null
         $missingDate = $row.ContainsKey('destinationSha256') -and -not $row.ContainsKey('destinationHashedOn')
-        if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { $state = 'NO DEST' }
+        if (-not (Test-FileDoPath -Path $file -PathType Leaf)) { $state = 'NO DEST' }
         elseif (-not $row.ContainsKey('destinationSha256')) { $state = 'NO BASELINE' }
         else {
             $hash = if ($destHashMap.ContainsKey($file)) { $destHashMap[$file] } else { Get-FileSha256 $file }
@@ -125,7 +125,7 @@ function Initialize-DestinationHashes {
     $pending = @($Rows | Where-Object { -not $_.ContainsKey('destinationSha256') })
     foreach ($row in $pending) {
         $destination = ConvertTo-RelativeLedgerPath $row.destination 'Destination'
-        if (-not (Test-Path -LiteralPath (Join-Path $DestinationRoot $destination) -PathType Leaf)) { throw "Destination '$destination' does not exist." }
+        if (-not (Test-FileDoPath -Path (Join-Path $DestinationRoot $destination) -PathType Leaf)) { throw "Destination '$destination' does not exist." }
     }
     $pendingHashMap = Get-BatchFileSha256Map -Root $DestinationRoot -RelativePaths @($pending | ForEach-Object { ConvertTo-RelativeLedgerPath $_.destination 'Destination' })
     foreach ($row in $pending) {

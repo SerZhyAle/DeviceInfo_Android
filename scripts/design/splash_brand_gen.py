@@ -20,7 +20,8 @@ CIRCLE_R = 96.0
 CENTRE = VIEWPORT / 2.0
 FIT_MARGIN = 0.96
 
-SLOGAN_FONT = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts", "georgiai.ttf")
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+SLOGAN_FONT = os.path.join(REPO_ROOT, "assets", "identity", "font", "NotoSerif-Italic.ttf")
 SLOGAN_BASELINE = 197.0
 SLOGAN_SIZES = [18, 17, 16, 15, 14, 13, 12, 11]
 
@@ -92,11 +93,11 @@ def inside_circle(bounds, dy=0.0):
     return True
 
 
-def fit_line(text, baseline_y=SLOGAN_BASELINE):
+def fit_line(text, font_path=SLOGAN_FONT, baseline_y=SLOGAN_BASELINE):
     """Largest candidate size whose outline fits the mask circle."""
     widest = 0.0
     for size in SLOGAN_SIZES:
-        rendered = render_line(SLOGAN_FONT, text, size, baseline_y)
+        rendered = render_line(font_path, text, size, baseline_y)
         if rendered is None:
             return None, None, 0.0
         path_d, bounds, width = rendered
@@ -207,6 +208,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--res-root", required=True)
     ap.add_argument("--font", required=True)
+    ap.add_argument("--slogan-font", default=SLOGAN_FONT)
     ap.add_argument("--mark-svg", required=True)
     ap.add_argument("--shaped-slogans", default=None)
     ap.add_argument("--check", action="store_true")
@@ -266,7 +268,7 @@ def main():
                 continue
         else:
             try:
-                size, slogan_path, width = fit_line(slogan)
+                size, slogan_path, width = fit_line(slogan, font_path=args.slogan_font)
             except ValueError as exc:
                 failures.append(f"{locale_key}: {exc} (pass via generate-splash-brand.ps1)")
                 continue

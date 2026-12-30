@@ -1,15 +1,36 @@
 #requires -Version 7.0
 <#
 .SYNOPSIS
-    Self-test for scripts/release/check-play-upload.ps1 (fast tier, synthetic bundle facts against the real record).
+    Self-test for scripts/release/check-play-upload.ps1 (fast tier, synthetic bundle facts against a record of its own, so a release does not move it).
 #>
 $ErrorActionPreference = 'Stop'
 $scriptPath = Join-Path $PSScriptRoot 'check-play-upload.ps1'
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'filedo-cli.ps1')
 
-# Load helper functions without running main body by dot-sourcing a wrapper or invoking -CheckRecordOnly first
-& pwsh -NoProfile -File $scriptPath -CheckRecordOnly -AsOfDate ([datetime]'2026-11-16') | Out-Null
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "test-play-upload: FAIL (-CheckRecordOnly exited $LASTEXITCODE)" -ForegroundColor Red
+# The record under test: fixed codes and dates, never the live PLAY_RELEASE_RECORD.md.
+$fixture = @'
+## 4. Target-API floors (rule 8)
+
+| Form factor | Minimum target API | Date read | Source |
+| --- | --- | --- | --- |
+| Phone and tablet | 36 | 2026-11-15 | fixture |
+| Wear OS | 35 | 2026-11-15 | fixture |
+
+## 5. Released bundles and reach baselines (rules 5, 6, 9 and 22)
+
+| Version name | Family | versionCode | Track(s) | Bundle SHA-256 | minSdk | targetSdk | Required features | ABIs | FGS |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `2.61.1151.340` | phone | `261115134` | `production` | `00..00` | 26 | 36 | `android.hardware.faketouch` | (none) | (none) |
+| `2.61.1151.340` | wear | `261115138` | `wear:production` | `00..00` | 28 | 36 | `android.hardware.type.watch`, `android.hardware.faketouch`, `android.hardware.wifi` | `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` | (none) |
+'@
+$recordPath = [IO.Path]::GetTempFileName()
+Write-FileDoText -Path $recordPath -Text ((@($fixture) -join [Environment]::NewLine) + [Environment]::NewLine)
+
+& pwsh -NoProfile -File $scriptPath -CheckRecordOnly -RecordPath $recordPath -AsOfDate ([datetime]'2026-11-16') | Out-Null
+$checkExit = $LASTEXITCODE
+if ($checkExit -ne 0) {
+    Remove-FileDoItem -Path $recordPath -Permanent
+    Write-Host "test-play-upload: FAIL (-CheckRecordOnly exited $checkExit)" -ForegroundColor Red
     exit 1
 }
 
@@ -18,8 +39,8 @@ $ast = [System.Management.Automation.Language.Parser]::ParseFile($scriptPath, [r
 $fnDefs = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $false)
 foreach ($fn in $fnDefs) { Invoke-Expression $fn.Extent.Text }
 
-$repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$record = Read-ReleaseRecord (Join-Path $repoRoot 'publishing/play/listing/PLAY_RELEASE_RECORD.md')
+$record = Read-ReleaseRecord $recordPath
+Remove-FileDoItem -Path $recordPath -Permanent
 $asOf = [datetime]'2026-11-16'
 
 $passed = 0; $failed = 0
@@ -72,6 +93,11 @@ Assert-Case 'reject new required feature' (@($r7 | Where-Object { $_ -match 'Rul
 $r8 = Compare-PlayBundleFacts -Record $record -TargetFamily 'phone' -Package 'com.sza.deviceinfo' `
     -VersionCode 261116001 -MinSdk 28 -TargetSdk 36 -RequiredFeatures @('android.hardware.faketouch') -CheckDate $asOf
 Assert-Case 'reject higher minSdk' (@($r8 | Where-Object { $_ -match 'Rule 9.*minSdkVersion' }).Count -eq 1)
+
+# Rule 9: a lower minSdk widens reach (26 to 24 is accepted)
+$r8b = Compare-PlayBundleFacts -Record $record -TargetFamily 'phone' -Package 'com.sza.deviceinfo' `
+    -VersionCode 261116001 -MinSdk 24 -TargetSdk 36 -RequiredFeatures @('android.hardware.faketouch') -CheckDate $asOf
+Assert-Case 'accept lower minSdk' ($r8b.Count -eq 0)
 
 # 9. Rule 9: dropped ABI on wear
 $r9 = Compare-PlayBundleFacts -Record $record -TargetFamily 'wear' -Package 'com.sza.deviceinfo' `

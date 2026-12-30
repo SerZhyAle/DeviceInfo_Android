@@ -4,6 +4,7 @@
 
     <item
         android:id="@+id/action_watch_reports_search"
+        android:icon="@drawable/ic_search"
         android:title="@string/watch_reports_search"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="ifRoom|collapseActionView" />

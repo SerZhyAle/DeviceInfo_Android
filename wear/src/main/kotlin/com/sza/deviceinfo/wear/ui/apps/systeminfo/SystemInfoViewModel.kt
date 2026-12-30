@@ -1,5 +1,6 @@
 package com.sza.deviceinfo.wear.ui.apps.systeminfo
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sza.deviceinfo.wear.R
@@ -38,13 +39,13 @@ class SystemInfoViewModel @Inject constructor(
     private var liveJob: Job? = null
     private var foreground = false
 
-    /** DEVINF-0108: the Live updates switch. Ticks run only while the screen is in the foreground. */
+    /** DEVINF-0108: the Live updates switch. Ticks run only while the screen is visible and interactive. */
     fun setLive(enabled: Boolean) {
         state.update { current -> current.copy(live = enabled) }
         syncLive()
     }
 
-    /** Called by the screen on resume and pause, so no tick runs while the watch screen is not visible. */
+    /** Called by the screen on resume, pause and screen off/on: no tick runs in ambient or with the screen off. */
     fun setForeground(visible: Boolean) {
         foreground = visible
         syncLive()
@@ -98,7 +99,7 @@ class SystemInfoViewModel @Inject constructor(
         viewModelScope.launch {
             val outcome = sendWearSystemInfoReport(current.sections)
             Timber.i("System info report: %s", outcome::class.java.simpleName)
-            state.update { shown -> shown.copy(sending = false, sendOutcomeRes = wording(outcome)) }
+            state.update { shown -> shown.withSendOutcome(wording(outcome)) }
         }
     }
 
@@ -127,3 +128,10 @@ class SystemInfoViewModel @Inject constructor(
         }
     }
 }
+
+/**
+ * Records a completed send outcome and bumps [SystemInfoUiState.sendOutcomeSeq] so the screen
+ * auto-scrolls the outcome item into view even when the same outcome text repeats (DEVINF-0206).
+ */
+internal fun SystemInfoUiState.withSendOutcome(@StringRes outcomeRes: Int): SystemInfoUiState =
+    copy(sending = false, sendOutcomeRes = outcomeRes, sendOutcomeSeq = sendOutcomeSeq + 1L)

@@ -16,14 +16,17 @@ import com.sza.deviceinfo.databinding.DialogAboutBinding
 import com.sza.deviceinfo.ui.help.HelpLauncher
 import com.sza.deviceinfo.ui.help.HelpSurfaces
 import com.sza.deviceinfo.util.dottedBuildNumber
+import com.sza.deviceinfo.util.ltrIsolate
 import timber.log.Timber
 
 /**
- * The phone app's About dialog (`ABOUT-PAGE` 1.1 rules 1 to 7, DEVINF-0076 / DEVINF-0077 / DEVINF-0098): shows the
- * app icon, running version and build number from build metadata, the author block (`Serhii Zhyhunenko` in Latin and
- * `https://sza.od.ua` readable as text), the concise product description, the Wear OS companion card linked to its
- * store listing or the product page (rule 7), and structured two-line resource rows for product page, online help,
- * privacy policy, MIT license and source code. Opening the dialog contacts nothing (rule 4); a link opens only on tap.
+ * The phone app's About dialog (`ABOUT-PAGE` 1.1 rules 1 to 7, DEVINF-0076 / DEVINF-0077 / DEVINF-0098 / DEVINF-0241):
+ * shows the app icon, running version and build number from build metadata, the author block (`Serhii Zhyhunenko` in
+ * Latin and `https://sza.od.ua` readable as text), the concise product description, persistent scroll cues when the
+ * body overflows, the Wear OS companion card with distinct action wording (hiding the duplicate product URL on non-Play
+ * installs, rule 7), and structured two-line resource rows with boundary-wrapped untruncated addresses for product
+ * page, online help, privacy policy, MIT license and source code. Opening the dialog contacts nothing (rule 4); a link
+ * opens only on tap.
  */
 object AboutDialog {
 
@@ -38,17 +41,31 @@ object AboutDialog {
 
         binding.tvAboutVersion.text = activity.getString(
             R.string.sysinfo_about_version,
-            BuildConfig.VERSION_NAME,
-            dottedBuildNumber(BuildConfig.VERSION_CODE.toLong()),
+            ltrIsolate(BuildConfig.VERSION_NAME),
+            ltrIsolate(dottedBuildNumber(BuildConfig.VERSION_CODE.toLong())),
         )
         binding.tvAboutAuthor.text = activity.getString(
             R.string.sysinfo_about_author,
             activity.getString(R.string.sysinfo_about_author_name),
         )
-        binding.tvAboutAuthorSite.text = activity.getString(R.string.sysinfo_about_author_site)
+        val authorSiteUrl = activity.getString(R.string.sysinfo_about_author_site)
+        binding.tvAboutAuthorSite.text = AboutLinks.wrappableUrl(authorSiteUrl)
+        binding.tvAboutAuthorSite.contentDescription = authorSiteUrl
         binding.tvAboutAuthorSite.setOnClickListener { openInBrowser(activity, AboutLinks.AUTHOR_SITE_URL) }
 
-        binding.tvAboutWatchAppLink.text = formatDisplayUrl(companionUrl)
+        val distinctCompanionUrl = AboutLinks.distinctCompanionUrl(isPlayInstall, language)
+        if (distinctCompanionUrl != null) {
+            val displayCompanionUrl = AboutLinks.formatDisplayUrl(distinctCompanionUrl)
+            binding.tvAboutWatchAppAction.setText(R.string.sysinfo_about_watch_app_open_play)
+            binding.tvAboutWatchAppLink.text = AboutLinks.wrappableUrl(displayCompanionUrl)
+            binding.tvAboutWatchAppLink.contentDescription = displayCompanionUrl
+            binding.tvAboutWatchAppLink.visibility = View.VISIBLE
+        } else {
+            binding.tvAboutWatchAppAction.setText(R.string.sysinfo_about_watch_app_open_page)
+            binding.tvAboutWatchAppLink.text = ""
+            binding.tvAboutWatchAppLink.contentDescription = null
+            binding.tvAboutWatchAppLink.visibility = View.GONE
+        }
         binding.cardAboutWatchApp.setOnClickListener { openInBrowser(activity, companionUrl) }
 
         bindResourceRow(
@@ -98,7 +115,7 @@ object AboutDialog {
             .setNeutralButton(R.string.help) { _, _ ->
                 HelpLauncher.open(activity, HelpSurfaces.SYSTEM_INFO)
             }
-            .setPositiveButton(android.R.string.ok, null)
+            .setPositiveButton(R.string.ok, null)
             .show()
     }
 
@@ -110,16 +127,15 @@ object AboutDialog {
         url: String,
         activity: AppCompatActivity,
     ) {
+        val displayUrl = AboutLinks.formatDisplayUrl(url)
         labelView.text = extractRowLabel(activity.getString(labelRes, ""))
-        urlView.text = formatDisplayUrl(url)
+        urlView.text = AboutLinks.wrappableUrl(displayUrl)
+        urlView.contentDescription = displayUrl
         row.setOnClickListener { openInBrowser(activity, url) }
     }
 
     private fun extractRowLabel(formattedEmpty: String): String =
         formattedEmpty.trim().trimEnd(':', '\uFF1A').trim()
-
-    private fun formatDisplayUrl(url: String): String =
-        url.removePrefix("https://").removePrefix("http://").removeSuffix("/")
 
     private fun openInBrowser(activity: AppCompatActivity, url: String) {
         val uri = Uri.parse(url)

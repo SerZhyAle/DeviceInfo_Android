@@ -280,7 +280,12 @@ internal class RestrictedDiagnosticsCollectors(
     private fun permissionState(permission: String): String =
         granted(context.packageManager.checkPermission(permission, context.packageName) == PackageManager.PERMISSION_GRANTED)
 
-    private fun canRequestInstalls(): String = yesNo(context.packageManager.canRequestPackageInstalls())
+    private fun canRequestInstalls(): String =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            yesNo(context.packageManager.canRequestPackageInstalls())
+        } else {
+            "n/a"
+        }
 
     // --- Installer & Signature -------------------------------------------------------------------
 
@@ -342,6 +347,7 @@ internal class RestrictedDiagnosticsCollectors(
     // --- Runtimes --------------------------------------------------------------------------------
 
     private fun webViewProvider(): String {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return "n/a"
         val pkg = WebView.getCurrentWebViewPackage() ?: return "n/a"
         return "${pkg.packageName} ${pkg.versionName}"
     }
@@ -617,7 +623,7 @@ internal class RestrictedDiagnosticsCollectors(
     private fun apkAndSplitLayout(): String {
         val appInfo = context.applicationInfo
         val baseSize = formatBytes(File(appInfo.sourceDir).length())
-        val splits = appInfo.splitNames
+        val splits = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) appInfo.splitNames else null
         val splitInfo = if (splits.isNullOrEmpty()) "monolithic APK" else "${splits.size} split(s)"
         return "$baseSize ($splitInfo) @ ${appInfo.sourceDir}"
     }

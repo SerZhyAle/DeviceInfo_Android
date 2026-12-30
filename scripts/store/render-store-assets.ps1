@@ -49,6 +49,7 @@ $targets = @(
 )
 
 . (Join-Path $PSScriptRoot '../identity/_svg-path.ps1')
+. (Join-Path $PSScriptRoot '../identity/_wordmark.ps1')
 
 function Draw-Master {
     param([Drawing.Graphics]$G, [single]$cx, [single]$cy, [single]$size)
@@ -123,13 +124,8 @@ function Save-StoreCanvases {
     # Feature graphic: the layered emblem on the left, the name on the right.
     $feature = New-Canvas -Width 1024 -Height 500
     Draw-Master -G $feature.Graphics -cx 250 -cy 250 -size 380
-    $font = New-Object System.Drawing.Font('Segoe UI Semibold', 88, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-    try {
-        $format = New-Object System.Drawing.StringFormat
-        $format.LineAlignment = [System.Drawing.StringAlignment]::Center
-        $feature.Graphics.DrawString('DeviceInfo', $font, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF(470, 0, 540, 500)), $format)
-    }
-    finally { $format.Dispose(); $font.Dispose() }
+    $bounds = [Drawing.RectangleF]::new(470, 0, 540, 500)
+    Draw-IdentityWordmark -Graphics $feature.Graphics -Bounds $bounds -PixelSize 88
     $feature.Graphics.Dispose()
     $featurePath = Join-Path $outDir 'feature-graphic-1024x500.png'
     $feature.Bitmap.Save($featurePath, [System.Drawing.Imaging.ImageFormat]::Png)
@@ -144,19 +140,14 @@ function Save-SocialCard {
 
     New-FileDoDirectory -Path (Split-Path -Parent $Path)
     $social = New-Canvas -Width $Width -Height $Height
-    $font = [Drawing.Font]::new('Segoe UI Semibold', 104, [Drawing.FontStyle]::Regular, [Drawing.GraphicsUnit]::Pixel)
-    $format = [Drawing.StringFormat]::new()
     try {
         Draw-Master -G $social.Graphics -cx ($Width / 4) -cy ($Height / 2) -size 450
-        $format.LineAlignment = [System.Drawing.StringAlignment]::Center
         $textX = $Width / 4 + 260
         $bounds = [Drawing.RectangleF]::new($textX, 0, ($Width - $textX - 20), $Height)
-        $social.Graphics.DrawString('DeviceInfo', $font, [Drawing.Brushes]::White, $bounds, $format)
+        Draw-IdentityWordmark -Graphics $social.Graphics -Bounds $bounds -PixelSize 104
         $social.Bitmap.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
     }
     finally {
-        $format.Dispose()
-        $font.Dispose()
         $social.Graphics.Dispose()
         $social.Bitmap.Dispose()
     }
@@ -188,7 +179,7 @@ function Compare-StoreGraphics {
     $findings = [System.Collections.Generic.List[string]]::new()
     foreach ($target in $targets) {
         $committed = Join-Path $CommittedRoot $target
-        if (-not (Test-Path -LiteralPath $committed -PathType Leaf)) { $findings.Add("$target is missing"); continue }
+        if (-not (Test-FileDoPath -Path $committed -PathType Leaf)) { $findings.Add("$target is missing"); continue }
         try { $have = Get-PixelDigest $committed }
         catch { $findings.Add("$target cannot be decoded: $($_.Exception.Message)"); continue }
         $want = Get-PixelDigest (Join-Path $RenderRoot $target)
@@ -206,7 +197,7 @@ if (-not $Check) {
     foreach ($target in $targets) {
         $path = Join-Path $Root $target
         $img = [System.Drawing.Image]::FromFile($path)
-        Write-Host ("{0}: {1} x {2}, {3} bytes" -f $target, $img.Width, $img.Height, (Get-Item $path).Length)
+        Write-Host ("{0}: {1} x {2}, {3} bytes" -f $target, $img.Width, $img.Height, (Get-FileDoFileInfo -Path $path).Length)
         $img.Dispose()
     }
     return
@@ -232,6 +223,6 @@ catch {
     $code = 2
 }
 finally {
-    if (Test-Path -LiteralPath $scratch) { Remove-FileDoItem -Path $scratch -Permanent }
+    if (Test-FileDoPath -Path $scratch) { Remove-FileDoItem -Path $scratch -Permanent }
 }
 exit $code

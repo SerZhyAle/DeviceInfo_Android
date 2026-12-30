@@ -59,23 +59,34 @@ if (-not $Check) {
         $path = Join-Path $Root $relative
         $dir = Split-Path -Parent $path
         New-FileDoDirectory -Path $dir
-        [System.IO.File]::WriteAllBytes($path, $files[$relative])
+        Write-FileDoBytes -Path $path -Bytes $files[$relative]
     }
     Write-Host "render-help: PASS ($($files.Count) files written)"
     exit 0
 }
 
 $stale = [System.Collections.Generic.List[string]]::new()
+# One folder hash per output root answers most files; equal SHA-256 means equal bytes.
+$onDisk = [hashtable]::new([StringComparer]::OrdinalIgnoreCase)
+foreach ($outRoot in $script:HelpOutputRoots) {
+    $map = Get-FileDoDirSha256Map -Path (Join-Path $Root $outRoot)
+    foreach ($key in $map.Keys) { if ([IO.Path]::IsPathRooted($key)) { $onDisk[$key] = $map[$key] } }
+}
 foreach ($relative in $files.Keys) {
     $path = Join-Path $Root $relative
-    if (-not (Test-Path -LiteralPath $path)) { $stale.Add("missing: $relative"); continue }
-    $actual = [System.IO.File]::ReadAllBytes($path)
+    $full = [IO.Path]::GetFullPath($path)
+    if ($onDisk.ContainsKey($full)) {
+        if ($onDisk[$full] -ne (Get-BytesSha256 $files[$relative])) { $stale.Add("out of date: $relative") }
+        continue
+    }
+    if (-not (Test-FileDoPath -Path $path)) { $stale.Add("missing: $relative"); continue }
+    $actual = (Read-FileDoBytes -Path $path)
     $expected = $files[$relative]
     if (-not [System.Linq.Enumerable]::SequenceEqual([byte[]]$actual, [byte[]]$expected)) { $stale.Add("out of date: $relative") }
 }
 foreach ($outRoot in $script:HelpOutputRoots) {
     $dir = Join-Path $Root $outRoot
-    if (-not (Test-Path -LiteralPath $dir)) { continue }
+    if (-not (Test-FileDoPath -Path $dir)) { continue }
     foreach ($file in @(Get-FileDoList -Path $dir)) {
         $relative = $file.FullName.Substring($Root.TrimEnd('\', '/').Length + 1).Replace('\', '/')
         if ($relative -eq $script:HelpMapRelative) { continue }

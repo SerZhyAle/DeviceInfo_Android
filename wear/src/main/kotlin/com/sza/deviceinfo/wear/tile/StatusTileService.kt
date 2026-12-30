@@ -37,11 +37,12 @@ class StatusTileService : TileService() {
     override fun onTileRequest(
         requestParams: RequestBuilders.TileRequest
     ): ListenableFuture<TileBuilders.Tile> = CallbackToFutureAdapter.getFuture { completer ->
-        Timber.d("DEVINF-0110: status tile requested")
         runCatching {
+            val device = requestParams.deviceConfiguration
+            Timber.d("DEVINF-0224: tile shape %d, fontScale %.2f", device.screenShape, device.fontScale)
             val layout = StatusTileLayout.build(
                 model = model(reader.read()),
-                device = requestParams.deviceConfiguration,
+                device = device,
                 packageName = packageName,
                 activityClassName = MainActivity::class.java.name
             )

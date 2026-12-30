@@ -63,7 +63,7 @@
   ],
   "techTitle": "Compatibility and technical details",
   "tech": [
-    "Phone app: Android 8.0 (API 26) or later. Watch app: Wear OS on Android 9 (API 28) or later.",
+    "Phone app: Android 7.0 (API 24) or later. Watch app: Wear OS on Android 9 (API 28) or later.",
     "Languages, on the phone and on the watch: English, Arabic, Bengali, Chinese (Simplified), French, German, Hindi, Italian, Portuguese, Russian, Spanish, Ukrainian and Urdu. The help is in English, Russian and Ukrainian.",
     "Application id: <code>com.sza.deviceinfo</code>, one id for the phone app and the watch app.",
     "Distribution: Google Play (phone and watch in one listing), plus side-copy release APKs with SHA-256 checksums on GitHub Releases and mirrored on SourceForge (signed with a different key, not signature-compatible with the Google Play install).",

@@ -25,7 +25,14 @@ class WearSectionExpansionStore @Inject constructor(@ApplicationContext private 
 
     fun isExpanded(screenKey: String, id: Int): Boolean {
         val key = key(screenKey, id)
-        return expanded[key] ?: preferences.getBoolean(key, false)
+        return expanded[key] ?: storedExpanded(key)
+    }
+
+    /** A value of another type under the key (tampered or damaged data) reads as COLLAPSED. */
+    private fun storedExpanded(key: String): Boolean = try {
+        preferences.getBoolean(key, false)
+    } catch (ignored: ClassCastException) {
+        false
     }
 
     fun toggle(screenKey: String, id: Int) {

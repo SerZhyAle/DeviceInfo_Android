@@ -47,6 +47,9 @@ $Rest = $args
 
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = $PSScriptRoot
+if (-not (Get-Command Test-FileDoPath -ErrorAction SilentlyContinue)) {
+    . (Join-Path $PSScriptRoot 'scripts\filedo-cli.ps1')
+}
 
 $phoneChecks = ':phone:compileStoreDebugKotlin :phone:compileRestrictedDebugKotlin :phone:processStoreDebugResources :phone:processRestrictedDebugResources'
 $wearChecks = ':wear:compileDebugKotlin :wear:processDebugResources'
@@ -215,7 +218,7 @@ if ((Resolve-ActiveTier) -eq 'Fast' -and $entry.Tier -eq 'release') {
     exit 6
 }
 
-if (-not (Test-Path -LiteralPath $scriptPath)) {
+if (-not (Test-FileDoPath -Path $scriptPath)) {
     Write-Host "Script not found: $scriptPath" -ForegroundColor Red
     exit 1
 }

@@ -8,6 +8,8 @@ semantic version.
 
 ## [Unreleased]
 
+## [2.61.2302.021] - 2026-12-30
+
 ### Added
 - The phone app runs on Android 7.0 and later; the Wear OS watch app stays on Android 9 and later.
 - The phone report shows the chip name, its IP addresses, every sensor, and the video and audio formats it can decode.
